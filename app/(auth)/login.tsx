@@ -33,6 +33,10 @@ function lockoutMs(error: unknown) {
   return 60_000;
 }
 
+// Remembered outside the screen: when the screen is closed and opened again (e.g. after being signed out) the wait is still on,
+// so a fresh screen can't invite attempts that the server would only answer with a longer lockout.
+let savedLockedUntil = 0;
+
 function formatWait(ms: number) {
   const total = Math.ceil(ms / 1000);
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
@@ -85,7 +89,10 @@ export default function LoginScreen() {
   const [fieldErrors, setFieldErrors] = useState({ email: "", password: "", otp: "" });
 
   // After the server refuses with 429, the button counts down instead of inviting more attempts that would only extend the wait.
-  const [lockedUntil, setLockedUntil] = useState(0);
+  const [lockedUntil, setLockedUntil] = useState(() => (savedLockedUntil > Date.now() ? savedLockedUntil : 0));
+  // Set the moment a sign-in starts. `loading` only changes after the next render, so a double tap (or Go on the keyboard plus the
+  // button) could send two requests, and each counts against the server's limit.
+  const submitting = useRef(false);
   const [now, setNow] = useState(Date.now());
   const lockRemaining = Math.max(0, lockedUntil - now);
   useEffect(() => {
@@ -105,7 +112,8 @@ export default function LoginScreen() {
     const wait = lockoutMs(error);
     if (wait > 0) {
       setNow(Date.now());
-      setLockedUntil(Date.now() + wait);
+      savedLockedUntil = Date.now() + wait;
+      setLockedUntil(savedLockedUntil);
     }
   }
 
@@ -154,12 +162,14 @@ export default function LoginScreen() {
   }
 
   async function handleRequestOtp() {
+    if (submitting.current || lockRemaining > 0) return;
     const emailMessage = problemWith("email");
     setFieldErrors((current) => ({ ...current, email: emailMessage }));
     if (emailMessage) {
       setError(emailMessage);
       return;
     }
+    submitting.current = true;
     setLoading(true);
     setError("");
     setNotice("");
@@ -172,12 +182,13 @@ export default function LoginScreen() {
       applyLockout(requestError);
       setError(otpUnavailable(requestError) ? OTP_UNAVAILABLE : getErrorMessage(requestError, "Could not send OTP."));
     } finally {
+      submitting.current = false;
       setLoading(false);
     }
   }
 
   async function handleSubmit() {
-    if (lockRemaining > 0) return;
+    if (lockRemaining > 0 || submitting.current) return;
     if (mode === "otp" && !otpSent) {
       await handleRequestOtp();
       return;
@@ -195,6 +206,7 @@ export default function LoginScreen() {
       return;
     }
 
+    submitting.current = true;
     setLoading(true);
     setError("");
     try {
@@ -205,6 +217,7 @@ export default function LoginScreen() {
       applyLockout(loginError);
       setError(mode === "otp" && otpUnavailable(loginError) ? OTP_UNAVAILABLE : getErrorMessage(loginError, mode === "password" ? "Login failed." : "Invalid or expired OTP."));
     } finally {
+      submitting.current = false;
       setLoading(false);
     }
   }
@@ -257,7 +270,7 @@ export default function LoginScreen() {
             })}
           </View>
 
-          {error ? <View style={[styles.message, styles.errorBox]}><Ionicons name="alert-circle" size={16} color={colors.danger} /><Text style={styles.errorText}>{error}</Text></View> : null}
+          {error || lockRemaining > 0 ? <View style={[styles.message, styles.errorBox]}><Ionicons name="alert-circle" size={16} color={colors.danger} /><Text style={styles.errorText}>{lockRemaining > 0 ? `Too many attempts. Please try again in ${formatWait(lockRemaining)}.` : error}</Text></View> : null}
           {notice ? <View style={[styles.message, styles.noticeBox]}><Ionicons name="checkmark-circle" size={16} color={colors.success} /><Text style={styles.noticeText}>{notice}</Text></View> : null}
 
           <View onLayout={(event) => { layoutY.current.email = event.nativeEvent.layout.y; }} />
