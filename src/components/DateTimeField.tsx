@@ -6,9 +6,17 @@ import { Ionicons } from "@expo/vector-icons";
 import { colors } from "@/theme";
 
 export function defaultFollowupDate() {
-  const date = new Date();
-  date.setDate(date.getDate() + 1);
-  date.setHours(10, 0, 0, 0);
+  // Today, about an hour from now (rounded up to the next half hour), so the form opens on today's date.
+  // Late in the evening there is no sensible time left today, so it falls back to tomorrow at 10 am.
+  const date = new Date(Date.now() + 60 * 60_000);
+  date.setSeconds(0, 0);
+  date.setMinutes(Math.ceil(date.getMinutes() / 30) * 30);
+  if (date.getDate() !== new Date().getDate() || date.getHours() >= 21) {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setHours(10, 0, 0, 0);
+    return tomorrow;
+  }
   return date;
 }
 

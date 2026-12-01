@@ -145,6 +145,7 @@ apiClient.interceptors.response.use(
   (error) => { if (((error?.config?.method as string | undefined) || "get").toLowerCase() !== "get") forgetReads(); return Promise.reject(error); },
 );
 
+export const SESSION_EXPIRED_MESSAGE = "Your session has expired. Please sign in again.";
 export const OFFLINE_MESSAGE = "No internet connection. Check your network and try again.";
 export const TIMEOUT_MESSAGE = "The server took too long to respond. Please try again.";
 
@@ -174,6 +175,11 @@ apiClient.interceptors.response.use(
     // about this person's CurveLead session, so it must not sign them out.
     const thirdPartyAuth = /\/gmb\/(profiles|refresh|insights)/.test(String(error.config?.url ?? ""));
     if (error.response?.status === 401 && !thirdPartyAuth) {
+      // The server's own wording ("Authentication failed.") doesn't tell the person what to do. Sign-in/OTP calls keep their
+      // own messages (wrong password, bad code); everything else means the saved session is no longer valid.
+      if (!isAuthCall) {
+        error.response.data = { ...(typeof error.response.data === "object" && error.response.data ? error.response.data : {}), error: SESSION_EXPIRED_MESSAGE };
+      }
       await clearStoredToken();
       unauthorizedHandler?.();
     }
