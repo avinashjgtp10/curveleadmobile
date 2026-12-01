@@ -7,6 +7,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "@/theme";
 import { fetchLeads, LeadListItem } from "@/api/leads";
+import { sourceLabel } from "@/utils/labels";
 import { Brochure, fetchBrochures } from "@/api/brochures";
 import {
   CampaignPerformance, ConversionSummary, fetchByCampaign, fetchByStaff, fetchBySource, fetchConversion,
@@ -348,7 +349,7 @@ export default function ReportsScreen() {
                       return (
                         <View key={item.source} style={styles.sourceRow}>
                           <View style={[styles.sourceDot, { backgroundColor: color }]} />
-                          <Text style={styles.sourceLabel} numberOfLines={1}>{pretty(item.source)}</Text>
+                          <Text style={styles.sourceLabel} numberOfLines={1}>{sourceLabel(item.source)}</Text>
                           <Text style={styles.sourceValue}>{item.total_leads} ({Math.round((item.total_leads / total) * 100)}%)</Text>
                         </View>
                       );
@@ -459,7 +460,7 @@ export default function ReportsScreen() {
                     {byCampaign.map((c, i) => (
                       <View key={i} style={styles.tableRow}>
                         <Text style={[styles.tableCell, { width: 180, paddingRight: 20, fontWeight: "700" }]} numberOfLines={1}>{c.name}</Text>
-                        <Text style={[styles.tableCell, { width: 120 }]} numberOfLines={1}>{pretty(c.source)}</Text>
+                        <Text style={[styles.tableCell, { width: 120 }]} numberOfLines={1}>{sourceLabel(c.source)}</Text>
                         <Text style={[styles.tableCell, { width: 100, textAlign: "right" }]}>{money(c.actual_spend)}</Text>
                         <Text style={[styles.tableCell, { width: 60, textAlign: "right" }]}>{c.total_leads || 0}</Text>
                         <Text style={[styles.tableCell, { width: 65, textAlign: "right", color: UI.teal, fontWeight: "700" }]}>{money(Math.round(c.cpl || 0))}</Text>

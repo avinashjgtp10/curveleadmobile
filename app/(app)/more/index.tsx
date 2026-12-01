@@ -78,7 +78,8 @@ export default function MoreScreen() {
   // Team seats: people on the team vs. what the plan allows (admins only, same sources as Team and Billing).
   const status = (tenant?.subscriptionStatus || "trial").toLowerCase();
   // Like Billing: a trial counts as the Free plan, otherwise the plan that was paid for.
-  const planName = status === "trial" ? "Free" : tenant?.planName || "—";
+  // Some workspaces have no plan linked on the server (planName is null); say so instead of printing a dash.
+  const planName = status === "trial" ? "Free" : tenant?.planName || "No plan selected";
   const cached = seatsCache && seatsCache.planName === planName ? seatsCache : null;
   const [seatsUsed, setSeatsUsed] = useState<number | null>(cached?.used ?? null);
   const [seatLimit, setSeatLimit] = useState<number | null | undefined>(cached ? cached.limit : undefined);
@@ -110,8 +111,11 @@ export default function MoreScreen() {
 
   const businessName = tenant?.name || user?.name || "Account";
   const roleLabel = user ? (user.role === "super_admin" ? "Super Admin" : user.role === "admin" ? "Admin" : "Staff") : "";
-  const active = status === "active";
+  // "Active" with an end date already behind it read as "Active · Renews on <a past date>". Treat that as a renewal that is due.
+  const endPassed = !!tenant?.subscriptionEnd && new Date(tenant.subscriptionEnd).getTime() < Date.now();
+  const active = status === "active" && !endPassed;
   const statusPill = active ? { label: "Active", bg: "#d8f0e5", fg: UI.green }
+    : status === "active" ? { label: "Renewal due", bg: "#fde9c9", fg: "#c2710c" }
     : status === "trial" ? { label: "Trial", bg: "#fde9c9", fg: "#c2710c" }
     : { label: status.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()), bg: "#fdecef", fg: UI.red };
   const renewal = status === "trial"
@@ -157,7 +161,8 @@ export default function MoreScreen() {
             {seatsUsed !== null ? (
               <Pressable style={styles.seatsCard} onPress={() => router.push("/(app)/more/team" as never)} accessibilityRole="button" accessibilityLabel="Open team">
                 <Text style={styles.cardLabel}>{t("Team seats")}</Text>
-                <Text style={styles.planName}>{seatsUsed} {t("of")} {seatLimit === undefined ? "—" : unlimited ? t("Unlimited") : seatLimit}</Text>
+                {/* Without a known plan there is no seat limit to show, so only the seats in use ("4", not "4 of —"). */}
+                <Text style={styles.planName}>{seatLimit === undefined ? seatsUsed : `${seatsUsed} ${t("of")} ${unlimited ? t("Unlimited") : seatLimit}`}</Text>
                 <Text style={styles.cardSub}>{t("seats in use")}</Text>
                 {seatLimit !== undefined && !unlimited ? (
                   <View style={styles.track}><View style={[styles.fill, { width: `${Math.max(3, seatFill * 100)}%` }]} /></View>

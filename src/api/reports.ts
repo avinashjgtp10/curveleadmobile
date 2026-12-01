@@ -16,6 +16,9 @@ export interface ConversionSummary {
 export interface SourceBreakdown {
   source: string;
   total_leads: number;
+  won?: number | string;
+  /** Percent, already rounded by the server. */
+  conversion_rate?: number;
 }
 
 export interface StaffPerformance {

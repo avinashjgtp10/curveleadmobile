@@ -63,7 +63,8 @@
           "color": "#0ea5e9"
         }
       ],
-      "expo-background-task"
+      "expo-background-task",
+      "./plugins/withSceneDelegate"
     ],
     "extra": {
       "apiUrlDev": "https://curvelead.com/api",

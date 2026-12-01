@@ -14,7 +14,8 @@ import { homeOrigin } from "@/navigation/homeOrigin";
 const NAV_ITEMS = {
   index: { label: "Home", icon: "home-outline", activeIcon: "home" },
   leads: { label: "Leads", icon: "people-outline", activeIcon: "people" },
-  followups: { label: "Tasks", icon: "checkmark-circle-outline", activeIcon: "checkmark-circle" },
+  // Named like the screen it opens (and the Home tile), so the tab and the page title agree.
+  followups: { label: "Follow-ups", icon: "checkmark-circle-outline", activeIcon: "checkmark-circle" },
   more: { label: "More", icon: "grid-outline", activeIcon: "grid" },
 } as const;
 
