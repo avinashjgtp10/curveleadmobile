@@ -21,6 +21,7 @@ import { LeadNotes, prefetchLeadNotes } from "@/components/LeadNotes";
 import { LeadDocuments } from "@/components/LeadDocuments";
 import { ActivitySheetType, LeadActivitySheet } from "@/components/LeadActivitySheet";
 import { useStages } from "@/hooks/useStages";
+import { activityText, sourceLabel } from "@/utils/labels";
 import { StaffMember, fetchStaff } from "@/api/staff";
 import { telUrl } from "@/api/phone";
 import { openLeadWhatsapp } from "@/api/openWhatsapp";
@@ -244,7 +245,7 @@ const LeadProfileCard = React.memo(function LeadProfileCard({ lead, onSave }: { 
           {lead.source ? (
             <View style={profile.sourceBlock}>
               <Text style={profile.label}>Source</Text>
-              <Text style={profile.rowValue}>{lead.source}</Text>
+              <Text style={profile.rowValue}>{sourceLabel(lead.source)}</Text>
             </View>
           ) : null}
         </View>
@@ -358,7 +359,7 @@ const LeadDetailsCard = React.memo(function LeadDetailsCard({ lead, onSave, top,
       <View style={{ height: 14 }} />
       {field("Expected Value", "wallet-outline", "deal_value", lead.deal_value ? String(lead.deal_value) : "", { keyboardType: "decimal-pad", placeholder: "0" })}
       {!editing && lead.deal_value ? <Text style={styles.moneyHint}>{money(lead.deal_value)}</Text> : null}
-      {field("Source", "megaphone-outline", "source", lead.source || "", { placeholder: "Add lead source" })}
+      {field("Source", "megaphone-outline", "source", sourceLabel(lead.source), { placeholder: "Add lead source" })}
       {bottom}
     </View>
   );
@@ -366,6 +367,7 @@ const LeadDetailsCard = React.memo(function LeadDetailsCard({ lead, onSave, top,
 
 const ActivityItem = React.memo(function ActivityItem({ item, last }: { item: LeadActivity; last: boolean }) {
   const icon = ACTIVITY_ICON[item.activity_type || ""] || "ellipse";
+  const text = activityText(item.title || pretty(item.activity_type), item.description);
   return (
     <View style={styles.timelineRow}>
       <View style={styles.timelineRail}>
@@ -373,9 +375,9 @@ const ActivityItem = React.memo(function ActivityItem({ item, last }: { item: Le
         {!last ? <View style={styles.timelineLine} /> : null}
       </View>
       <View style={[styles.timelineCopy, last && styles.timelineCopyLast]}>
-        <Text style={styles.timelineTitle}>{item.title || pretty(item.activity_type)}</Text>
+        <Text style={styles.timelineTitle}>{text.title}</Text>
         <Text style={styles.timelineMeta}>{relativeTime(item.created_at)}{item.created_by_name ? ` · by ${item.created_by_name}` : ""}</Text>
-        {item.description ? <Text style={styles.timelineDescription}>{item.description}</Text> : null}
+        {text.description ? <Text style={styles.timelineDescription}>{text.description}</Text> : null}
       </View>
     </View>
   );

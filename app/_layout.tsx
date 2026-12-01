@@ -56,7 +56,9 @@ export default function RootLayout() {
         <PushNotificationsManager navigationReady={splashComplete} />
         <StatusBar style="dark" hidden={false} />
         {Platform.OS === "android" && Number(Platform.Version) < 35 && <NativeStatusBar barStyle="dark-content" backgroundColor={backgroundColor} translucent hidden={false} />}
-        {splashComplete ? <Stack screenOptions={{ headerShown: false, statusBarStyle: "dark", statusBarHidden: false, contentStyle: { backgroundColor: colors.background } }}>
+        {/* The status bar is set once, by <StatusBar> above. Setting it on the Stack as well (statusBarStyle) needs the opposite
+            Info.plist value to expo-status-bar, so iOS dev builds showed a red "UIViewControllerBasedStatusBarAppearance" error. */}
+        {splashComplete ? <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
           <Stack.Screen name="(app)" />
           <Stack.Screen name="invite-team" options={{ animation: "slide_from_bottom", presentation: "transparentModal", contentStyle: { backgroundColor: "transparent" } }} />
         </Stack> : <StartupSplash onComplete={finishSplash} />}
