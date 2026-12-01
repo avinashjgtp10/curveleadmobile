@@ -11,10 +11,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "@/theme";
 import { DashboardPeriod, DashboardSummary, fetchDashboard } from "@/api/dashboard";
-import { fetchLeads, fetchTodayFollowups, prefetchFirstLeadsPage, prefetchNearFollowups, TodayFollowup } from "@/api/leads";
+import { fetchTodayFollowups, nearFollowupsRange, prefetchFirstLeadsPage, prefetchNearFollowups, TodayFollowup } from "@/api/leads";
 import { facebookSyncLeads } from "@/api/integrations";
 import { fetchNotifications, notifyLeadsAdded, setShownNotifications } from "@/api/notifications";
-import { fetchByStaff, StaffPerformance } from "@/api/reports";
+import { fetchBySource, fetchByStaff, StaffPerformance } from "@/api/reports";
 import { rateLimitRemainingMs } from "@/api/client";
 import { APP_TOOLS, TOOL_TONES } from "@/navigation/appTools";
 import { UserRole } from "@/types";
@@ -163,16 +163,31 @@ function AttentionCard({ count, onPress }: { count: number; onPress: () => void 
   );
 }
 
+// "Today, 2:11 pm", "Tomorrow, 9:00 am" or "3 Dec, 3:11 pm": a bare time hid which day the follow-up is on.
+function upcomingWhen(time: Date) {
+  const clock = time.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+  const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const days = Math.round((startOfDay(time) - startOfDay(new Date())) / 86_400_000);
+  const day = days === 0 ? "Today" : days === 1 ? "Tomorrow" : time.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  return `${day}, ${clock}`;
+}
+
 function UpcomingFollowupsCard({ followups, onPress }: { followups: TodayFollowup[]; onPress: () => void }) {
   const { t } = useT();
+  // Only what is still ahead: overdue follow-ups have their own tile and alert above, and listing them here as "upcoming"
+  // (with just a time and no date) made a missed follow-up look like one later today.
+  const now = Date.now();
+  const upcoming = followups
+    .map((followup) => ({ followup, time: new Date(followup.next_followup_at) }))
+    .filter(({ time }) => !Number.isNaN(time.getTime()) && time.getTime() >= now)
+    .sort((a, b) => a.time.getTime() - b.time.getTime());
   return (
     <View style={styles.cardBlock}>
       <Pressable style={styles.blockHeader} onPress={onPress}>
         <Text style={styles.blockTitle}>{t("Upcoming Follow Ups")}</Text>
-        <Text style={styles.blockMeta}>{followups.length}</Text>
+        <Text style={styles.blockMeta}>{upcoming.length}</Text>
       </Pressable>
-      {followups.length ? followups.slice(0, 2).map((followup, index) => {
-        const time = new Date(followup.next_followup_at);
+      {upcoming.length ? upcoming.slice(0, 2).map(({ followup, time }, index) => {
         return (
           <Pressable key={followup.id} style={[styles.upcomingRow, index > 0 && styles.upcomingRowBorder]} onPress={onPress}>
             <View style={styles.upcomingCopy}>
@@ -181,7 +196,7 @@ function UpcomingFollowupsCard({ followups, onPress }: { followups: TodayFollowu
             </View>
             <View style={styles.upcomingTimeWrap}>
               <Ionicons name="call-outline" size={18} color={UI.muted} />
-              <Text style={styles.upcomingTime}>{Number.isNaN(time.getTime()) ? "" : time.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}</Text>
+              <Text style={styles.upcomingTime}>{upcomingWhen(time)}</Text>
             </View>
           </Pressable>
         );
@@ -351,7 +366,8 @@ function sourceBarColor(source: string) {
 }
 
 const LEAD_SOURCES_TTL_MS = 15 * 60_000;
-const LEAD_SOURCES_STORAGE_KEY = "curvelead_lead_sources";
+// v2: the figures are now this month's (from the server summary), so an older saved copy isn't reused.
+const LEAD_SOURCES_STORAGE_KEY = "curvelead_lead_sources_v2";
 // The last dashboard that loaded (default period), so Home opens with numbers on screen instead of a spinner.
 let dashboardCache: { userId: string; data: DashboardSummary; followups: TodayFollowup[] } | null = null;
 let leadSourcesCache: { at: number; rows: LeadSourceRow[] } | null = null;
@@ -404,11 +420,11 @@ export default function DashboardScreen() {
   const [sourcesVersion, setSourcesVersion] = useState(0);
   const dashboardReady = !!data;
   useEffect(() => {
-    // No dedicated "lead sources" aggregate endpoint exists yet — fetch a large page of
-    // real leads and compute the breakdown client-side rather than showing fake numbers.
-    // That's a big download, so it waits until the dashboard has painted instead of competing with it.
+    // The server's per-source summary (the one Reports uses). This used to download 500 whole leads and count them here,
+    // which timed out on larger workspaces and only ever counted the newest 500.
+    // It still waits until the dashboard has painted instead of competing with it.
     if (!dashboardReady) return;
-    // Reuse the last result for a few minutes: this is a 500-lead download and every Home visit was repeating it.
+    // Reuse the last result for a few minutes so every Home visit doesn't repeat the request.
     if (leadSourcesCache && Date.now() - leadSourcesCache.at < LEAD_SOURCES_TTL_MS) return;
     let cancelled = false;
     // After an app restart the in-memory copy is gone: use the copy saved on the phone, and skip the download if it is recent.
@@ -428,18 +444,15 @@ export default function DashboardScreen() {
     restored.then((fresh) => {
       if (fresh || cancelled) return;
       task = setTimeout(() => {
-      fetchLeads({ limit: 500 }).then((page) => {
+      fetchBySource("this_month").then((sources) => {
         if (cancelled) return;
-        const bySource = new Map<string, { leads: number; won: number }>();
-        for (const lead of page.leads) {
-          const key = lead.source || "manual";
-          const entry = bySource.get(key) || { leads: 0, won: 0 };
-          entry.leads += 1;
-          if (["won", "enrolled"].includes(lead.stage?.toLowerCase() || "")) entry.won += 1;
-          bySource.set(key, entry);
-        }
-        const rows = Array.from(bySource.entries())
-          .map(([source, { leads, won }]) => ({ source, leads, won, conversion: leads ? (won / leads) * 100 : 0 }))
+        const rows = sources
+          .map((row) => {
+            const leads = Number(row.total_leads) || 0;
+            const won = Number(row.won) || 0;
+            return { source: row.source || "manual", leads, won, conversion: Number(row.conversion_rate ?? (leads ? (won / leads) * 100 : 0)) || 0 };
+          })
+          .filter((row) => row.leads > 0)
           .sort((a, b) => b.leads - a.leads);
         leadSourcesCache = { at: Date.now(), rows };
         setLeadSources(rows);
@@ -476,7 +489,9 @@ export default function DashboardScreen() {
     try {
       const [summary, todayFollowups] = await Promise.all([
         fetchDashboard(period),
-        fetchTodayFollowups().catch(() => null),
+        // The same days the Follow-ups tab loads (a week back to 90 days ahead), so the "Upcoming" count here matches it.
+        // Without a range the server only returns today's and overdue follow-ups, so later days never showed up.
+        fetchTodayFollowups(nearFollowupsRange()).catch(() => null),
       ]);
       setData(summary);
       if (user?.id && period === DEFAULT_PERIOD) dashboardCache = { userId: user.id, data: summary, followups: todayFollowups ?? dashboardCache?.followups ?? [] };
@@ -683,7 +698,7 @@ export default function DashboardScreen() {
             {leadSources?.length ? (
               <View style={styles.cardBlock}>
                 <View style={styles.blockHeader}>
-                  <Text style={styles.blockTitle}>{t("Lead sources")}</Text>
+                  <Text style={styles.blockTitle}>{t("Lead sources")} <Text style={styles.blockMeta}>· {t("this month")}</Text></Text>
                   <Pressable onPress={() => router.push("/(app)/leads")} hitSlop={8}><Text style={styles.viewAll}>{t("View all")}</Text></Pressable>
                 </View>
                 {(() => {
