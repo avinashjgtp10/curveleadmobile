@@ -11,7 +11,7 @@ import { fetchSendableWhatsAppTemplates, SendableWhatsAppTemplate } from "@/api/
 
 
 // The add forms' palette: pale blue page, white cards with soft blue borders, deep teal-blue actions.
-const UI = { bg: "#f0f6fa", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7" };
+const UI = { bg: "#eef1fa", line: "#dbe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#1d4ed8", tealSoft: "#dfe7fb" };
 type GmbTab = "review-requests" | "reviews" | "posts" | "insights";
 
 const TABS: { key: GmbTab; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [

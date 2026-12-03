@@ -9,7 +9,7 @@ import {
 } from "@/api/aiAgent";
 
 // Palette of the redesigned screen: lavender page, white cards, blue actions, green "live" status.
-const UI = { bg: "#eef1fa", line: "#e4e9f3", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", blue: "#2457e6", green: "#0f7b5f", greenSoft: "#d8f0e5", red: "#d6334f" };
+const UI = { bg: "#eef1fa", line: "#e4e9f3", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", blue: "#1d4ed8", green: "#0f7b5f", greenSoft: "#d8f0e5", red: "#d6334f" };
 
 const BUSINESS_TYPES = ["E-commerce", "Service Business", "Real Estate", "Restaurant", "Education", "Healthcare", "Other"];
 
@@ -190,7 +190,7 @@ export function AiAgentPanel() {
     return (
       <View style={styles.stack}>
         <View style={styles.introCard}>
-          <View style={styles.introIcon}><Ionicons name="hardware-chip-outline" size={24} color="#2457e6" /></View>
+          <View style={styles.introIcon}><Ionicons name="hardware-chip-outline" size={24} color="#1d4ed8" /></View>
           <Text style={styles.introTitle}>Your WhatsApp AI Agent</Text>
           <Text style={styles.introText}>Give it your website. It learns your business, then answers leads on WhatsApp for you. You review everything before it goes live.</Text>
         </View>
@@ -235,7 +235,7 @@ export function AiAgentPanel() {
   const shownTags = filledTags.slice(0, MAX_TAGS);
   const moreTags = filledTags.length - shownTags.length;
   const visibleReplies = showAllReplies ? replies.slice(0, 20) : replies.slice(0, 3);
-  const avatarColors = ["#c8294a", "#d98a0b", "#2457e6", "#0f7b5f", "#7c3aed"];
+  const avatarColors = ["#c8294a", "#d98a0b", "#1d4ed8", "#0f7b5f", "#7c3aed"];
   function editTraining() { setDraft({ ...(state?.knowledge || {}) }); setMode("review"); }
 
   return (

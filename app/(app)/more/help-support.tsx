@@ -10,7 +10,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { createTicket, fetchMyTickets, SupportTicket, TicketPriority, TicketStatus } from "@/api/support";
 
 // Palette of the redesigned screen: pale blue page, white cards, deep teal-blue actions.
-const UI = { bg: "#f0f6fa", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7", red: "#d6334f" };
+const UI = { bg: "#eef1fa", line: "#dbe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#1d4ed8", tealSoft: "#dfe7fb", red: "#d6334f" };
 
 type Tab = "request" | "tickets" | "info";
 
@@ -19,9 +19,9 @@ const MAX_MESSAGE = 1000;
 const CATEGORIES = ["General", "Technical", "Billing", "Feature Request", "Bug Report"];
 
 const PRIORITIES: { key: TicketPriority; label: string; reply: string; color: string; soft: string }[] = [
-  { key: "low", label: "Low", reply: "~24 hours", color: "#64748b", soft: "#e1eef7" },
-  { key: "medium", label: "Medium", reply: "~8 hours", color: "#d97706", soft: "#e1eef7" },
-  { key: "high", label: "High", reply: "~2 hours", color: "#dc2626", soft: "#e1eef7" },
+  { key: "low", label: "Low", reply: "~24 hours", color: "#64748b", soft: "#dfe7fb" },
+  { key: "medium", label: "Medium", reply: "~8 hours", color: "#d97706", soft: "#dfe7fb" },
+  { key: "high", label: "High", reply: "~2 hours", color: "#dc2626", soft: "#dfe7fb" },
 ];
 
 const STATUS_STYLE: Record<TicketStatus, { bg: string; text: string; label: string }> = {

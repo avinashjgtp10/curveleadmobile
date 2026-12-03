@@ -32,8 +32,8 @@ const FOLLOWUP_TYPES: { key: FollowupType; label: string }[] = [
 ];
 
 // Palette: soft grey-green page, white cards, deep green accent, red for overdue.
-const UI = { bg: "#f1f4f2", line: "#e4e9e6", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", green: "#0f7b5f", blue: "#2457e6", teal: "#0b6b97", formBg: "#f0f6fa", formLine: "#cfe3f1", red: "#d6334f", redSoft: "#fdecef", redLine: "#f6c8d0" };
-const AVATAR_COLORS = ["#c8294a", "#d98a0b", "#2457e6", "#0f7b5f", "#7c3aed", "#0f2a5c"];
+const UI = { bg: "#f1f4f2", line: "#e4e9e6", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", green: "#0f7b5f", blue: "#1d4ed8", teal: "#1d4ed8", formBg: "#eef1fa", formLine: "#dbe3f1", red: "#d6334f", redSoft: "#fdecef", redLine: "#f6c8d0" };
+const AVATAR_COLORS = ["#c8294a", "#d98a0b", "#1d4ed8", "#0f7b5f", "#7c3aed", "#0f2a5c"];
 
 // Two menu items (~44 each) plus padding.
 const POPOVER_HEIGHT = 96;
@@ -849,7 +849,7 @@ const styles = StyleSheet.create({
   searchInput: { backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.formLine, borderRadius: 10 },
   searchInputText: { fontSize: 13, minHeight: 0 },
   suggestions: { backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.formLine, borderRadius: 10, marginTop: 6, overflow: "hidden" },
-  selectedLead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", height: 40, paddingHorizontal: 12, backgroundColor: "#e1eef7", borderRadius: 10 },
+  selectedLead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", height: 40, paddingHorizontal: 12, backgroundColor: "#dfe7fb", borderRadius: 10 },
   selectedLeadText: { flex: 1, color: UI.teal, fontSize: 13, fontWeight: "700" },
   sheetTextarea: { minHeight: 56, backgroundColor: "#ffffff" },
   sheetOutline: { borderRadius: 10 },

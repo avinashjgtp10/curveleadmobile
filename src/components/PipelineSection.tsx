@@ -11,7 +11,7 @@ import {
 } from "@/api/stages";
 
 // Same palette as the Add lead form.
-const UI = { line: "#cfe3f1", ink: "#0f172a", teal: "#0b6b97", tealSoft: "#e1eef7" };
+const UI = { line: "#dbe3f1", ink: "#0f172a", teal: "#1d4ed8", tealSoft: "#dfe7fb" };
 
 const COLOR_HEX: Record<string, string> = {
   blue: "#60a5fa", green: "#4ade80", yellow: "#facc15", orange: "#fb923c", red: "#f87171",

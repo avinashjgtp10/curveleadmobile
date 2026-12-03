@@ -72,6 +72,6 @@ const styles = StyleSheet.create({
   placeholder: { color: "#94a3b8", fontFamily: "Inter_400Regular" },
   backdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(15,23,42,0.4)" },
   sheet: { backgroundColor: "#ffffff", borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 16 },
-  done: { height: 44, borderRadius: 10, backgroundColor: "#2457e6", alignItems: "center", justifyContent: "center", marginTop: 8 },
+  done: { height: 44, borderRadius: 10, backgroundColor: "#1d4ed8", alignItems: "center", justifyContent: "center", marginTop: 8 },
   doneText: { color: "#ffffff", fontSize: 14, fontFamily: "Inter_700Bold" },
 });

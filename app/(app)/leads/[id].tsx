@@ -34,7 +34,7 @@ import {
 type Tab = "overview" | "details" | "activities";
 
 // Palette of the redesigned screen: lavender page, white cards, blue actions, green WhatsApp.
-const UI = { bg: "#eef1fa", line: "#e4e9f3", field: "#dbe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", blue: "#2457e6", green: "#0f7b5f" };
+const UI = { bg: "#eef1fa", line: "#e4e9f3", field: "#dbe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", blue: "#1d4ed8", green: "#0f7b5f" };
 type IconName = keyof typeof Ionicons.glyphMap;
 
 const LOST_REASONS = [
@@ -140,7 +140,7 @@ const validateAmount = (value: string) => value && !/^\d+(\.\d+)?$/.test(value.r
 const SCORE_BADGE = {
   hot: { label: "HOT", color: "#b91c1c", bg: "#fde1e1" },
   warm: { label: "WARM", color: "#b45309", bg: "#fdecc0" },
-  cold: { label: "COLD", color: "#2457e6", bg: "#dbe8fb" },
+  cold: { label: "COLD", color: "#1d4ed8", bg: "#dbe8fb" },
 } as const;
 
 type ProfileDraft = { name: string; phone: string; email: string; business_name: string; location: string; source: string; address: string };
@@ -404,16 +404,16 @@ type FollowupSheetHandle = { open: (initial?: FollowupValues | null) => void };
 
 // The follow-up form uses the same colours as the Add lead form: soft blue borders, deep teal actions, rounded buttons.
 const fu = {
-  teal: "#0b6b97",
+  teal: "#1d4ed8",
   label: { color: "#0f172a", fontSize: 12, fontFamily: "Inter_700Bold", marginBottom: 6 } as const,
   labelGap: { marginTop: 14 } as const,
-  field: { minHeight: 46, borderRadius: 10, borderWidth: 1, borderColor: "#cfe3f1", backgroundColor: "#ffffff", paddingHorizontal: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between", color: "#0f172a", fontSize: 13 } as const,
-  fieldActive: { borderColor: "#0b6b97", borderWidth: 2 } as const,
-  list: { marginTop: 6, backgroundColor: "#ffffff", borderRadius: 10, borderWidth: 1, borderColor: "#cfe3f1", overflow: "hidden" } as const,
-  itemSelected: { backgroundColor: "#e1eef7" } as const,
-  primary: { height: 44, borderRadius: 999, backgroundColor: "#0b6b97", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 16 } as const,
+  field: { minHeight: 46, borderRadius: 10, borderWidth: 1, borderColor: "#dbe3f1", backgroundColor: "#ffffff", paddingHorizontal: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between", color: "#0f172a", fontSize: 13 } as const,
+  fieldActive: { borderColor: "#1d4ed8", borderWidth: 2 } as const,
+  list: { marginTop: 6, backgroundColor: "#ffffff", borderRadius: 10, borderWidth: 1, borderColor: "#dbe3f1", overflow: "hidden" } as const,
+  itemSelected: { backgroundColor: "#dfe7fb" } as const,
+  primary: { height: 44, borderRadius: 999, backgroundColor: "#1d4ed8", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 16 } as const,
   primaryText: { color: "#ffffff", fontSize: 14, fontWeight: "800" } as const,
-  cancel: { marginTop: 10, borderRadius: 999, borderColor: "#cfe3f1", backgroundColor: "#ffffff" } as const,
+  cancel: { marginTop: 10, borderRadius: 999, borderColor: "#dbe3f1", backgroundColor: "#ffffff" } as const,
 };
 
 // It owns whether it is open, so opening and closing it never redraws the lead page behind it.
@@ -1225,8 +1225,8 @@ export default function LeadDetailScreen() {
               />
             </View>
             <View style={styles.emailActions}>
-              <Button mode="outlined" onPress={() => setEmailSheetOpen(false)} disabled={savingEmail} textColor="#0b6b97" style={styles.emailCancel} contentStyle={styles.sheetButtonContent}>Cancel</Button>
-              <Button mode="contained" onPress={saveEmailAndOpen} loading={savingEmail} disabled={savingEmail} buttonColor="#0b6b97" textColor="#ffffff" style={styles.emailSave} contentStyle={styles.sheetButtonContent}>Save & Email</Button>
+              <Button mode="outlined" onPress={() => setEmailSheetOpen(false)} disabled={savingEmail} textColor="#1d4ed8" style={styles.emailCancel} contentStyle={styles.sheetButtonContent}>Cancel</Button>
+              <Button mode="contained" onPress={saveEmailAndOpen} loading={savingEmail} disabled={savingEmail} buttonColor="#1d4ed8" textColor="#ffffff" style={styles.emailSave} contentStyle={styles.sheetButtonContent}>Save & Email</Button>
             </View>
           </Pressable>
         </Pressable>
@@ -1377,12 +1377,12 @@ const styles = StyleSheet.create({
   sheetButtonContent: { height: 48 },
   sheetCancel: { marginTop: 10 },
   // The Add Email form uses the same pale blue page, white field and teal buttons as the Add lead screen.
-  emailSheet: { backgroundColor: "#f0f6fa" },
+  emailSheet: { backgroundColor: "#eef1fa" },
   emailLabel: { color: UI.ink, fontSize: 12, fontFamily: "Inter_700Bold", marginBottom: 6 },
-  emailInputBox: { minHeight: 46, borderRadius: 10, borderWidth: 1, borderColor: "#cfe3f1", backgroundColor: "#ffffff", paddingHorizontal: 14, justifyContent: "center" },
+  emailInputBox: { minHeight: 46, borderRadius: 10, borderWidth: 1, borderColor: "#dbe3f1", backgroundColor: "#ffffff", paddingHorizontal: 14, justifyContent: "center" },
   emailInput: { color: UI.ink, fontSize: 13 },
   emailActions: { flexDirection: "row", gap: 12, marginTop: 20 },
-  emailCancel: { flex: 1, borderColor: "#cfe3f1", borderRadius: 999, backgroundColor: "#ffffff" },
+  emailCancel: { flex: 1, borderColor: "#dbe3f1", borderRadius: 999, backgroundColor: "#ffffff" },
   emailSave: { flex: 1.4, borderRadius: 999 },
 
   stageList: { backgroundColor: colors.surface, borderRadius: 12, borderWidth: 1, borderColor: colors.border, overflow: "hidden" },

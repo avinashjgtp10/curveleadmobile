@@ -18,7 +18,7 @@ import {
 } from "@/api/whatsapp";
 
 // Palette of the redesigned screen: pale blue page, white cards, deep teal-blue accent, green for unread/send.
-const UI = { bg: "#edf3f7", line: "#d6e6f0", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7", green: "#0f7b5f", greenSoft: "#d8f0e5" };
+const UI = { bg: "#edf3f7", line: "#d6e6f0", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#1d4ed8", tealSoft: "#dfe7fb", green: "#0f7b5f", greenSoft: "#d8f0e5" };
 
 type Tab = "chats" | "saved";
 type Filter = "all" | "unread" | "starred";
@@ -1073,7 +1073,7 @@ const styles = StyleSheet.create({
   modeLink: { color: UI.teal, fontSize: 12, fontFamily: "Inter_700Bold" },
   windowText: { color: UI.sub, fontSize: 11, textAlign: "center" },
   composerBoxWrap: { position: "relative" },
-  composerBox: { backgroundColor: "#f3f8fc", borderWidth: 1, borderColor: "#cfe3f1", borderRadius: 16, paddingHorizontal: 14, paddingTop: 6, paddingBottom: 10 },
+  composerBox: { backgroundColor: "#f3f8fc", borderWidth: 1, borderColor: "#dbe3f1", borderRadius: 16, paddingHorizontal: 14, paddingTop: 6, paddingBottom: 10 },
   composerBoxDisabled: { backgroundColor: "#f1f5f9" },
   composerInput: { color: UI.ink, fontSize: 13, lineHeight: 19, minHeight: 44, maxHeight: 120, paddingVertical: 8, textAlignVertical: "top" },
   composerIcons: { flexDirection: "row", alignItems: "center", gap: 18, marginTop: 4 },
@@ -1095,7 +1095,7 @@ const styles = StyleSheet.create({
   sheetHeader: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 14 },
   sheetTitle: { flex: 1, color: UI.ink, fontSize: 16, fontFamily: "DMSans_700Bold" },
   sheetList: { marginTop: 12, flexGrow: 0 },
-  sheetCard: { backgroundColor: "#ffffff", borderWidth: 1, borderColor: "#cfe3f1", borderRadius: 12, padding: 12, marginBottom: 10 },
+  sheetCard: { backgroundColor: "#ffffff", borderWidth: 1, borderColor: "#dbe3f1", borderRadius: 12, padding: 12, marginBottom: 10 },
   sheetCardName: { flex: 1, color: UI.ink, fontSize: 12, fontFamily: "Inter_700Bold" },
   sheetCardCategory: { color: UI.sub, fontSize: 11, fontFamily: "Inter_600SemiBold" },
   headerIcon: { width: 28, alignItems: "center", justifyContent: "center" },

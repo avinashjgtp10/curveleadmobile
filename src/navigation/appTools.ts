@@ -6,7 +6,7 @@ import { UserRole } from "@/types";
 export type ToolTone = "blue" | "purple" | "pink" | "orange" | "green" | "indigo" | "gray";
 
 export const TOOL_TONES: Record<ToolTone, { bg: string; fg: string }> = {
-  blue: { bg: "#dbe5fb", fg: "#2457e6" },
+  blue: { bg: "#dbe5fb", fg: "#1d4ed8" },
   purple: { bg: "#e7dffb", fg: "#6d4fd6" },
   pink: { bg: "#fde1ea", fg: "#d6336c" },
   orange: { bg: "#fde9c9", fg: "#c2710c" },

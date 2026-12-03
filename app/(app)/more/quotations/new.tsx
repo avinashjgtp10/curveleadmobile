@@ -14,7 +14,7 @@ import { fetchLeads, LeadListItem } from "@/api/leads";
 
 
 // The add forms' palette: pale blue page, white cards with soft blue borders, deep teal-blue actions.
-const UI = { bg: "#f0f6fa", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7", red: "#d6334f", redSoft: "#fdecef", amber: "#c2710c", amberSoft: "#fde9c9", green: "#0f7b5f", greenSoft: "#d8f0e5", track: "#e4ecf3" };
+const UI = { bg: "#eef1fa", line: "#dbe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#1d4ed8", tealSoft: "#dfe7fb", red: "#d6334f", redSoft: "#fdecef", amber: "#c2710c", amberSoft: "#fde9c9", green: "#0f7b5f", greenSoft: "#d8f0e5", track: "#e4ecf3" };
 const VALID_UNTIL_OPTIONS = [
   { key: "none", label: "No expiry", days: null as number | null },
   { key: "3d", label: "3 days", days: 3 },

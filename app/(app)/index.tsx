@@ -88,7 +88,7 @@ interface LeadSourceRow { source: string; leads: number; won: number; conversion
 // The dashboard's palette: soft grey-green page, white cards, dark green revenue card, blue actions.
 const UI = {
   bg: "#f1f4f2", line: "#e4e9e6", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8",
-  green: "#0f7b5f", greenDark: "#0f4d3f", greenMid: "#1b6b58", blue: "#2457e6", red: "#d6334f",
+  green: "#0f7b5f", greenDark: "#0f4d3f", greenMid: "#1b6b58", blue: "#1d4ed8", red: "#d6334f",
 };
 
 function QuickTile({ icon, label, bg, color, onPress }: { icon: IconName; label: string; bg: string; color: string; onPress: () => void }) {
@@ -238,7 +238,7 @@ function TodayActivityCard({ data, onPress }: { data: DashboardSummary; onPress:
   );
 }
 
-const MEMBER_TINTS = [{ bg: "#dbe8fb", fg: "#2457e6" }, { bg: "#e7dffb", fg: "#6d4fd6" }, { bg: "#fde9c9", fg: "#c2710c" }, { bg: "#d8f0e5", fg: "#0f7b5f" }];
+const MEMBER_TINTS = [{ bg: "#dbe8fb", fg: "#1d4ed8" }, { bg: "#e7dffb", fg: "#6d4fd6" }, { bg: "#fde9c9", fg: "#c2710c" }, { bg: "#d8f0e5", fg: "#0f7b5f" }];
 
 
 function TeamPerformanceCard({ team, onPress }: { team: StaffPerformance[]; onPress: () => void }) {
@@ -248,7 +248,7 @@ function TeamPerformanceCard({ team, onPress }: { team: StaffPerformance[]; onPr
   const lost = team.reduce((sum, member) => sum + (member.lost || 0), 0);
   const ranked = [...team].sort((a, b) => (b.total_leads || 0) - (a.total_leads || 0));
   const summary = [
-    { label: "Team leads", value: fmt(leads), bg: "#dbe8fb", tint: "#2457e6" },
+    { label: "Team leads", value: fmt(leads), bg: "#dbe8fb", tint: "#1d4ed8" },
     { label: "Won", value: fmt(won), bg: "#d8f0e5", tint: UI.green },
     { label: "Lost", value: fmt(lost), bg: "#fde9c9", tint: "#c2710c" },
   ];
@@ -682,7 +682,7 @@ export default function DashboardScreen() {
               <View style={styles.quickGrid}>
                 <QuickTile icon="person-add-outline" label="Add new lead" bg="#d8f0e5" color={UI.green} onPress={() => router.push({ pathname: "/(app)/leads/new", params: { returnTo: "dashboard" } })} />
                 <QuickTile icon="calendar-outline" label="Schedule follow-up" bg="#fde9c9" color="#c2710c" onPress={() => router.push("/(app)/followups")} />
-                <QuickTile icon="search-outline" label="Search leads" bg="#dbe8fb" color="#2457e6" onPress={() => router.push("/(app)/leads")} />
+                <QuickTile icon="search-outline" label="Search leads" bg="#dbe8fb" color="#1d4ed8" onPress={() => router.push("/(app)/leads")} />
                 <QuickTile icon="cloud-upload-outline" label="Import contacts" bg="#e7dffb" color="#6d4fd6" onPress={() => router.push("/(app)/leads/import")} />
               </View>
             </View>

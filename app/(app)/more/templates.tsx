@@ -52,7 +52,7 @@ function MessagePreview({ text }: { text: string }) {
 }
 
 // The add-lead form palette: pale blue page, white fields with soft blue borders, deep teal-blue actions.
-const UI = { bg: "#f0f6fa", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7", red: "#d6334f" };
+const UI = { bg: "#eef1fa", line: "#dbe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#1d4ed8", tealSoft: "#dfe7fb", red: "#d6334f" };
 
 function LabeledInput({ label, required, value, onChangeText, placeholder, error, helperText, multiline, numberOfLines, ...inputProps }: {
   label: string; required?: boolean; value: string; onChangeText: (value: string) => void; placeholder?: string;

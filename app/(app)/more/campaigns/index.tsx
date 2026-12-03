@@ -20,9 +20,9 @@ import { fetchGoogleAdsIntegrations, fetchIntegrationSettings, IntegrationSettin
 
 
 // The add forms' palette: pale blue page, white cards with soft blue borders, deep teal-blue actions.
-const UI = { bg: "#f0f6fa", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7" };
+const UI = { bg: "#eef1fa", line: "#dbe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#1d4ed8", tealSoft: "#dfe7fb" };
 const PAGE_SIZE = 20;
-const ACTION_BLUE = "#1d4fd8";
+const ACTION_BLUE = "#1d4ed8";
 
 const PERIODS: { value: CampaignPeriod; label: string }[] = [
   { value: "today", label: "Today" },

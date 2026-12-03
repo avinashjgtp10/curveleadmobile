@@ -302,10 +302,10 @@ const LeadRow = React.memo(function LeadRow({ lead, selectMode, selected, canDel
     pathname: "/(app)/leads/[id]",
     params: { id: lead.id, name: lead.name, phone: lead.phone, stage: lead.stage || "new", source: lead.source || "" },
   });
-  const avatarColor = ["#c8294a", "#d98a0b", "#0f7b5f", "#2457e6", "#7c3aed"][(lead.name?.charCodeAt(0) || 0) % 5];
+  const avatarColor = ["#c8294a", "#d98a0b", "#0f7b5f", "#1d4ed8", "#7c3aed"][(lead.name?.charCodeAt(0) || 0) % 5];
   const score = lead.lead_score === "hot" ? { label: "Hot", color: "#b91c1c", bg: "#fde1e1" }
     : lead.lead_score === "warm" ? { label: "Warm", color: "#c2710c", bg: "#fde9c9" }
-    : lead.lead_score === "cold" ? { label: "Cold", color: "#2457e6", bg: "#dbe8fb" }
+    : lead.lead_score === "cold" ? { label: "Cold", color: "#1d4ed8", bg: "#dbe8fb" }
     : null;
   const sourceLabel = lead.source ? (SOURCES.find((item) => item.value === lead.source)?.label || pretty(lead.source)) : "";
   function callNow() {
@@ -382,8 +382,8 @@ const LeadRow = React.memo(function LeadRow({ lead, selectMode, selected, canDel
       {!selectMode ? (
         <View style={styles.leadActions}>
           <Pressable style={[styles.quickAction, { backgroundColor: "#dbe8fb" }]} onPress={callNow} hitSlop={4}>
-            <Ionicons name="call-outline" size={16} color="#2457e6" />
-            <Text style={[styles.quickActionText, { color: "#2457e6" }]}>{t("Call")}</Text>
+            <Ionicons name="call-outline" size={16} color="#1d4ed8" />
+            <Text style={[styles.quickActionText, { color: "#1d4ed8" }]}>{t("Call")}</Text>
           </Pressable>
           <Pressable style={[styles.quickAction, { backgroundColor: "#0f7b5f" }]} onPress={openWhatsapp} hitSlop={4}>
             <Ionicons name="logo-whatsapp" size={16} color="#ffffff" />
@@ -1207,7 +1207,7 @@ export default function LeadsScreen() {
                       return (
                         <Pressable key={item.value || "all"} style={[styles.pickerItem, selected && styles.pickerItemSelected]} onPress={() => choose(picker, item.value)}>
                           <Text style={[styles.pickerItemText, selected && styles.pickerItemTextSelected]}>{item.label}</Text>
-                          {selected ? <Ionicons name="checkmark" size={16} color="#2457e6" /> : null}
+                          {selected ? <Ionicons name="checkmark" size={16} color="#1d4ed8" /> : null}
                         </Pressable>
                       );
                     })}
@@ -1262,10 +1262,10 @@ const styles = StyleSheet.create({
   selectCount: { color: colors.text, fontSize: 14, fontWeight: "800" },
   searchRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 6 },
   loadMoreButton: { alignSelf: "center", marginVertical: 14, paddingHorizontal: 22, height: 40, borderRadius: 999, backgroundColor: "#dbe8fb", alignItems: "center", justifyContent: "center" },
-  loadMoreText: { color: "#2457e6", fontSize: 13, fontWeight: "800" },
+  loadMoreText: { color: "#1d4ed8", fontSize: 13, fontWeight: "800" },
   searchBox: { flex: 1, height: 44, backgroundColor: "#ffffff", borderRadius: 12, borderWidth: 1, borderColor: "#e4e9e6", elevation: 0, shadowOpacity: 0 },
   filterButton: { width: 44, height: 44, borderRadius: 12, backgroundColor: "#ffffff", borderWidth: 1, borderColor: "#e4e9e6", alignItems: "center", justifyContent: "center" },
-  filterButtonActive: { backgroundColor: "#2457e6", borderColor: "#2457e6" },
+  filterButtonActive: { backgroundColor: "#1d4ed8", borderColor: "#1d4ed8" },
   settingsButton: { margin: 0 },
   settingsSquare: { width: 40, height: 40, borderRadius: 12, backgroundColor: "#ffffff", borderWidth: 1, borderColor: "#e4e9e6", alignItems: "center", justifyContent: "center" },
   activeChipsRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 8 },
@@ -1274,7 +1274,7 @@ const styles = StyleSheet.create({
   filterSheet: { paddingHorizontal: 18, paddingTop: 10, backgroundColor: "#ffffff", borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: "88%" },
   filterHandle: { width: 38, height: 4, borderRadius: 2, alignSelf: "center", backgroundColor: "#d5dbe5", marginBottom: 14 },
   filterTitle: { color: "#0f172a", fontSize: 18, fontFamily: "DMSans_700Bold" },
-  clearAll: { color: "#2457e6", fontSize: 12, fontFamily: "Inter_700Bold" },
+  clearAll: { color: "#1d4ed8", fontSize: 12, fontFamily: "Inter_700Bold" },
   filterGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
   filterCell: { width: "47.8%" },
   filterLabel: { color: "#475569", fontSize: 10, fontFamily: "Inter_700Bold", letterSpacing: 0.6, marginBottom: 5 },
@@ -1283,7 +1283,7 @@ const styles = StyleSheet.create({
   filterFieldText: { flex: 1, color: "#0f172a", fontSize: 13, fontFamily: "Inter_500Medium" },
   resetButton: { flex: 1, height: 44, borderRadius: 10, borderWidth: 1, borderColor: "#dbe3f1", backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center" },
   resetButtonText: { color: "#0f172a", fontSize: 14, fontFamily: "Inter_700Bold" },
-  applyButton: { flex: 2, height: 44, borderRadius: 10, backgroundColor: "#2457e6", alignItems: "center", justifyContent: "center" },
+  applyButton: { flex: 2, height: 44, borderRadius: 10, backgroundColor: "#1d4ed8", alignItems: "center", justifyContent: "center" },
   applyButtonText: { color: "#ffffff", fontSize: 14, fontFamily: "Inter_700Bold" },
   pickerBackdrop: { flex: 1, justifyContent: "center", paddingHorizontal: 28, backgroundColor: "rgba(15,23,42,0.45)" },
   pickerCard: { backgroundColor: "#ffffff", borderRadius: 16, paddingVertical: 10, maxHeight: "65%" },
@@ -1292,7 +1292,7 @@ const styles = StyleSheet.create({
   pickerItem: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 12 },
   pickerItemSelected: { backgroundColor: "#eef2fd" },
   pickerItemText: { color: "#0f172a", fontSize: 14, fontFamily: "Inter_500Medium" },
-  pickerItemTextSelected: { color: "#2457e6", fontFamily: "Inter_700Bold" },
+  pickerItemTextSelected: { color: "#1d4ed8", fontFamily: "Inter_700Bold" },
   sheetScroll: { maxHeight: "55%" },
   filterSheetActions: { flexDirection: "row", gap: 10, marginTop: 16 },
   // A horizontal ScrollView inside a list header otherwise grows to fill the screen height.
@@ -1304,7 +1304,7 @@ const styles = StyleSheet.create({
   quickChipTextActive: { color: "#ffffff" },
   sectionHeader: { color: "#5f7a6f", fontSize: 11, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 1, paddingVertical: 6, paddingHorizontal: 2, marginTop: 8, marginBottom: 2 },
   leadCard: { backgroundColor: "#ffffff", borderRadius: 16, borderWidth: 1, borderColor: "#e4e9e6", padding: 12, marginBottom: 10, gap: 10 },
-  leadCardSelected: { borderColor: "#2457e6", backgroundColor: "#f3f6ff" },
+  leadCardSelected: { borderColor: "#1d4ed8", backgroundColor: "#f3f6ff" },
   pressed: { opacity: 0.85 },
   leadTop: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   avatarCircle: { width: 38, height: 38, borderRadius: 10, alignItems: "center", justifyContent: "center" },

@@ -320,7 +320,7 @@ export default function IntegrationsScreen() {
           <Text style={styles.sectionTitle}>LEAD SOURCES</Text>
 
           <IntegrationCard
-            icon="logo-facebook" tint="#1d4fd8" bg="#e8e9fb" title="Facebook Lead Ads" connected={settings.meta_configured}
+            icon="logo-facebook" tint="#1d4ed8" bg="#e8e9fb" title="Facebook Lead Ads" connected={settings.meta_configured}
             description={settings.meta_configured ? `Connected to "${settings.meta_page_name}". New leads arrive automatically.` : "Bring in leads from your Facebook Page's Lead Ads forms automatically."}
           >
             <View style={styles.actionRow}>

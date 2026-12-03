@@ -10,18 +10,18 @@ import { createLeadFollowup, logLeadActivity } from "@/api/leads";
 import { NoteType, createLeadNote } from "@/api/notes";
 
 // The Add lead form's palette: pale blue page, soft blue borders, deep teal-blue actions.
-const TEAL = "#0b6b97";
-const LINE = "#cfe3f1";
+const TEAL = "#1d4ed8";
+const LINE = "#dbe3f1";
 
 export type ActivitySheetType = "call" | "message" | "meeting" | "note";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
 const CONFIG: Record<ActivitySheetType, { title: string; icon: IconName; tint: string; bg: string; save: string }> = {
-  call: { title: "Log a call", icon: "call", tint: TEAL, bg: "#e1eef7", save: "Save call" },
-  message: { title: "Log a message", icon: "chatbubble-ellipses", tint: TEAL, bg: "#e1eef7", save: "Save message" },
-  meeting: { title: "Schedule a meeting", icon: "calendar", tint: TEAL, bg: "#e1eef7", save: "Schedule meeting" },
-  note: { title: "Add a note", icon: "document-text", tint: TEAL, bg: "#e1eef7", save: "Save note" },
+  call: { title: "Log a call", icon: "call", tint: TEAL, bg: "#dfe7fb", save: "Save call" },
+  message: { title: "Log a message", icon: "chatbubble-ellipses", tint: TEAL, bg: "#dfe7fb", save: "Save message" },
+  meeting: { title: "Schedule a meeting", icon: "calendar", tint: TEAL, bg: "#dfe7fb", save: "Schedule meeting" },
+  note: { title: "Add a note", icon: "document-text", tint: TEAL, bg: "#dfe7fb", save: "Save note" },
 };
 
 const CALL_OUTCOMES: { label: string; icon: IconName }[] = [
@@ -235,7 +235,7 @@ export function LeadActivitySheet({ type, leadId, leadName, onClose, onSaved }: 
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#f0f6fa" },
+  screen: { flex: 1, backgroundColor: "#eef1fa" },
   header: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, paddingHorizontal: 16, paddingBottom: 8, backgroundColor: "#ffffff", borderBottomWidth: 1, borderBottomColor: LINE },
   headerButton: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
   headerIcon: { width: 34, height: 34, borderRadius: 10, alignItems: "center", justifyContent: "center" },
@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
   toggleText: { color: "#0f172a", fontSize: 13, fontWeight: "700" },
   errorBox: { flexDirection: "row", alignItems: "center", gap: 8, padding: 10, marginTop: 10, borderRadius: 10, backgroundColor: colors.dangerSoft },
   errorText: { flex: 1, color: colors.danger, fontSize: 12, fontWeight: "700" },
-  bottomBar: { flexDirection: "row", gap: 10, paddingHorizontal: 16, paddingTop: 10, backgroundColor: "#f0f6fa", borderTopWidth: 1, borderTopColor: LINE },
+  bottomBar: { flexDirection: "row", gap: 10, paddingHorizontal: 16, paddingTop: 10, backgroundColor: "#eef1fa", borderTopWidth: 1, borderTopColor: LINE },
   cancel: { width: 110, borderColor: LINE, borderRadius: 999, backgroundColor: "#ffffff" },
   save: { flex: 1, borderRadius: 999 },
   buttonContent: { height: 44 },

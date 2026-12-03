@@ -74,7 +74,7 @@ export default function SecurityScreen() {
         <View style={styles.card}>
           <View style={styles.cardHeaderRow}>
             <View style={[styles.iconWrap, { backgroundColor: "#dff0fb" }]}>
-              <Ionicons name="key-outline" size={20} color="#0b6b97" />
+              <Ionicons name="key-outline" size={20} color="#1d4ed8" />
             </View>
             <View style={styles.cardHeaderBody}>
               <Text style={styles.cardTitle}>Change Password</Text>
@@ -163,6 +163,6 @@ const styles = StyleSheet.create({
   saveText: { color: "#ffffff", fontSize: 15, fontWeight: "800" },
 
   badge: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: "#dff0fb" },
-  badgeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#0b6b97" },
+  badgeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#1d4ed8" },
   badgeText: { color: "#0b5a82", fontSize: 12, fontWeight: "800" },
 });

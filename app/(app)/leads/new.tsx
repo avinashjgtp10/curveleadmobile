@@ -17,7 +17,7 @@ import { notifyLeadCreated } from "@/api/notifications";
 import { emitLeadCreated, showToast } from "@/lib/leadCreation";
 
 // Same palette as the Team and follow-up forms: pale blue page, white fields, deep teal-blue actions.
-const UI = { bg: "#f0f6fa", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7", red: "#d6334f" };
+const UI = { bg: "#eef1fa", line: "#dbe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#1d4ed8", tealSoft: "#dfe7fb", red: "#d6334f" };
 
 const SOURCES = [
   { value: "manual", label: "Manual" },
@@ -440,6 +440,6 @@ const styles = StyleSheet.create({
   dropdownItemSubtext: { color: colors.textMuted, fontSize: 11, marginTop: 2 },
   followupToggle: { marginTop: 8, paddingHorizontal: 0 }, followupToggleText: { color: UI.ink, fontSize: 13, fontWeight: "700" },
   followupPicker: { marginTop: 4, marginBottom: 8 },
-  bottomBar: { position: "absolute", left: 0, right: 0, bottom: 0, flexDirection: "row", gap: 10, paddingHorizontal: 16, paddingTop: 10, backgroundColor: UI.bg, borderTopWidth: 1, borderTopColor: UI.line }, cancelButton: { width: 110, borderColor: UI.line, borderRadius: 999, backgroundColor: "#ffffff" }, saveButton: { flex: 1, borderRadius: 999 }, bottomButtonContent: { height: 44 }, bottomButtonLabel: { fontWeight: "800" },
+  bottomBar: { position: "absolute", left: 0, right: 0, bottom: 0, flexDirection: "row", gap: 10, paddingHorizontal: 16, paddingTop: 10, backgroundColor: UI.bg, borderTopWidth: 1, borderTopColor: UI.line }, cancelButton: { width: 110, borderColor: UI.line, borderRadius: 10, backgroundColor: "#ffffff" }, saveButton: { flex: 1, borderRadius: 10 }, bottomButtonContent: { height: 44 }, bottomButtonLabel: { fontWeight: "800" },
   modalBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(22,22,22,0.45)" }, countrySheet: { maxHeight: "74%", backgroundColor: colors.background, borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingTop: 9 }, sheetHandle: { width: 38, height: 4, borderRadius: 2, backgroundColor: colors.border, alignSelf: "center", marginBottom: 13 }, sheetHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, paddingBottom: 13, borderBottomWidth: 1, borderBottomColor: UI.line }, sheetTitle: { color: UI.ink, fontSize: 16, fontFamily: "DMSans_700Bold" }, countryList: { paddingHorizontal: 8 },
 });

@@ -8,11 +8,11 @@ import { fetchBrochures } from "@/api/brochures";
 import { fetchQuotations } from "@/api/quotations";
 
 // Pale blue page, white cards with soft blue borders; each section keeps its own tint.
-const UI = { bg: "#f3f6fc", line: "#d3def2", ink: "#0f1f3d", sub: "#5a6b85", blue: "#1d4fd8", blueSoft: "#e1ebfc" };
+const UI = { bg: "#f3f6fc", line: "#d3def2", ink: "#0f1f3d", sub: "#5a6b85", blue: "#1d4ed8", blueSoft: "#e1ebfc" };
 
 const SECTIONS = [
   { title: "Templates", noun: "templates", description: "Reusable SMS, WhatsApp and email templates for your team.", icon: "grid-outline", color: "#9a4a0a", soft: "#fde9d6", action: "New", href: "/(app)/more/templates", actionHref: "/(app)/more/templates?action=new" },
-  { title: "Brochures", noun: "brochures", description: "Share PDFs, images and product brochures with leads.", icon: "document-text-outline", color: "#1d4fd8", soft: "#e1ebfc", action: "Upload", href: "/(app)/more/brochures", actionHref: "/(app)/more/brochures?action=new" },
+  { title: "Brochures", noun: "brochures", description: "Share PDFs, images and product brochures with leads.", icon: "document-text-outline", color: "#1d4ed8", soft: "#e1ebfc", action: "Upload", href: "/(app)/more/brochures", actionHref: "/(app)/more/brochures?action=new" },
   { title: "Quotations", noun: "quotations", description: "Create, send and track quotations for your leads.", icon: "receipt-outline", color: "#0f6b57", soft: "#d9efe8", action: "Create", href: "/(app)/more/quotations", actionHref: "/(app)/more/quotations/new" },
 ] as const;
 

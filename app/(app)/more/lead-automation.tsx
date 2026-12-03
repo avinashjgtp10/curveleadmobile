@@ -14,7 +14,7 @@ import {
 
 
 // The add forms' palette: pale blue page, white cards with soft blue borders, deep teal-blue actions.
-const UI = { bg: "#f3f6fc", line: "#d3def2", ink: "#0f1f3d", sub: "#5a6b85", muted: "#8b97ad", teal: "#1d4fd8", tealSoft: "#e1ebfc", red: "#d6334f", redSoft: "#fdecef", amber: "#c2710c", amberSoft: "#fde9c9", green: "#0f7b5f", greenSoft: "#d8f0e5", track: "#e4ecf3" };
+const UI = { bg: "#f3f6fc", line: "#d3def2", ink: "#0f1f3d", sub: "#5a6b85", muted: "#8b97ad", teal: "#1d4ed8", tealSoft: "#e1ebfc", red: "#d6334f", redSoft: "#fdecef", amber: "#c2710c", amberSoft: "#fde9c9", green: "#0f7b5f", greenSoft: "#d8f0e5", track: "#e4ecf3" };
 const PAGE_SIZE = 25;
 
 type StatusKey = "" | "In Progress" | "Converted" | "Lost" | "Cancelled" | "Not Enrolled";
@@ -31,7 +31,7 @@ function errorMessage(error: unknown, fallback: string) {
 
 const STATUS_STYLE: Record<AutomationStatus, { color: string; bg: string }> = {
   "Not Enrolled": { color: "#4a5a75", bg: "#e6eaf2" },
-  "In Progress": { color: "#1d4fd8", bg: "#e1ebfc" },
+  "In Progress": { color: "#1d4ed8", bg: "#e1ebfc" },
   Completed: { color: "#0f766e", bg: "#ccfbf1" },
   Cancelled: { color: "#6b7280", bg: "#f3f4f6" },
   Converted: { color: "#0f6b57", bg: "#d9efe8" },
@@ -250,7 +250,7 @@ export default function LeadAutomationScreen() {
           <>
             <View style={styles.statsRow}>
               <StatTile label="All" value={summary.total} icon="people-outline" tint={UI.teal} bg="#e1ebfc" active={statusFilter === ""} onPress={() => setStatusFilter("")} />
-              <StatTile label="Active" value={summary.inProgress} icon="time-outline" tint="#1d4fd8" bg="#e1ebfc" active={statusFilter === "In Progress"} onPress={() => setStatusFilter("In Progress")} />
+              <StatTile label="Active" value={summary.inProgress} icon="time-outline" tint="#1d4ed8" bg="#e1ebfc" active={statusFilter === "In Progress"} onPress={() => setStatusFilter("In Progress")} />
               <StatTile label="Won" value={summary.converted} icon="checkmark-circle-outline" tint="#0f7b5f" bg="#d9efe8" active={statusFilter === "Converted"} onPress={() => setStatusFilter("Converted")} />
               <StatTile label="Lost" value={summary.lost} icon="close-circle-outline" tint="#d6334f" bg="#fde3e8" active={statusFilter === "Lost"} onPress={() => setStatusFilter("Lost")} />
             </View>

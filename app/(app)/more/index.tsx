@@ -16,7 +16,7 @@ import { APP_TOOLS, TOOL_TONES, ToolGroup, AppTool, toolVisible } from "@/naviga
 type IconName = keyof typeof Ionicons.glyphMap;
 
 // Palette of the redesigned More screen: lavender page, white cards, blue accents.
-const UI = { bg: "#eef1fa", line: "#e4e9f3", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", blue: "#2457e6", navy: "#1d4ed8", green: "#0f7b5f", red: "#d6334f" };
+const UI = { bg: "#eef1fa", line: "#e4e9f3", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", blue: "#1d4ed8", navy: "#1d4ed8", green: "#0f7b5f", red: "#d6334f" };
 
 interface Item {
   icon: keyof typeof Ionicons.glyphMap;

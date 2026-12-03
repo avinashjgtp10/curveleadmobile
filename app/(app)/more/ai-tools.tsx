@@ -14,7 +14,7 @@ import { ActivityIndicator } from "react-native-paper";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 // Palette of the redesigned screen: lavender page, white cards, blue actions.
-const UI = { bg: "#eef1fa", line: "#e4e9f3", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", blue: "#2457e6", violet: "#2457e6", violetSoft: "#dbe5fb", violetLine: "#c9d6f5" };
+const UI = { bg: "#eef1fa", line: "#e4e9f3", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", blue: "#1d4ed8", violet: "#1d4ed8", violetSoft: "#dbe5fb", violetLine: "#c9d6f5" };
 
 const QUICK_IDEAS = ["Festival sale offer", "Weekend discount", "New service launch", "Grand opening", "Gift voucher"];
 const MIN_PROMPT = 15;
@@ -104,7 +104,7 @@ function ImagePanel() {
 
   return (
     <View style={styles.stack}>
-      <LinearGradient colors={["#2457e6", "#1d4ed8"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+      <LinearGradient colors={["#1d4ed8", "#1d4ed8"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
         <View style={styles.heroIcon}><Ionicons name="sparkles-outline" size={22} color="#fff" /></View>
         <View style={{ flex: 1 }}>
           <Text style={styles.heroTitle}>Create marketing images</Text>
@@ -157,7 +157,7 @@ function ImagePanel() {
         ) : null}
 
         <Pressable onPress={create} disabled={working} style={working && { opacity: 0.7 }}>
-          <LinearGradient colors={["#2457e6", "#1d4ed8"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.createButton}>
+          <LinearGradient colors={["#1d4ed8", "#1d4ed8"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.createButton}>
             {working ? <ActivityIndicator size="small" color="#fff" /> : <Ionicons name="sparkles-outline" size={18} color="#fff" />}
             <Text style={styles.createText}>
               {busy === "prompt" ? "Writing the prompt..." : busy === "images" ? "Creating images (up to a minute)..." : images.length ? "Create new options" : "Create images"}

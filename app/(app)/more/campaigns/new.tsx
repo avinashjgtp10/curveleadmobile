@@ -16,7 +16,7 @@ import {
 } from "@/api/campaigns";
 
 // The Add lead form's palette: pale blue page, white fields with soft blue borders, deep teal-blue actions.
-const UI = { bg: "#f4f6f5", line: "#d5e0dc", ink: "#0f1f1a", sub: "#4a6a61", muted: "#8a9a94", teal: "#0f7b67", tealSoft: "#d9efe8", blue: "#1d4fd8", blueSoft: "#dde9f8", red: "#d6334f" };
+const UI = { bg: "#f4f6f5", line: "#d5e0dc", ink: "#0f1f1a", sub: "#4a6a61", muted: "#8a9a94", teal: "#0f7b67", tealSoft: "#d9efe8", blue: "#1d4ed8", blueSoft: "#dde9f8", red: "#d6334f" };
 
 const SOURCES: { value: CampaignSource; label: string; icon: keyof typeof Ionicons.glyphMap; color: string; bg: string }[] = [
   { value: "meta_ads", label: "Meta Ads", icon: "logo-facebook", color: "#1d5fa8", bg: "#dde9f8" },

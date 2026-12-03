@@ -9,7 +9,7 @@ import { fetchStaff, fetchStaffPermissions, fetchStaffWhatsApp, saveStaffPermiss
 import { colors, radii, spacing } from "@/theme";
 
 // Palette of the redesigned screen: pale blue page, white cards, deep teal-blue actions.
-const UI = { bg: "#eef4f8", line: "#d6e6f0", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7", green: "#0f7b5f", greenSoft: "#d8f0e5", red: "#d6334f" };
+const UI = { bg: "#eef4f8", line: "#d6e6f0", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#1d4ed8", tealSoft: "#dfe7fb", green: "#0f7b5f", greenSoft: "#d8f0e5", red: "#d6334f" };
 
 export default function TeamScreen() {
   const insets = useSafeAreaInsets();

@@ -11,7 +11,7 @@ import { inviteStaffMember } from "@/api/staff";
 import { fetchTeams, Team } from "@/api/workspaceSettings";
 
 // Palette shared with the Team screen: pale blue page, white fields, deep teal-blue actions.
-const UI = { bg: "#f0f6fa", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", teal: "#0b6b97", red: "#d6334f" };
+const UI = { bg: "#eef1fa", line: "#dbe3f1", ink: "#0f172a", sub: "#64748b", teal: "#1d4ed8", red: "#d6334f" };
 
 const NO_TEAM = "No team";
 
