@@ -30,6 +30,12 @@
     "android": {
       "package": "com.curvelead.app",
       "googleServicesFile": "./google-services.json",
+      "permissions": [
+        "POST_NOTIFICATIONS",
+        "SCHEDULE_EXACT_ALARM",
+        "RECEIVE_BOOT_COMPLETED",
+        "VIBRATE"
+      ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/curvelead-adaptive-icon.png",
         "backgroundColor": "#031d50"
