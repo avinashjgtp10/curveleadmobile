@@ -2,7 +2,7 @@ import { apiClient } from "./client";
 import { fetchLeads, fetchTodayFollowups, TodayFollowup } from "./leads";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { isAlertEnabled, presentLocalNotification } from "@/notifications/push";
-import { clearFollowupReminders } from "@/notifications/followupReminders";
+import { clearFollowupReminders, syncFollowupReminders } from "@/notifications/followupReminders";
 
 const LOCAL_NOTIFICATIONS_KEY = "curvelead_local_notifications";
 const BULK_ADDED_AT_KEY = "curvelead_bulk_leads_added_at";
@@ -456,6 +456,14 @@ const OVERDUE_MIN_AGE_MS = 10 * 60_000;
  * Follow-ups that have just gone overdue ring once, even if the server sent no push and the reminder set for their time was
  * missed (e.g. the follow-up was made on the web). The first check only remembers what is already overdue.
  */
+/** Puts a phone-side reminder on every follow-up due in the next week, however it was booked, so it rings with the app closed. */
+export async function syncUpcomingFollowupReminders() {
+  const day = (offset: number) => { const d = new Date(); d.setDate(d.getDate() + offset); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+  const list = await fetchTodayFollowups({ date_from: day(0), date_to: day(7) });
+  const end = new Date(); end.setDate(end.getDate() + 7); end.setHours(23, 59, 59, 999);
+  await syncFollowupReminders(list, end);
+}
+
 export async function alertOverdueFollowups() {
   const day = (offset: number) => { const d = new Date(); d.setDate(d.getDate() + offset); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
   const list = await fetchTodayFollowups({ date_from: day(-1), date_to: day(0) });
