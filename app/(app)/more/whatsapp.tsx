@@ -1,5 +1,5 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, AppState, BackHandler, Dimensions, Image, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput as RNTextInput, View } from "react-native";
+import { Alert, AppState, BackHandler, Dimensions, Image, Keyboard, LayoutAnimation, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput as RNTextInput, View } from "react-native";
 import { ActivityIndicator, Searchbar, Text } from "react-native-paper";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as DocumentPicker from "expo-document-picker";
@@ -184,6 +184,29 @@ export default function WhatsAppScreen() {
   useEffect(() => {
     if (keyboardHeight) requestAnimationFrame(() => chatScrollRef.current?.scrollToEnd({ animated: false }));
   }, [keyboardHeight]);
+
+  // iPhone: the chat is an overlay inside a tab screen, so KeyboardAvoidingView misjudged how far to lift it (message box cut off
+  // or floating). The lift is measured here instead: how far the overlay's bottom edge reaches below the keyboard's top edge.
+  // The list also jumps to the newest message when the keyboard opens, and the composer drops the home-indicator padding while
+  // the keyboard covers that area.
+  const overlayRef = useRef<View>(null);
+  const [iosKeyboardPad, setIosKeyboardPad] = useState(0);
+  useEffect(() => {
+    if (Platform.OS !== "ios") return undefined;
+    const show = Keyboard.addListener("keyboardWillShow", (event) => {
+      overlayRef.current?.measureInWindow((_x, y, _w, height) => {
+        const pad = Math.max(0, y + height - event.endCoordinates.screenY);
+        LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+        setIosKeyboardPad(pad);
+      });
+    });
+    const shown = Keyboard.addListener("keyboardDidShow", () => chatScrollRef.current?.scrollToEnd({ animated: true }));
+    const hide = Keyboard.addListener("keyboardWillHide", () => {
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+      setIosKeyboardPad(0);
+    });
+    return () => { show.remove(); shown.remove(); hide.remove(); };
+  }, []);
 
   async function load() {
     setError("");
@@ -840,9 +863,9 @@ export default function WhatsAppScreen() {
         </Pressable>
       </Modal>
 
-      <View style={selected ? styles.chatOverlay : styles.chatHidden}>
+      <View ref={overlayRef} collapsable={false} style={selected ? styles.chatOverlay : styles.chatHidden}>
         {selected ? (
-          <KeyboardAvoidingView style={[styles.chatScreen, { paddingBottom: keyboardHeight }]} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+          <View style={[styles.chatScreen, { paddingBottom: keyboardHeight || iosKeyboardPad }]}>
             <View style={[styles.chatHeader, { paddingTop: insets.top + 8 }]}>
               <Pressable onPress={closeChat} hitSlop={10} style={styles.chatBack} accessibilityRole="button" accessibilityLabel="Back">
                 <Ionicons name="arrow-back" size={22} color={UI.ink} />
@@ -932,7 +955,7 @@ export default function WhatsAppScreen() {
               })}
             </ScrollView>
 
-            <View style={[styles.composer, { paddingBottom: keyboardHeight ? 10 : Math.max(insets.bottom, 10) }]}>
+            <View style={[styles.composer, { paddingBottom: keyboardHeight || iosKeyboardPad ? 10 : Math.max(insets.bottom, 10) }]}>
               {canReply && windowLeft > 0 ? <Text style={styles.windowText}>Reply window open · {windowText(windowLeft)} left</Text> : null}
               {!canReply && windowKnown ? (
                 <View style={styles.templatePrompt}>
@@ -999,7 +1022,7 @@ export default function WhatsAppScreen() {
                 </View>
               </View>
             </View>
-          </KeyboardAvoidingView>
+          </View>
         ) : null}
       </View>
     </View>
