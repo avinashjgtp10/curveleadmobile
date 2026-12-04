@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Modal, Platform, Pressable, StyleSheet, Text } from "react-native";
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { Ionicons } from "@expo/vector-icons";
+import { colors } from "@/theme";
 
 /** "YYYY-MM-DD" in the phone's own time zone, the shape the leads list expects for date_from / date_to. */
 export function toYmd(date: Date) {
@@ -54,7 +55,7 @@ export function FilterDateField({ value, onChange, placeholder = "Select date", 
         <Modal visible={iosOpen} transparent animationType="fade" onRequestClose={() => setIosOpen(false)}>
           <Pressable style={styles.backdrop} onPress={() => setIosOpen(false)}>
             <Pressable style={styles.sheet} onPress={() => {}}>
-              <DateTimePicker value={draft} mode="date" display="spinner" minimumDate={minimumDate} maximumDate={maximumDate} onChange={(_, date) => date && setDraft(date)} />
+              <DateTimePicker value={draft} mode="date" display="spinner" themeVariant="light" textColor={colors.text} minimumDate={minimumDate} maximumDate={maximumDate} onChange={(_, date) => date && setDraft(date)} />
               <Pressable style={styles.done} onPress={() => { onChange(toYmd(draft)); setIosOpen(false); }}>
                 <Text style={styles.doneText}>Done</Text>
               </Pressable>
