@@ -16,6 +16,7 @@ import { notifyFollowupScheduled } from "@/api/notifications";
 import { consumeFollowupsChanged, onLeadChanged } from "@/lib/leadCreation";
 import { useStages } from "@/hooks/useStages";
 import { phoneSearchTerm, telUrl } from "@/api/phone";
+import { KeyboardSafe } from "@/components/KeyboardSafe";
 import {
   completeLeadFollowup, createLeadFollowup, fetchLeads, fetchTodayFollowups, trackContactActivity,
   FollowupType, LeadListItem, TodayFollowup,
@@ -304,6 +305,7 @@ function AddFollowupSheet({ saving, onSave }, ref) {
 
   return (
     <Modal visible={addOpen} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={closeAdd}>
+      <KeyboardSafe>
         <Pressable style={styles.sheetBackdrop} onPress={closeAdd}>
           <Pressable style={[styles.sheet, styles.fullSheet, { paddingTop: insets.top }]} onPress={() => {}}>
             <View style={styles.sheetHeader}>
@@ -371,7 +373,8 @@ function AddFollowupSheet({ saving, onSave }, ref) {
             </ScrollView>
           </Pressable>
         </Pressable>
-      </Modal>
+      </KeyboardSafe>
+    </Modal>
   );
 }));
 

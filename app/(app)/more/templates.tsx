@@ -257,7 +257,7 @@ export default function TemplatesScreen() {
           <Button mode="contained" buttonColor={LIST.accent} onPress={() => load()} style={styles.retry}>Try again</Button>
         </View>
       ) : (
-        <ScrollView
+        <ScrollView automaticallyAdjustKeyboardInsets
           contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 40 }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled"
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(true); }} tintColor={LIST.accent} colors={[LIST.accent]} />}
         >
@@ -330,7 +330,7 @@ export default function TemplatesScreen() {
               </Pressable>
               <Text style={[styles.sheetTitle, { marginBottom: 0 }]}>{editing ? "Edit Template" : "New Template"}</Text>
             </View>
-            <ScrollView
+            <ScrollView automaticallyAdjustKeyboardInsets
               style={{ flex: 1 }}
               showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled"
             >

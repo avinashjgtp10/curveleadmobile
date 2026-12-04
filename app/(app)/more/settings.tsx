@@ -401,7 +401,7 @@ export default function SettingsScreen() {
         <Appbar.Content title={activeTab ? TABS.find((tab) => tab.key === activeTab)?.label ?? "Settings" : "Settings"} titleStyle={styles.headerTitle} />
       </Appbar.Header>
 
-      <ScrollView
+      <ScrollView automaticallyAdjustKeyboardInsets
         style={styles.body}
         // Room for the floating tab bar, so the last fields and the Save button can be scrolled into view.
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 130 }]}

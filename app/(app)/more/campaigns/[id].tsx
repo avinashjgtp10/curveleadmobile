@@ -148,7 +148,7 @@ export default function CampaignDetailScreen() {
           <Button mode="contained" onPress={() => { setLoading(true); load(); }} style={styles.retry}>Try again</Button>
         </View>
       ) : (
-        <ScrollView
+        <ScrollView automaticallyAdjustKeyboardInsets
           contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 40 }]} showsVerticalScrollIndicator={false}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); if (id) fetchCampaignAds(id).then(setAds).catch(() => {}); setRefreshing(false); }} tintColor={colors.primary} colors={[colors.primary]} />}
         >

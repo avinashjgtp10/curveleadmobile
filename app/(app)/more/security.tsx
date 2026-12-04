@@ -70,7 +70,7 @@ export default function SecurityScreen() {
         <Text style={styles.headerTitle}>Security</Text>
       </View>
 
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 40 }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 40 }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={styles.card}>
           <View style={styles.cardHeaderRow}>
             <View style={[styles.iconWrap, { backgroundColor: "#dff0fb" }]}>
