@@ -29,46 +29,15 @@
 in place and typechecks/bundles cleanly, but the following are required before it can work
 at all, and none of them exist in this repo:
 
-### 1. `google-services.json` is missing
-You mentioned it's already in the project root, but it isn't — I checked. I also did not
-add `expo.android.googleServicesFile` to `app.json`, because pointing it at a file that
-doesn't exist would break every build (`expo prebuild` / EAS Build fails immediately on a
-missing file). Once you have the real file:
-
-```json
-"android": {
-  "package": "com.curvelead.mobile",
-  "googleServicesFile": "./google-services.json",
-  ...
-}
-```
-
-### 2. Package name mismatch
-You said the Android package is `com.curvelead`. The actual package in `app.json` (and
-presumably what's registered with app stores/existing installs) is **`com.curvelead.mobile`**.
-`google-services.json` is tied to one specific package name in Firebase — if the file you
-get is registered under `com.curvelead` and the app ships as `com.curvelead.mobile` (or vice
-versa), the Google Services Gradle plugin will fail the build with "No matching client found
-for package name". Please confirm which one is correct before generating/adding the file —
-I have not changed `android.package`, since that's a decision with real consequences
-(Play Store listing identity, existing installs) that isn't mine to make silently.
-
-### 3. Backend has no push-token storage or send capability
-This repository is a pure API client (everything hits `https://curvelead.com/api`) — there
-is no backend code here to inspect or modify. `src/api/pushTokens.ts` calls a contract that
-**does not exist yet** server-side:
-
-| Method | Path | Body | Purpose |
-|---|---|---|---|
-| `POST` | `/notifications/push-tokens` | `{ token, platform: "android" \| "ios", device_id? }` | Upsert this device's Expo push token for the authenticated user |
-| `DELETE` | `/notifications/push-tokens` | `{ token }` | Remove one token (e.g. on logout) without touching other devices/users |
-
-Until this exists, `registerPushToken`/`unregisterPushToken` will 404 — the app handles
-that gracefully (registration just silently fails and retries later), but **no push will
-ever be delivered** until the backend can (a) store tokens per user and (b) actually send
-via Expo's Push API (`https://exp.host/--/api/v2/push/send`) or FCM directly, using each
-recipient's stored token(s). If you have backend code elsewhere, share it and I can wire
-this in properly instead of guessing.
+### Status update (backend and config now exist)
+- `google-services.json` is in the project root and `app.json` points at it. The Android package is `com.curvelead.app` (present in the file).
+- The backend (`curveleadbackend`) already has `POST/DELETE /api/notifications/push-tokens`, a `push_tokens` table
+  (`models/migration_push_notifications.sql`) and a dispatcher (`services/pushNotifications.js`) that sends every new row in
+  `notifications` through Expo every 10 s, with receipt checking. New-lead (`new_lead`) and WhatsApp (`whatsapp`) notifications are
+  created there, so they are pushed to a closed app once the migration has run and EAS holds the FCM V1 key (below).
+- Follow-up due reminders at the exact time are scheduled on the phone (`followupReminders.ts`); Android needs the
+  `SCHEDULE_EXACT_ALARM` permission (in `app.json`) and, on Android 14+, "Alarms & reminders" allowed for the app.
+- "Follow-up scheduled" is shown on the phone that booked it, and pushed by the backend to the assignee when someone else booked it.
 
 ## Configuring FCM (V1) credentials in EAS
 
