@@ -185,7 +185,7 @@ export default function WhatsAppTemplatesScreen() {
           <Pressable onPress={() => setCreating(false)} style={styles.headerButton} accessibilityRole="button" accessibilityLabel="Back"><Ionicons name="chevron-back" size={20} color={UI.ink} /></Pressable>
           <Text style={styles.headerTitle} numberOfLines={1}>Create template</Text>
         </View>
-        <ScrollView ref={formScroll} contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 40 }]}>
+        <ScrollView automaticallyAdjustKeyboardInsets ref={formScroll} contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 40 }]}>
           {formError ? <Text style={styles.formError}>{formError}</Text> : null}
           <TextInput
             mode="outlined" label="Template Name" value={name}
@@ -277,7 +277,7 @@ export default function WhatsAppTemplatesScreen() {
           <Button mode="contained" onPress={load} style={{ marginTop: 14 }}>Try again</Button>
         </View>
       ) : (
-        <ScrollView
+        <ScrollView automaticallyAdjustKeyboardInsets
           contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 40 }]} showsVerticalScrollIndicator={false}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={UI.accent} colors={[UI.accent]} />}
         >

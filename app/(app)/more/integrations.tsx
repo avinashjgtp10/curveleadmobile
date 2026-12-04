@@ -307,7 +307,7 @@ export default function IntegrationsScreen() {
           <Button mode="contained" onPress={() => load()} style={styles.retry}>Try again</Button>
         </View>
       ) : settings ? (
-        <ScrollView
+        <ScrollView automaticallyAdjustKeyboardInsets
           contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 120 }]}
           showsVerticalScrollIndicator={false}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(true); }} tintColor={UI.accent} colors={[UI.accent]} />}
@@ -393,7 +393,7 @@ export default function IntegrationsScreen() {
             </Pressable>
             <Text style={styles.overlayTitle}>Choose a Facebook Page</Text>
           </View>
-          <ScrollView contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: insets.bottom + 24 }}>
+          <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: insets.bottom + 24 }}>
             <Text style={styles.overlayHint}>Leads from the Page you pick will be imported automatically.</Text>
             {facebookPages.map((page) => (
               <Pressable key={page.id} style={styles.pageRow} onPress={() => finishPageConnect(page)} disabled={connectingFacebook}>
@@ -417,7 +417,7 @@ export default function IntegrationsScreen() {
             </Pressable>
             <Text style={styles.overlayTitle}>WhatsApp Business API</Text>
           </View>
-          <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, gap: 6 }} keyboardShouldPersistTaps="handled">
+          <ScrollView automaticallyAdjustKeyboardInsets style={{ flex: 1 }} contentContainerStyle={{ padding: 16, gap: 6 }} keyboardShouldPersistTaps="handled">
             {waError ? (
               <View style={styles.formError}><Ionicons name="alert-circle-outline" size={16} color={colors.danger} /><Text style={styles.formErrorText}>{waError}</Text></View>
             ) : null}

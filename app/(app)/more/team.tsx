@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import axios from "axios";
 import { fetchStaff, fetchStaffPermissions, fetchStaffWhatsApp, saveStaffPermissions, saveStaffWhatsApp, setStaffPassword, StaffMember, StaffPermission } from "@/api/staff";
 import { colors, radii, spacing } from "@/theme";
+import { KeyboardSafe } from "@/components/KeyboardSafe";
 
 // Palette of the redesigned screen: pale blue page, white cards, deep teal-blue actions.
 const UI = { bg: "#eef4f8", line: "#d6e6f0", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7", green: "#0f7b5f", greenSoft: "#d8f0e5", red: "#d6334f" };
@@ -243,6 +244,7 @@ export default function TeamScreen() {
       )}
 
       <Modal visible={!!waMember} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => closeWhatsapp()}>
+        <KeyboardSafe>
         <Pressable style={styles.modalBackdrop} onPress={() => closeWhatsapp()}>
           <Pressable style={[styles.teamModal, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]} onPress={() => {}}>
             <View style={styles.modalHeader}>
@@ -269,6 +271,7 @@ export default function TeamScreen() {
             </View>
           </Pressable>
         </Pressable>
+      </KeyboardSafe>
       </Modal>
 
       <Modal visible={!!permMember} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => closePermissions()}>
@@ -298,6 +301,7 @@ export default function TeamScreen() {
       </Modal>
 
       <Modal visible={!!passwordMember} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => closePassword()}>
+        <KeyboardSafe>
         <Pressable style={styles.modalBackdrop} onPress={() => closePassword()}>
           <Pressable style={[styles.teamModal, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]} onPress={() => {}}>
             <View style={styles.modalHeader}>
@@ -320,6 +324,7 @@ export default function TeamScreen() {
             </View>
           </Pressable>
         </Pressable>
+      </KeyboardSafe>
       </Modal>
     </View>
   );

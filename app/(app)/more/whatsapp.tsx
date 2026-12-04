@@ -12,6 +12,7 @@ import { fetchLeadDetails, fetchLeads, LeadListItem } from "@/api/leads";
 import { fetchTemplates, MessageTemplate } from "@/api/templates";
 import { notifyMessageFailed, notifyMessageSent } from "@/api/notifications";
 import { MAX_ATTACHMENT_BYTES, uploadLeadAttachment } from "@/api/attachments";
+import { KeyboardSafe } from "@/components/KeyboardSafe";
 import {
   deleteConversation, fetchConversation, fetchInbox, fetchSendableWhatsAppTemplates, InboxConversation, markConversationsRead, replyWindowLeftMs,
   SendableWhatsAppTemplate, sendWhatsAppAttachment, sendWhatsAppMessage, sendWhatsAppTemplate, setConversationAiPaused, WhatsAppMessage,
@@ -824,6 +825,7 @@ export default function WhatsAppScreen() {
       ) : null}
 
       <Modal visible={templateSheetOpen} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setTemplateSheetOpen(false)}>
+        <KeyboardSafe>
         <Pressable style={styles.sheetBackdrop} onPress={() => !sendingTemplateId && setTemplateSheetOpen(false)}>
           <Pressable style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]} onPress={() => {}}>
             <View style={styles.sheetHeader}>
@@ -861,6 +863,7 @@ export default function WhatsAppScreen() {
             </ScrollView>
           </Pressable>
         </Pressable>
+      </KeyboardSafe>
       </Modal>
 
       <View ref={overlayRef} collapsable={false} style={selected ? styles.chatOverlay : styles.chatHidden}>
