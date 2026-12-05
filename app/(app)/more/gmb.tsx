@@ -236,7 +236,7 @@ export default function GmbScreen() {
         })}
       </View>
 
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 120 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 120 }]} showsVerticalScrollIndicator={false}>
         {activeTab === "review-requests" ? <ReviewRequestsTab /> : <ComingSoonTab label={TABS.find((tab) => tab.key === activeTab)!.label} />}
       </ScrollView>
     </View>

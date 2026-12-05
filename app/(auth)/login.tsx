@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import React, { useEffect, useRef, useState } from "react";
 import {
-  Image, KeyboardAvoidingView, Linking, Platform, Pressable,
+  Image, Keyboard, KeyboardAvoidingView, Linking, Platform, Pressable,
   ScrollView, StyleSheet, Text, TextInput as RNTextInput, View,
 } from "react-native";
 import { ActivityIndicator, TextInput } from "react-native-paper";
@@ -72,6 +72,13 @@ function FieldError({ message }: { message: string }) {
 
 export default function LoginScreen() {
   const scrollRef = useRef<ScrollView>(null);
+  // On Android the keyboard covers the bottom of the screen; extra scroll room lets the button be scrolled above it.
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  useEffect(() => {
+    const show = Keyboard.addListener(Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow", (e) => setKeyboardHeight(e.endCoordinates.height));
+    const hide = Keyboard.addListener(Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide", () => setKeyboardHeight(0));
+    return () => { show.remove(); hide.remove(); };
+  }, []);
   const otpInputRef = useRef<RNTextInput>(null);
   const insets = useSafeAreaInsets();
   const { login, requestOtp, verifyOtp } = useAuth();
@@ -238,11 +245,12 @@ export default function LoginScreen() {
       <View style={styles.shape} pointerEvents="none" />
       <ScrollView
         ref={scrollRef}
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + 28, paddingBottom: insets.bottom + 32 }]}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + 28, paddingBottom: insets.bottom + 32 + (Platform.OS === "android" ? keyboardHeight : 0) }]}
         keyboardShouldPersistTaps="handled"
-        keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
+        keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "none"}
         automaticallyAdjustKeyboardInsets={Platform.OS === "ios"}
-        showsVerticalScrollIndicator={false}
+        showsVerticalScrollIndicator
+        persistentScrollbar
       >
         <View style={styles.brandRow}>
           <View style={styles.logoTile}>

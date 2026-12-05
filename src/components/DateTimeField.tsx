@@ -115,7 +115,7 @@ export function DateTimeField({ value, onChange, minimumDate, mode = "datetime",
           <Pressable style={styles.backdrop} onPress={() => setIosPickerOpen(false)}>
             <Pressable style={styles.sheet} onPress={() => {}}>
               <View style={styles.sheetHandle} />
-              <DateTimePicker value={draft} mode={dateOnly ? "date" : "datetime"} display="spinner" minimumDate={minimumDate ? startOfDay(minimumDate) : undefined} onChange={(_, date) => date && setDraft(date)} />
+              <DateTimePicker value={draft} mode={dateOnly ? "date" : "datetime"} display="spinner" themeVariant="light" textColor={colors.text} minimumDate={minimumDate ? startOfDay(minimumDate) : undefined} onChange={(_, date) => date && setDraft(date)} />
               <Button mode="contained" onPress={() => { onChange(dateOnly ? draft : notInThePast(draft, minimumDate)); setIosPickerOpen(false); }} style={styles.doneButton} contentStyle={styles.doneButtonContent}>Done</Button>
             </Pressable>
           </Pressable>

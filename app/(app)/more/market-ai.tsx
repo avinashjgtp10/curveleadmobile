@@ -142,7 +142,7 @@ function MarketIntelligenceContent() {
         <Text style={styles.headerTitle} numberOfLines={1}>Market Intelligence</Text>
       </View>
 
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 100 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 100 }]} showsVerticalScrollIndicator={false}>
         <View style={styles.hero}>
           <View style={styles.heroIcon}><Ionicons name="globe-outline" size={22} color={UI.teal} /></View>
           <View style={{ flex: 1 }}>

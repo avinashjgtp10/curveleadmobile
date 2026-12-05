@@ -8,6 +8,7 @@ import { ALERT_CHANNEL_ID, ensureAndroidChannel, getNotificationPermission, isAl
  * push. The notification id is remembered per follow-up so completing, cancelling or rescheduling it can take the reminder away.
  */
 const KEY = "curvelead_followup_reminders";
+const TIMES_KEY = "curvelead_followup_reminder_times"; // followup id -> the time its reminder was set for
 
 /* eslint-disable @typescript-eslint/no-require-imports */
 function notifications(): typeof import("expo-notifications") {
@@ -17,6 +18,16 @@ function notifications(): typeof import("expo-notifications") {
 async function readMap(): Promise<Record<string, string>> {
   try {
     const raw = await AsyncStorage.getItem(KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+async function readTimes(): Promise<Record<string, string>> {
+  try {
+    const raw = await AsyncStorage.getItem(TIMES_KEY);
     const parsed = raw ? JSON.parse(raw) : {};
     return parsed && typeof parsed === "object" ? parsed : {};
   } catch {
@@ -51,7 +62,36 @@ export async function cancelFollowupReminder(followupId: string) {
     try { await notifications().cancelScheduledNotificationAsync(notificationId); } catch { /* already gone */ }
     delete map[followupId];
     await AsyncStorage.setItem(KEY, JSON.stringify(map)).catch(() => {});
+    const times = await readTimes();
+    delete times[followupId];
+    await AsyncStorage.setItem(TIMES_KEY, JSON.stringify(times)).catch(() => {});
   }).catch(() => {});
+}
+
+/**
+ * Follow-ups booked somewhere else (the web app, another phone, a teammate) or changed there never got a reminder on this
+ * phone. Given the upcoming follow-ups from the server, this schedules the missing ones and re-times the ones that moved,
+ * so they ring at the exact time even with the app closed. Reminders whose follow-up is no longer in the list (done, deleted)
+ * are removed. Safe to call often: unchanged follow-ups are left alone.
+ */
+export async function syncFollowupReminders(upcoming: { id: string; lead_id: string; lead_name: string; lead_phone?: string; lead_stage?: string; followup_type?: string; next_followup_at: string }[], windowEnd: Date) {
+  if (isExpoGo || Platform.OS === "web") return;
+  const times = await readTimes();
+  const listed = new Set<string>();
+  for (const item of upcoming) {
+    const at = new Date(item.next_followup_at);
+    if (Number.isNaN(at.getTime())) continue;
+    listed.add(item.id);
+    if (times[item.id] === at.toISOString()) continue;
+    await scheduleFollowupReminder({
+      followupId: item.id, leadId: item.lead_id, leadName: item.lead_name, leadPhone: item.lead_phone, leadStage: item.lead_stage, at, type: item.followup_type,
+    });
+  }
+  // A reminder inside the synced window whose follow-up wasn't returned was completed or deleted elsewhere.
+  for (const [followupId, iso] of Object.entries(times)) {
+    const at = new Date(iso).getTime();
+    if (!listed.has(followupId) && at > Date.now() && at <= windowEnd.getTime()) await cancelFollowupReminder(followupId);
+  }
 }
 
 export async function scheduleFollowupReminder(input: FollowupReminder) {
@@ -80,6 +120,9 @@ export async function scheduleFollowupReminder(input: FollowupReminder) {
       const map = await readMap();
       map[input.followupId] = notificationId;
       await AsyncStorage.setItem(KEY, JSON.stringify(map)).catch(() => {});
+      const times = await readTimes();
+      times[input.followupId] = input.at.toISOString();
+      await AsyncStorage.setItem(TIMES_KEY, JSON.stringify(times)).catch(() => {});
     });
   } catch (error) {
     console.warn("[push] could not schedule the follow-up reminder", error);
@@ -95,5 +138,6 @@ export async function clearFollowupReminders() {
       try { await notifications().cancelScheduledNotificationAsync(notificationId); } catch { /* already gone */ }
     }
     await AsyncStorage.removeItem(KEY).catch(() => {});
+    await AsyncStorage.removeItem(TIMES_KEY).catch(() => {});
   }).catch(() => {});
 }

@@ -319,7 +319,7 @@ export default function ReportsScreen() {
         {tab !== "leads" && tab !== "messages" ? <PeriodDropdown value={period} onChange={setPeriod} /> : null}
       </View>
 
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 40 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 40 }]} showsVerticalScrollIndicator={false}>
         <View style={styles.tabsRow}>
           {TABS.map((item) => (
             <Pressable key={item.id} style={[styles.tabChip, tab === item.id && styles.tabChipActive]} onPress={() => setTab(item.id)} accessibilityRole="tab" accessibilityState={{ selected: tab === item.id }}>

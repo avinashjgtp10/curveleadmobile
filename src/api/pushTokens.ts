@@ -1,8 +1,9 @@
 import { apiClient } from "./client";
 
 /**
- * Backend contract required for push notifications (not yet implemented server-side —
- * see PUSH_NOTIFICATIONS.md). These calls will 404 until the backend adds them.
+ * Backend contract for push notifications (implemented server-side — see PUSH_NOTIFICATIONS.md).
+ * A 404 from these calls means an incorrect API URL, a route configuration problem, or an
+ * outdated backend deployment — not a missing endpoint.
  *
  * POST /notifications/push-tokens
  *   body: { token: string; platform: "android" | "ios"; device_id?: string }

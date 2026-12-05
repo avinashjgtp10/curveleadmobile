@@ -113,7 +113,7 @@ export default function HelpSupportScreen() {
         <Text style={styles.headerTitle}>{tab === "info" ? "Support hours" : "Help & support"}</Text>
       </View>
 
-      <ScrollView
+      <ScrollView automaticallyAdjustKeyboardInsets
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 130 }]}
         keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
         refreshControl={tab === "tickets" ? <RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); loadTickets(true); }} tintColor={UI.teal} colors={[UI.teal]} /> : undefined}

@@ -6,7 +6,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAuth } from "@/contexts/AuthContext";
 import { unregisterPushToken } from "@/api/pushTokens";
 import { rateLimitRemainingMs } from "@/api/client";
-import { alertNewLeads, alertNewServerNotifications, alertOverdueFollowups, resetAlertBaseline, saveIncomingPushNotification } from "@/api/notifications";
+import { alertNewLeads, alertNewServerNotifications, alertOverdueFollowups, syncUpcomingFollowupReminders, resetAlertBaseline, saveIncomingPushNotification } from "@/api/notifications";
 import { configureNotificationHandler, getNotificationPermission } from "./push";
 import { LAST_REGISTERED_TOKEN_KEY, getPushStatus, registerDevice } from "./pushStatus";
 import { navigateToNotification, NotificationRouteData } from "./navigateToNotification";
@@ -115,10 +115,12 @@ export function usePushNotifications(navigationReady: boolean) {
 
     // Registration otherwise runs only at login / app start. If it failed then (server briefly down, rate limit) or the
     // person turned notifications on later in the phone's settings, this phone would stay unregistered until a restart.
+    // A phone that says "registered" is checked too: the server may have dropped its token while the app stayed alive in
+    // the background for days. registerDevice() skips the server call when the same token was sent in the last 12 hours.
     const appSub = AppState.addEventListener("change", async (state) => {
       if (state !== "active" || cancelled || rateLimitRemainingMs()) return;
       const status = await getPushStatus();
-      if (!status || status.state === "registered" || status.state === "unsupported") return;
+      if (!status || status.state === "unsupported") return;
       // Only when the permission is now on: asking again while it's off would just nag.
       if ((await getNotificationPermission()) !== "granted") return;
       registerDevice().catch(() => {});
@@ -141,7 +143,7 @@ export function usePushNotifications(navigationReady: boolean) {
       if (running || AppState.currentState !== "active" || rateLimitRemainingMs()) return;
       running = true;
       // Leads first, so a "new lead" notification for a lead just announced isn't announced again.
-      alertNewLeads().catch(() => {}).then(() => alertNewServerNotifications()).catch(() => {}).then(() => alertOverdueFollowups()).catch(() => {}).finally(() => { running = false; });
+      alertNewLeads().catch(() => {}).then(() => alertNewServerNotifications()).catch(() => {}).then(() => alertOverdueFollowups()).catch(() => {}).then(() => syncUpcomingFollowupReminders()).catch(() => {}).finally(() => { running = false; });
     };
     const first = setTimeout(check, ALERT_STARTUP_DELAY_MS);
     const timer = setInterval(check, 60000);
