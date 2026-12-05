@@ -7,6 +7,10 @@ import { withRetry } from "./retry";
 
 export const LAST_REGISTERED_TOKEN_KEY = "curvelead_push_token";
 const STATUS_KEY = "curvelead_push_status";
+const LAST_SENT_AT_KEY = "curvelead_push_token_sent_at";
+// The server deletes a token when Expo reports the device unregistered, but this phone kept saying "Registered" from its own
+// cache and never sent it again - so every push (all notification types) silently stopped. Re-sending is an upsert.
+const RESEND_AFTER_MS = 12 * 60 * 60 * 1000;
 const PLATFORM = Platform.OS === "ios" ? "ios" : "android";
 
 export type PushState = "registered" | "failed" | "denied" | "unsupported";
@@ -34,7 +38,7 @@ export async function getPushStatus(): Promise<PushStatus | null> {
 function describeError(error: unknown) {
   if (axios.isAxiosError(error)) {
     const code = error.response?.status;
-    if (code === 404) return "The server has no push-token endpoint yet (404). Ask the backend team to add POST /notifications/push-tokens.";
+    if (code === 404) return "The server answered 404 for POST /notifications/push-tokens. Check the app's API URL, the route configuration, or whether the backend deployment is outdated.";
     if (code) return `The server rejected the push token (HTTP ${code}).`;
     return "Couldn't reach the server. Check your connection.";
   }
@@ -59,7 +63,8 @@ export async function registerDevice(force = false): Promise<PushStatus> {
   }
 
   const lastToken = await AsyncStorage.getItem(LAST_REGISTERED_TOKEN_KEY);
-  if (!force && lastToken === token) {
+  const sentAt = Number(await AsyncStorage.getItem(LAST_SENT_AT_KEY)) || 0;
+  if (!force && lastToken === token && Date.now() - sentAt < RESEND_AFTER_MS) {
     const existing = await getPushStatus();
     if (existing?.state === "registered") return existing;
     return remember("registered");
@@ -80,5 +85,6 @@ export async function registerDevice(force = false): Promise<PushStatus> {
     return remember("failed", describeError(lastError));
   }
   await AsyncStorage.setItem(LAST_REGISTERED_TOKEN_KEY, token);
+  await AsyncStorage.setItem(LAST_SENT_AT_KEY, String(Date.now())).catch(() => {});
   return remember("registered");
 }
