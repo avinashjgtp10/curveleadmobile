@@ -115,10 +115,12 @@ export function usePushNotifications(navigationReady: boolean) {
 
     // Registration otherwise runs only at login / app start. If it failed then (server briefly down, rate limit) or the
     // person turned notifications on later in the phone's settings, this phone would stay unregistered until a restart.
+    // A phone that says "registered" is checked too: the server may have dropped its token while the app stayed alive in
+    // the background for days. registerDevice() skips the server call when the same token was sent in the last 12 hours.
     const appSub = AppState.addEventListener("change", async (state) => {
       if (state !== "active" || cancelled || rateLimitRemainingMs()) return;
       const status = await getPushStatus();
-      if (!status || status.state === "registered" || status.state === "unsupported") return;
+      if (!status || status.state === "unsupported") return;
       // Only when the permission is now on: asking again while it's off would just nag.
       if ((await getNotificationPermission()) !== "granted") return;
       registerDevice().catch(() => {});

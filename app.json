@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "CurveLead",
-    "slug": "curvelead-mobile",
+    "slug": "curvelead",
     "scheme": "curvelead",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -78,9 +78,9 @@
       "facebookAppId": "1551778202757963",
       "router": {},
       "eas": {
-        "projectId": "6317252b-44d0-48d5-9a0c-8fbc3e265ad9"
+        "projectId": "f4321843-b3e7-4260-9fd2-fbb292747af2"
       }
     },
-    "owner": "adi1604s-team"
+    "owner": "salonox-tech"
   }
 }
