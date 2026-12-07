@@ -76,7 +76,8 @@ export async function ensureAndroidChannel() {
   await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL_ID, {
     name: "Default",
     importance: Notifications.AndroidImportance.HIGH,
-    sound: "default",
+    // No `sound` key = the phone's default notification sound. Passing "default" makes expo-notifications look for a
+    // custom sound file named "default" and log "Custom sound 'default' not found in native app" on every call.
     enableVibrate: true,
     vibrationPattern: [0, 250, 250, 250],
     lightColor: "#0ea5e9",
@@ -85,7 +86,7 @@ export async function ensureAndroidChannel() {
   await Notifications.setNotificationChannelAsync(ALERT_CHANNEL_ID, {
     name: "Lead alerts",
     importance: Notifications.AndroidImportance.MAX,
-    sound: "default",
+    // Default sound: see the comment on the "default" channel above.
     enableVibrate: true,
     vibrationPattern: [0, 250, 250, 250],
     lightColor: "#0ea5e9",

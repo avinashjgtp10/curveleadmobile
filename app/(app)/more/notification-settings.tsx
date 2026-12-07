@@ -11,6 +11,10 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { NOTIFICATION_PREFS_CACHE_KEY, NotificationPermission, getAlertAbilities, getNotificationPermission, presentLocalNotification, requestNotificationPermission } from "@/notifications/push";
 import { isExpoGo } from "@/notifications/environment";
 import { PushStatus, getPushStatus, registerDevice } from "@/notifications/pushStatus";
+import { ServerPushTest, getServerPushTest, startServerPushTest } from "@/api/pushTokens";
+
+const LAST_SERVER_TEST_KEY = "curvelead_last_server_push_test";
+const SERVER_TEST_DELAY_SECONDS = 25;
 
 const PUSH_STATE_LABEL: Record<PushStatus["state"], string> = {
   registered: "This phone is registered for push alerts.",
@@ -58,6 +62,54 @@ export default function NotificationSettingsScreen() {
       setPermission(await getNotificationPermission());
     } finally {
       setRegistering(false);
+    }
+  }
+
+  // The test above never touches the server, so it can't show why a closed app gets no alerts. This one asks the server to send a
+  // REAL push (server -> Expo -> Google -> phone) after a short delay, so the app can be swiped away first. The result is read
+  // afterwards with "Show result of last server test".
+  async function startServerTest() {
+    if (isExpoGo) {
+      Alert.alert("Not available in Expo Go", "Install the CurveLead development or release build to test real push.");
+      return;
+    }
+    try {
+      const started = await startServerPushTest(SERVER_TEST_DELAY_SECONDS);
+      await AsyncStorage.setItem(LAST_SERVER_TEST_KEY, started.id);
+      if (started.state === "no_token") {
+        Alert.alert("No push token on the server", started.summary);
+        return;
+      }
+      Alert.alert(
+        "Server test started",
+        `A real push will be sent in about ${SERVER_TEST_DELAY_SECONDS} seconds.\n\n1. Swipe CurveLead away from recent apps now.\n2. Wait about 1 minute.\n3. Open the app and tap "Show result of last server test".`,
+      );
+    } catch (error) {
+      const status = (error as { response?: { status?: number } })?.response?.status;
+      Alert.alert(
+        "Couldn't start the test",
+        status === 404 ? "The server has no push test yet (404). The backend needs to be updated." : status === 429 ? "Please wait a few seconds and try again." : "Check your connection and try again.",
+      );
+    }
+  }
+
+  async function showServerTestResult() {
+    const id = await AsyncStorage.getItem(LAST_SERVER_TEST_KEY);
+    if (!id) {
+      Alert.alert("No test yet", 'Tap "Send a real push test from the server" first.');
+      return;
+    }
+    try {
+      const result: ServerPushTest = await getServerPushTest(id);
+      const lines = result.devices.map((device) => {
+        const ticket = device.ticket ? (device.ticket === "ok" ? "Expo accepted" : `Expo rejected (${device.ticket_error})`) : "not sent yet";
+        const receipt = device.receipt === "ok" ? "Google accepted" : device.receipt === "error" ? `Google refused (${device.receipt_error})` : device.receipt === "pending" ? "Google answer pending" : "";
+        return `${device.platform ?? "phone"} ${device.token_hint}: ${[ticket, receipt].filter(Boolean).join(", ")}`;
+      });
+      Alert.alert("Server test result", [result.summary, ...lines].join("\n\n"));
+    } catch (error) {
+      const status = (error as { response?: { status?: number } })?.response?.status;
+      Alert.alert("Couldn't read the result", status === 404 ? "That test has expired (they are kept for an hour). Start a new one." : "Check your connection and try again.");
     }
   }
 
@@ -195,6 +247,12 @@ export default function NotificationSettingsScreen() {
           </Pressable>
           <Pressable onPress={sendTest} hitSlop={6}>
             <Text style={styles.phoneAction}>Send a test notification to this phone</Text>
+          </Pressable>
+          <Pressable onPress={startServerTest} hitSlop={6}>
+            <Text style={styles.phoneAction}>Send a real push test from the server (app closed)</Text>
+          </Pressable>
+          <Pressable onPress={showServerTestResult} hitSlop={6}>
+            <Text style={styles.phoneAction}>Show result of last server test</Text>
           </Pressable>
           {Platform.OS === "android" ? (
             <>
