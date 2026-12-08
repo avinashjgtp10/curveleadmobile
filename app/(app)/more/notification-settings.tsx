@@ -8,10 +8,11 @@ import { colors } from "@/theme";
 import { FALLBACK_NOTIFICATION_GROUPS, NotificationGroup, fetchNotificationGroups } from "@/api/notifications";
 import { fetchPreferences, updatePreferences } from "@/api/preferences";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { NOTIFICATION_PREFS_CACHE_KEY, NotificationPermission, getAlertAbilities, getNotificationPermission, presentLocalNotification, requestNotificationPermission } from "@/notifications/push";
+import { ALERT_CHANNEL_ID, NOTIFICATION_PREFS_CACHE_KEY, NotificationPermission, ensureAndroidChannel, getAlertAbilities, getNotificationPermission, presentLocalNotification, requestNotificationPermission } from "@/notifications/push";
 import { isExpoGo } from "@/notifications/environment";
 import { PushStatus, getPushStatus, registerDevice } from "@/notifications/pushStatus";
 import { ServerPushTest, getServerPushTest, startServerPushTest } from "@/api/pushTokens";
+import Constants from "expo-constants";
 
 const LAST_SERVER_TEST_KEY = "curvelead_last_server_push_test";
 const SERVER_TEST_DELAY_SECONDS = 25;
@@ -102,8 +103,9 @@ export default function NotificationSettingsScreen() {
     try {
       const result: ServerPushTest = await getServerPushTest(id);
       const lines = result.devices.map((device) => {
+        const provider = device.platform?.toLowerCase() === "ios" ? "Apple" : "Google";
         const ticket = device.ticket ? (device.ticket === "ok" ? "Expo accepted" : `Expo rejected (${device.ticket_error})`) : "not sent yet";
-        const receipt = device.receipt === "ok" ? "Google accepted" : device.receipt === "error" ? `Google refused (${device.receipt_error})` : device.receipt === "pending" ? "Google answer pending" : "";
+        const receipt = device.receipt === "ok" ? `${provider} accepted` : device.receipt === "error" ? `${provider} refused (${device.receipt_error})` : device.receipt === "pending" ? `${provider} answer pending` : "";
         return `${device.platform ?? "phone"} ${device.token_hint}: ${[ticket, receipt].filter(Boolean).join(", ")}`;
       });
       Alert.alert("Server test result", [result.summary, ...lines].join("\n\n"));
@@ -204,6 +206,19 @@ export default function NotificationSettingsScreen() {
     catch { await Linking.openSettings().catch(() => {}); }
   }
 
+  async function openLeadAlertChannelSettings() {
+    try {
+      await ensureAndroidChannel();
+      await Linking.sendIntent("android.settings.CHANNEL_NOTIFICATION_SETTINGS", [
+        { key: "android.provider.extra.APP_PACKAGE", value: Constants.expoConfig?.android?.package || "com.curvelead.app" },
+        { key: "android.provider.extra.CHANNEL_ID", value: ALERT_CHANNEL_ID },
+      ]);
+    } catch {
+      try { await Linking.openSettings(); }
+      catch { Alert.alert("Couldn't open settings", "Open Android Settings > Apps > CurveLead > Notifications and enable Lead alerts."); }
+    }
+  }
+
   const phone = PHONE_STATUS[permission || "unsupported"];
 
   return (
@@ -257,6 +272,9 @@ export default function NotificationSettingsScreen() {
           {Platform.OS === "android" ? (
             <>
               <Text style={[styles.phoneHint, { marginTop: 10 }]}>To get alerts while the app is closed, set CurveLead to "Unrestricted" (or "Not optimised") in battery settings. Some phones also need auto-start turned on.</Text>
+              <Pressable onPress={openLeadAlertChannelSettings} hitSlop={6}>
+                <Text style={styles.phoneAction}>Open Lead alerts channel settings</Text>
+              </Pressable>
               <Pressable onPress={openBatterySettings} hitSlop={6}>
                 <Text style={styles.phoneAction}>Allow background alerts (battery settings)</Text>
               </Pressable>
