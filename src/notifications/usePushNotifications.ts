@@ -126,6 +126,12 @@ export function usePushNotifications(navigationReady: boolean) {
     // A phone that says "registered" is checked too: the server may have dropped its token while the app stayed alive in
     // the background for days. registerDevice() skips the server call when the same token was sent in the last 12 hours.
     const appSub = AppState.addEventListener("change", async (state) => {
+      // Swiping the app away right after opening it must not leave the server without this phone's token: if it has never
+      // registered, do it the moment the app goes to the background instead of waiting for the start-up delay.
+      if ((state === "background" || state === "inactive") && !cancelled && !rateLimitRemainingMs()) {
+        if (!(await AsyncStorage.getItem(LAST_REGISTERED_TOKEN_KEY).catch(() => null))) registerDevice().catch(() => {});
+        return;
+      }
       if (state !== "active" || cancelled || rateLimitRemainingMs()) return;
       const status = await getPushStatus();
       if (!status || status.state === "unsupported") return;
