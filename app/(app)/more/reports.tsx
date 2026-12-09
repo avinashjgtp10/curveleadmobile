@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, TextInput as RNTextInput, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, TextInput as RNTextInput, View } from "react-native";
 import { ActivityIndicator, Button, Text } from "react-native-paper";
 import axios from "axios";
 import { router } from "expo-router";
@@ -124,15 +124,18 @@ function PeriodDropdown({ value, onChange }: { value: ReportPeriod; onChange: (p
         <Text style={styles.periodFieldText}>{selected?.label}</Text>
         <Ionicons name={open ? "chevron-up" : "chevron-down"} size={13} color={UI.sub} />
       </Pressable>
-      {open ? (
-        <View style={styles.periodPanel}>
-          {PERIODS.map((p) => (
-            <Pressable key={p.value} style={styles.periodItem} onPress={() => { onChange(p.value); setOpen(false); }}>
-              <Text style={[styles.periodItemText, p.value === value && styles.periodItemTextSelected]}>{p.label}</Text>
-            </Pressable>
-          ))}
-        </View>
-      ) : null}
+      {/* A Modal, not a dropdown hanging below the header: Android doesn't deliver touches to a view outside its parent's bounds. */}
+      <Modal visible={open} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setOpen(false)}>
+        <Pressable style={styles.periodBackdrop} onPress={() => setOpen(false)}>
+          <Pressable style={styles.periodPanel} onPress={() => {}}>
+            {PERIODS.map((p) => (
+              <Pressable key={p.value} style={styles.periodItem} onPress={() => { onChange(p.value); setOpen(false); }}>
+                <Text style={[styles.periodItemText, p.value === value && styles.periodItemTextSelected]}>{p.label}</Text>
+              </Pressable>
+            ))}
+          </Pressable>
+        </Pressable>
+      </Modal>
     </View>
   );
 }
@@ -188,6 +191,9 @@ export default function ReportsScreen() {
   const [byCampaign, setByCampaign] = useState<CampaignPerformance[]>([]);
 
   const [funnelLoading, setFunnelLoading] = useState(true);
+  const [funnelError, setFunnelError] = useState("");
+  const [leadsError, setLeadsError] = useState("");
+  const [messagesError, setMessagesError] = useState("");
   const [funnelStages, setFunnelStages] = useState<FunnelStage[]>([]);
   const [funnelLeaks, setFunnelLeaks] = useState<FunnelLeak[]>([]);
   const [timeInStage, setTimeInStage] = useState<TimeInStage[]>([]);
@@ -233,12 +239,17 @@ export default function ReportsScreen() {
 
   const loadFunnel = useCallback(async () => {
     const request = ++funnelRequest.current;
-    setFunnelLoading(true);
+    setFunnelLoading(true); setFunnelError("");
     try {
       const [funnel, stages] = await Promise.all([fetchFunnel(period), fetchTimeInStage(period)]);
       if (request !== funnelRequest.current) return;
       setFunnelStages(funnel.stages); setFunnelLeaks(funnel.leaks); setTimeInStage(stages);
-    } catch { /* best-effort */ }
+    } catch (loadError) {
+      if (request !== funnelRequest.current) return;
+      // Don't leave the previous period's numbers on screen under the new period.
+      setFunnelStages([]); setFunnelLeaks([]); setTimeInStage([]);
+      setFunnelError(errorMessage(loadError, "Could not load the funnel."));
+    }
     finally { if (request === funnelRequest.current) setFunnelLoading(false); }
   }, [period]);
 
@@ -246,14 +257,18 @@ export default function ReportsScreen() {
     const request = ++leadsRequest.current;
     // A new search starts from page 1, so the full-list spinner shows instead of the old rows.
     if (page === 1) setLeadPage(1);
-    setLeadsLoading(true);
+    setLeadsLoading(true); setLeadsError("");
     try {
       const result = await fetchLeads({ search: leadSearch.trim() || undefined, page, limit: 25 });
       if (request !== leadsRequest.current) return;
       setLeads((current) => (page === 1 ? result.leads : [...current, ...result.leads]));
       setLeadsTotal(result.pagination.total);
       setLeadPage(page);
-    } catch { /* best-effort */ }
+    } catch (loadError) {
+      if (request !== leadsRequest.current) return;
+      if (page === 1) { setLeads([]); setLeadsTotal(0); }
+      setLeadsError(errorMessage(loadError, "Could not load leads."));
+    }
     finally { if (request === leadsRequest.current) setLeadsLoading(false); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [leadSearch]);
@@ -261,14 +276,18 @@ export default function ReportsScreen() {
   const loadMessages = useCallback(async (page: number) => {
     const request = ++messagesRequest.current;
     if (page === 1) setMessagePage(1);
-    setMessagesLoading(true);
+    setMessagesLoading(true); setMessagesError("");
     try {
       const result = await fetchReportMessages({ search: messageSearch.trim() || undefined, page, limit: 25 });
       if (request !== messagesRequest.current) return;
       setMessages((current) => (page === 1 ? result.messages : [...current, ...result.messages]));
       setMessagesTotal(result.pagination.total);
       setMessagePage(page);
-    } catch { /* best-effort */ }
+    } catch (loadError) {
+      if (request !== messagesRequest.current) return;
+      if (page === 1) { setMessages([]); setMessagesTotal(0); }
+      setMessagesError(errorMessage(loadError, "Could not load messages."));
+    }
     finally { if (request === messagesRequest.current) setMessagesLoading(false); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messageSearch]);
@@ -316,7 +335,7 @@ export default function ReportsScreen() {
           <Ionicons name="arrow-back" size={22} color={UI.ink} />
         </Pressable>
         <Text style={styles.headerTitle}>Reports</Text>
-        {tab !== "leads" && tab !== "messages" ? <PeriodDropdown value={period} onChange={setPeriod} /> : null}
+        {tab !== "leads" && tab !== "messages" && tab !== "brochures" ?<PeriodDropdown value={period} onChange={setPeriod} /> : null}
       </View>
 
       <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 40 }]} showsVerticalScrollIndicator={false}>
@@ -337,20 +356,21 @@ export default function ReportsScreen() {
                 <StatCard icon="people-outline" label="Total Leads" value={conversion?.total_leads || 0} tone={UI.teal} toneSoft={UI.tealSoft} />
                 <StatCard icon="trophy-outline" label="Won" value={conversion?.won || 0} tone={colors.success} toneSoft={colors.successSoft} />
                 <StatCard icon="trending-up-outline" label="Conversion Rate" value={`${conversionRate}%`} tone="#7C3AED" toneSoft="#EDE9FE" />
-                <StatCard icon="megaphone-outline" label="Active Campaigns" value={byCampaign.length} tone={colors.warning} toneSoft={colors.warningSoft} />
+                <StatCard icon="megaphone-outline" label="Campaigns" value={byCampaign.length} tone={colors.warning} toneSoft={colors.warningSoft} />
               </View>
 
               <Card title="Leads by Source">
                 {bySource.length ? (
                   <View style={{ gap: 10 }}>
                     {bySource.map((item, index) => {
-                      const total = bySource.reduce((sum, s) => sum + s.total_leads, 0) || 1;
+                      // The server may send counts as strings; add them as numbers.
+                      const total = bySource.reduce((sum, s) => sum + (Number(s.total_leads) || 0), 0) || 1;
                       const color = SOURCE_COLORS[index % SOURCE_COLORS.length];
                       return (
                         <View key={item.source} style={styles.sourceRow}>
                           <View style={[styles.sourceDot, { backgroundColor: color }]} />
                           <Text style={styles.sourceLabel} numberOfLines={1}>{sourceLabel(item.source)}</Text>
-                          <Text style={styles.sourceValue}>{item.total_leads} ({Math.round((item.total_leads / total) * 100)}%)</Text>
+                          <Text style={styles.sourceValue}>{Number(item.total_leads) || 0} ({Math.round(((Number(item.total_leads) || 0) / total) * 100)}%)</Text>
                         </View>
                       );
                     })}
@@ -368,7 +388,9 @@ export default function ReportsScreen() {
         ) : null}
 
         {tab === "funnel" ? (
-          funnelLoading ? <View style={styles.spinner}><ActivityIndicator color={UI.teal} /></View> : (
+          funnelLoading ? <View style={styles.spinner}><ActivityIndicator color={UI.teal} /></View>
+          : funnelError ? <View style={styles.spinner}><Text style={styles.errorText}>{funnelError}</Text><Button mode="contained" buttonColor={UI.teal} onPress={loadFunnel} style={{ marginTop: 8 }}>Try again</Button></View>
+          : (
             <>
               <Card title="Lead funnel">
                 {funnelStages.length ? (
@@ -484,7 +506,9 @@ export default function ReportsScreen() {
                 onSubmitEditing={() => loadLeads(1)} returnKeyType="search"
               />
             </View>
-            {leadsLoading && leadPage === 1 ? <View style={styles.spinner}><ActivityIndicator color={UI.teal} /></View> : leads.length ? (
+            {leadsLoading && leadPage === 1 ? <View style={styles.spinner}><ActivityIndicator color={UI.teal} /></View>
+            : leadsError && !leads.length ? <View style={styles.spinner}><Text style={styles.errorText}>{leadsError}</Text><Button mode="contained" buttonColor={UI.teal} onPress={() => loadLeads(1)} style={{ marginTop: 8 }}>Try again</Button></View>
+            : leads.length ? (
               <>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                   <View style={styles.tableWrap}>
@@ -500,13 +524,14 @@ export default function ReportsScreen() {
                         <Text style={[styles.tableCell, { width: 100 }]} numberOfLines={1}>{pretty(lead.stage)}</Text>
                         <Text style={[styles.tableCell, { width: 90 }]} numberOfLines={1}>{lead.assigned_to_name || "—"}</Text>
                         <Text style={[styles.tableCell, { width: 90, textAlign: "right", color: UI.muted }]}>
-                          {new Date(lead.created_at).toLocaleDateString("en-IN")}
+                          {lead.created_at ? new Date(lead.created_at).toLocaleDateString("en-IN") : "—"}
                         </Text>
                       </Pressable>
                     ))}
                   </View>
                 </ScrollView>
                 <Text style={styles.countText}>Showing {leads.length} of {leadsTotal} leads</Text>
+                {leadsError ? <Text style={[styles.errorText, { marginTop: 8 }]}>{leadsError}</Text> : null}
                 {leads.length < leadsTotal ? (
                   <Button mode="outlined" textColor={UI.teal} onPress={() => loadLeads(leadPage + 1)} loading={leadsLoading && leadPage > 1} style={{ marginTop: 8 }}>Load more</Button>
                 ) : null}
@@ -570,7 +595,9 @@ export default function ReportsScreen() {
                 onSubmitEditing={() => loadMessages(1)} returnKeyType="search"
               />
             </View>
-            {messagesLoading && messagePage === 1 ? <View style={styles.spinner}><ActivityIndicator color={UI.teal} /></View> : messages.length ? (
+            {messagesLoading && messagePage === 1 ? <View style={styles.spinner}><ActivityIndicator color={UI.teal} /></View>
+            : messagesError && !messages.length ? <View style={styles.spinner}><Text style={styles.errorText}>{messagesError}</Text><Button mode="contained" buttonColor={UI.teal} onPress={() => loadMessages(1)} style={{ marginTop: 8 }}>Try again</Button></View>
+            : messages.length ? (
               <>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                 <View style={styles.tableWrap}>
@@ -597,13 +624,14 @@ export default function ReportsScreen() {
                         </View>
                       </View>
                       <Text style={[styles.tableCell, styles.messageSentAtCell]}>
-                        {new Date(m.sent_at).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "numeric", minute: "2-digit" })}
+                        {m.sent_at ? new Date(m.sent_at).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "numeric", minute: "2-digit" }) : "—"}
                       </Text>
                     </View>
                   ))}
                 </View>
                 </ScrollView>
                 <Text style={styles.countText}>Showing {messages.length} of {messagesTotal} messages</Text>
+                {messagesError ? <Text style={[styles.errorText, { marginTop: 8 }]}>{messagesError}</Text> : null}
                 {messages.length < messagesTotal ? (
                   <Button mode="outlined" textColor={UI.teal} onPress={() => loadMessages(messagePage + 1)} loading={messagesLoading && messagePage > 1} style={{ marginTop: 8 }}>Load more</Button>
                 ) : null}
@@ -631,7 +659,8 @@ const styles = StyleSheet.create({
   periodWrap: { minWidth: 130, alignItems: "flex-end" },
   periodField: { flexDirection: "row", alignItems: "center", gap: 6, height: 36, borderWidth: 1, borderColor: UI.line, borderRadius: 999, paddingHorizontal: 12, backgroundColor: "#ffffff" },
   periodFieldText: { color: UI.ink, fontSize: 12, fontWeight: "700" },
-  periodPanel: { position: "absolute", top: 38, right: 0, zIndex: 10, backgroundColor: "#ffffff", borderRadius: 10, borderWidth: 1, borderColor: UI.line, minWidth: 140, elevation: 6, shadowColor: "#0F172A", shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } },
+  periodBackdrop: { flex: 1, backgroundColor: "rgba(15, 23, 42, 0.35)", justifyContent: "center", alignItems: "center", padding: 16 },
+  periodPanel: { backgroundColor: "#ffffff", borderRadius: 14, minWidth: 200, paddingVertical: 4, overflow: "hidden" },
   periodItem: { paddingHorizontal: 14, paddingVertical: 10 },
   periodItemText: { color: UI.ink, fontSize: 13 },
   periodItemTextSelected: { color: UI.teal, fontWeight: "700" },
