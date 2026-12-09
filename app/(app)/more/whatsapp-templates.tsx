@@ -97,13 +97,20 @@ export default function WhatsAppTemplatesScreen() {
     if (message) formScroll.current?.scrollTo({ y: 0, animated: true });
   }
 
-  async function load() {
-    setLoading(true);
+  // `silent` refreshes in place (pull-to-refresh) so the list and the pull indicator stay on screen.
+  const templatesRef = useRef<WhatsAppTemplate[]>([]);
+  async function load(silent = false) {
+    if (!silent) setLoading(true);
     setError("");
     try {
-      setTemplates(await fetchWhatsAppTemplates());
+      const list = await fetchWhatsAppTemplates();
+      templatesRef.current = list;
+      setTemplates(list);
     } catch (loadError) {
-      setError(errorMessage(loadError, "Could not load templates."));
+      const message = errorMessage(loadError, "Could not load templates.");
+      // Keep the list we already have on a failed refresh.
+      if (silent && templatesRef.current.length) Alert.alert("Couldn't refresh", message);
+      else setError(message);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -170,7 +177,7 @@ export default function WhatsAppTemplatesScreen() {
       const result = await createWhatsAppTemplate({ name, category, language, body_text: body, examples });
       Alert.alert("Submitted", `Template submitted — status: ${result.status}. Meta usually reviews within a few hours.`);
       setCreating(false);
-      load();
+      load(true);
     } catch (submitError) {
       setFormError(errorMessage(submitError, "Failed to submit template."));
     } finally {
@@ -182,7 +189,7 @@ export default function WhatsAppTemplatesScreen() {
     return (
       <View style={styles.screen}>
         <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-          <Pressable onPress={() => setCreating(false)} style={styles.headerButton} accessibilityRole="button" accessibilityLabel="Back"><Ionicons name="chevron-back" size={20} color={UI.ink} /></Pressable>
+          <Pressable onPress={() => { if (!submitting) setCreating(false); }} style={styles.headerButton} accessibilityRole="button" accessibilityLabel="Back"><Ionicons name="chevron-back" size={20} color={UI.ink} /></Pressable>
           <Text style={styles.headerTitle} numberOfLines={1}>Create template</Text>
         </View>
         <ScrollView automaticallyAdjustKeyboardInsets ref={formScroll} contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 40 }]}>
@@ -274,12 +281,12 @@ export default function WhatsAppTemplatesScreen() {
       ) : error ? (
         <View style={styles.state}>
           <Text style={styles.errorText}>{error}</Text>
-          <Button mode="contained" onPress={load} style={{ marginTop: 14 }}>Try again</Button>
+          <Button mode="contained" onPress={() => load()} style={{ marginTop: 14 }}>Try again</Button>
         </View>
       ) : (
         <ScrollView automaticallyAdjustKeyboardInsets
           contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 40 }]} showsVerticalScrollIndicator={false}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={UI.accent} colors={[UI.accent]} />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(true); }} tintColor={UI.accent} colors={[UI.accent]} />}
         >
           {visibleTemplates.length ? visibleTemplates.map((template) => {
             const statusStyle = STATUS_COLOR[template.status] || { bg: colors.surfaceMuted, text: colors.textSecondary };
@@ -299,7 +306,12 @@ export default function WhatsAppTemplatesScreen() {
                 {body ? <BodyText text={body} /> : null}
               </View>
             );
-          }) : (
+          }) : templates.length ? (
+            <View style={styles.empty}>
+              <Text style={styles.emptyTitle}>No templates match</Text>
+              <Button mode="outlined" onPress={() => { setStatusFilter("ALL"); setQuery(""); }} style={{ marginTop: 14 }}>Clear filters</Button>
+            </View>
+          ) : (
             <View style={styles.empty}>
               <View style={styles.emptyIcon}><Ionicons name="logo-whatsapp" size={26} color={UI.accent} /></View>
               <Text style={styles.emptyTitle}>No templates yet</Text>

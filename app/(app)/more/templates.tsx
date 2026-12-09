@@ -105,12 +105,25 @@ export default function TemplatesScreen() {
   const [listQuery, setListQuery] = useState("");
 
   // `silent` refreshes the list in place (after save/delete/send) so the list keeps its scroll position.
+  const loadRequest = useRef(0);
+  const templatesRef = useRef<MessageTemplate[]>([]);
   async function load(silent = false) {
     if (!silent) setLoading(true);
     setError("");
-    try { setTemplates(await fetchTemplates()); }
-    catch (loadError) { setError(errorMessage(loadError, "Could not load templates.")); }
-    finally { setLoading(false); setRefreshing(false); }
+    const requestId = ++loadRequest.current;
+    try {
+      const list = await fetchTemplates();
+      // Overlapping loads (save then delete): only the newest answer may be shown.
+      if (requestId === loadRequest.current) { templatesRef.current = list; setTemplates(list); }
+    } catch (loadError) {
+      if (requestId !== loadRequest.current) return;
+      const message = errorMessage(loadError, "Could not load templates.");
+      // A failed quiet refresh must not hide the list we already have.
+      if (silent && templatesRef.current.length) Alert.alert("Couldn't refresh", message);
+      else setError(message);
+    } finally {
+      if (requestId === loadRequest.current) { setLoading(false); setRefreshing(false); }
+    }
   }
 
   useEffect(() => { load(); }, []);
@@ -363,7 +376,7 @@ export default function TemplatesScreen() {
                 label="Message" required value={message} onChangeText={setMessage} placeholder="Hi {{name}}, ..."
                 multiline numberOfLines={4} onBlur={() => validateField("message")} error={!!fieldErrors.message} helperText={fieldErrors.message}
               />
-              <Text style={styles.hint}>Use {"{{name}}"}, {"{{phone}}"}, {"{{email}}"}, {"{{city}}"} or {"{{source}}"} — filled in automatically when you send.</Text>
+              <Text style={styles.hint}>Use {"{{name}}"}, {"{{phone}}"}, {"{{email}}"} or {"{{source}}"} — filled in automatically when you send.</Text>
             </ScrollView>
             <Button mode="contained" buttonColor={UI.teal} onPress={save} loading={saving} disabled={saving} style={styles.sheetPrimaryButton} contentStyle={styles.sheetPrimaryButtonContent}>Save</Button>
           </Pressable>
