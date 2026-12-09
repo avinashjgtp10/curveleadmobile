@@ -108,11 +108,13 @@ export default function NewCampaignScreen() {
 
     // On an existing campaign an emptied budget or a removed end date must be sent as a clear value - leaving the
     // field out would keep the old one. A Meta-managed campaign only sends what the server lets this app change.
+    // A lone "." isn't a number; treat it as an empty budget.
+    const budgetText = /\d/.test(budget) ? budget.trim() : "";
     const input: SaveCampaignInput = metaManaged
       ? { name: name.trim(), source, is_priority: isPriority }
       : {
         name: name.trim(), source,
-        budget: budget.trim() || (isEditing ? "0" : undefined),
+        budget: budgetText || (isEditing ? "0" : undefined),
         start_date: toDateInput(startDate),
         end_date: endDate ? toDateInput(endDate) : (isEditing ? null : undefined),
         status, is_priority: isPriority,
