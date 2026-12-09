@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Alert, BackHandler, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { ActivityIndicator, Appbar, Button, Card, Checkbox, Text, TextInput } from "react-native-paper";
 import axios from "axios";
 import { Ionicons } from "@expo/vector-icons";
@@ -157,7 +157,12 @@ function BusinessTab() {
 
   async function handleSave() {
     if (!businessName.trim()) { Alert.alert("Business name needed", "Enter your business name before saving."); return; }
-    if (dailyReport && !/^([01]\d|2[0-3]):[0-5]\d$/.test(sendTime.trim())) { Alert.alert("Check the send time", "Use 24-hour HH:MM format, e.g. 08:00."); return; }
+    const validTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(sendTime.trim());
+    if (dailyReport && !validTime) { Alert.alert("Check the send time", "Use 24-hour HH:MM format, e.g. 08:00."); return; }
+    // An email that isn't one would break the quotation PDFs, the daily report and reply routing, so catch it here.
+    const looksLikeEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    if (businessEmail.trim() && !looksLikeEmail(businessEmail.trim())) { Alert.alert("Check the business email", "Enter a valid email address, e.g. name@company.com."); return; }
+    if (replyToEmail.trim() && !looksLikeEmail(replyToEmail.trim())) { Alert.alert("Check the reply-to email", "Enter a valid email address, or leave it blank to use the business email."); return; }
     if (loadFailed) { Alert.alert("Can't save yet", "Your current settings didn't load. Pull them in again first."); return; }
     const changes: BusinessSettings = {
       name: businessName.trim(), email: businessEmail.trim(), phone: phone.trim(), website: website.trim(),
@@ -168,7 +173,9 @@ function BusinessTab() {
         ifsc: ifsc.trim().toUpperCase(), upi: upiId.trim(),
       },
       email_reply_to: replyToEmail.trim(),
-      daily_report_enabled: dailyReport, daily_report_time: sendTime.trim() || "08:00",
+      daily_report_enabled: dailyReport,
+      // With the report off the box may hold anything; keep the saved time rather than sending text the server can't read.
+      daily_report_time: validTime ? sendTime.trim() : (typeof serverSettings.daily_report_time === "string" && serverSettings.daily_report_time) || "08:00",
       automation_business_hours_enabled: businessHoursOnly, automation_daily_cap_enabled: capMessagesPerDay,
     };
     setSaving(true);
@@ -388,6 +395,14 @@ export default function SettingsScreen() {
     })();
     return () => { active = false; };
   }, []));
+
+  // The header arrow goes from a section back to the menu, so the phone's own back button must do the same
+  // instead of leaving Settings altogether.
+  useEffect(() => {
+    if (!activeTab) return undefined;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => { setActiveTab(null); return true; });
+    return () => sub.remove();
+  }, [activeTab]);
 
   function openRow(row: MenuRow) {
     if (row.tab) setActiveTab(row.tab);
