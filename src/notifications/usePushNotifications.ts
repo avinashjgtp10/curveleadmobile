@@ -17,6 +17,7 @@ import { setBackgroundCheck } from "./backgroundCheck";
 // Registering this phone for push and the first new-lead / notification check wait this long after opening, so they don't
 // compete with the screens loading. Notifications that arrive as real pushes, and the app-closed background check, are not delayed.
 const PUSH_STARTUP_DELAY_MS = 15_000;
+const FIRST_REGISTRATION_DELAY_MS = 1_500;
 // The new-lead / notification check is what shows alerts that arrived while the app was closed (when the server sent no push),
 // so on opening it runs after a few seconds, not after the full registration delay.
 const ALERT_STARTUP_DELAY_MS = 4_000;
@@ -105,7 +106,14 @@ export function usePushNotifications(navigationReady: boolean) {
       if (blocked) { timer = start(blocked + 500); return; }
       registerDevice().catch((error) => console.warn("[push] registration failed", error));
     }, delay);
-    let timer = start(PUSH_STARTUP_DELAY_MS);
+    // A phone that has never registered must not wait: closing the app within the delay would leave the server with no
+    // token, so no push could ever reach it. Phones that already registered keep the relaxed delay.
+    let timer: ReturnType<typeof setTimeout> = start(PUSH_STARTUP_DELAY_MS);
+    AsyncStorage.getItem(LAST_REGISTERED_TOKEN_KEY).then((lastToken) => {
+      if (cancelled || lastToken) return;
+      clearTimeout(timer);
+      timer = start(FIRST_REGISTRATION_DELAY_MS);
+    }).catch(() => {});
 
     // Fires if the underlying push token rotates while the app is running (rare, but
     // documented as possible by Expo — e.g. after a Google Play Services update).
