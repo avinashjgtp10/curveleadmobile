@@ -61,8 +61,9 @@ export interface CampaignsPage {
   total: number;
 }
 
-export async function fetchCampaignsPage(params: { period?: CampaignPeriod; page?: number; limit?: number }) {
-  const { data } = await apiClient.get("/campaigns", { params });
+// `fresh` (pull to refresh) skips the shared 15-second answer so the person gets the server's current data.
+export async function fetchCampaignsPage(params: { period?: CampaignPeriod; page?: number; limit?: number }, options: { fresh?: boolean } = {}) {
+  const { data } = await apiClient.get("/campaigns", { params, ...(options.fresh ? { fresh: true } : {}) });
   const metrics = data.metrics || {};
   return {
     campaigns: (data.campaigns || []) as Campaign[],
@@ -85,8 +86,8 @@ export interface CampaignDetail {
   recentLeads: CampaignLead[];
 }
 
-export async function fetchCampaign(id: string, params?: { stage?: string; lead_score?: string; search?: string }) {
-  const { data } = await apiClient.get<CampaignDetail>(`/campaigns/${id}`, { params });
+export async function fetchCampaign(id: string, params?: { stage?: string; lead_score?: string; search?: string }, options: { fresh?: boolean } = {}) {
+  const { data } = await apiClient.get<CampaignDetail>(`/campaigns/${id}`, { params, ...(options.fresh ? { fresh: true } : {}) });
   return data;
 }
 
