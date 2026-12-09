@@ -7,13 +7,14 @@ import axios from "axios";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/contexts/AuthContext";
 import { fetchStaff } from "@/api/staff";
+import { FilterDateField } from "@/components/FilterDateField";
 import {
   AgentReportRow, createTopup, fetchAgentReport, fetchVoiceCalls, fetchVoiceNumbers, fetchVoiceRates, fetchVoiceStatus, fetchVoiceWallet,
   fetchWalletTransactions, TopupPayment, verifyTopup, VoiceCall, VoiceNumber, VoiceRate, VoiceStatus, VoiceWallet, WalletTransaction,
 } from "@/api/voice";
 import {
   callResult, CallTone, chargeText, durationText, EMPTY_FILTERS, filterCalls, formatDuration, formatMinor, latestCallByLead,
-  localDay, OUTCOME_OPTIONS, outcomeLabel, retryableLeadIds, STATUS_FILTERS, toMinor,
+  OUTCOME_OPTIONS, outcomeLabel, retryableLeadIds, STATUS_FILTERS, toMinor,
 } from "@/utils/voiceCall";
 
 // Lavender page, white cards, indigo actions (same look as the website's Calling page on a phone).
@@ -59,18 +60,15 @@ function Message({ text, onRetry }: { text: string; onRetry?: () => void }) {
 
 // ---- History ------------------------------------------------------------------------------------------------------
 
-type FilterKey = "agent" | "status" | "outcome" | "date";
-const DATE_OPTIONS = [{ value: "", label: "Any date" }, { value: "today", label: "Today" }, { value: "7", label: "Last 7 days" }, { value: "30", label: "Last 30 days" }];
+type FilterKey = "agent" | "status" | "outcome";
 
-function dayOffset(days: number) {
-  const d = new Date(); d.setDate(d.getDate() - days);
-  return localDay(d.toISOString());
-}
+// Table column widths, in the website's order: When, Lead, Agent, Number, Status, Duration, Charge, Outcome.
+const COL = { check: 34, when: 150, lead: 84, agent: 110, number: 130, status: 136, duration: 76, charge: 84, outcome: 116, action: 64 };
 
 function HistoryTab({ isAdmin, calls, names }: { isAdmin: boolean; calls: VoiceCall[]; names: Record<string, string> }) {
   const [filters, setFilters] = useState(EMPTY_FILTERS);
-  const [datePreset, setDatePreset] = useState("");
   const [open, setOpen] = useState<FilterKey | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
 
   const all = useMemo(() => calls.filter((c) => c.status !== "authorized"), [calls]); // an unused authorization is not a call
   const rows = useMemo(() => filterCalls(all, filters), [all, filters]);
@@ -78,28 +76,27 @@ function HistoryTab({ isAdmin, calls, names }: { isAdmin: boolean; calls: VoiceC
   const retryIds = useMemo(() => new Set(retryableLeadIds(all)), [all]);
   const canRetry = (c: VoiceCall) => !!c.lead_id && latest.get(c.lead_id) === c && retryIds.has(c.lead_id);
   const retryable = rows.filter(canRetry);
-  const agentIds = [...new Set(all.map((c) => c.agent_id).filter(Boolean) as string[])];
+  const agentIds = useMemo(() => [...new Set(all.map((c) => c.agent_id).filter(Boolean) as string[])], [all]);
+  const chosen = retryable.filter((c) => selected.has(c.id));
 
-  function pickDate(value: string) {
-    setDatePreset(value);
-    setFilters((f) => ({ ...f, from: value === "today" ? dayOffset(0) : value ? dayOffset(Number(value)) : "", to: "" }));
-  }
-
-  const chips: { key: FilterKey; label: string; options: { value: string; label: string }[]; value: string; set: (v: string) => void }[] = [
+  const selects: { key: FilterKey; label: string; value: string; set: (v: string) => void; options: { value: string; label: string }[] }[] = [
     ...(isAdmin && agentIds.length ? [{
-      key: "agent" as const, label: "All agents", value: filters.agent, set: (v: string) => setFilters((f) => ({ ...f, agent: v })),
+      key: "agent" as const, label: "Agent", value: filters.agent, set: (v: string) => setFilters((f) => ({ ...f, agent: v })),
       options: [{ value: "", label: "All agents" }, ...agentIds.map((id) => ({ value: id, label: names[id] || "Agent" }))],
     }] : []),
-    { key: "status", label: "Any status", value: filters.status, set: (v) => setFilters((f) => ({ ...f, status: v })), options: [{ value: "", label: "Any status" }, ...STATUS_FILTERS] },
-    { key: "outcome", label: "Any outcome", value: filters.outcome, set: (v) => setFilters((f) => ({ ...f, outcome: v })), options: [{ value: "", label: "Any outcome" }, ...OUTCOME_OPTIONS] },
-    { key: "date", label: "Date", value: datePreset, set: pickDate, options: DATE_OPTIONS },
+    { key: "status", label: "Status", value: filters.status, set: (v) => setFilters((f) => ({ ...f, status: v })), options: [{ value: "", label: "Any status" }, ...STATUS_FILTERS] },
+    { key: "outcome", label: "Outcome", value: filters.outcome, set: (v) => setFilters((f) => ({ ...f, outcome: v })), options: [{ value: "", label: "Any outcome" }, ...OUTCOME_OPTIONS] },
   ];
-  const active = chips.find((chip) => chip.key === open);
-  const filtered = !!(filters.agent || filters.status || filters.outcome || filters.from);
+  const active = selects.find((item) => item.key === open);
+  const filtered = !!(filters.agent || filters.status || filters.outcome || filters.from || filters.to);
 
-  // Calls go out from the lead's own page; the first lead that needs a retry opens there.
+  function toggle(id: string) {
+    setSelected((current) => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
+  }
+
+  // Calls go out from the lead's own page; the first lead that needs a retry (the ticked ones, if any) opens there.
   function retryFailed() {
-    const first = retryable[0]?.lead_id;
+    const first = (chosen.length ? chosen : retryable)[0]?.lead_id;
     if (first) router.push(`/(app)/leads/${first}` as never);
   }
 
@@ -107,16 +104,25 @@ function HistoryTab({ isAdmin, calls, names }: { isAdmin: boolean; calls: VoiceC
 
   return (
     <View style={styles.stack}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-        {chips.map((chip) => (
-          <Pressable key={chip.key} onPress={() => setOpen(open === chip.key ? null : chip.key)} style={[styles.chip, (chip.value || open === chip.key) && styles.chipActive]}>
-            <Text style={[styles.chipText, chip.value ? styles.chipTextActive : null]} numberOfLines={1}>
-              {chip.options.find((o) => o.value === chip.value)?.label || chip.label}
-            </Text>
-            <Ionicons name={open === chip.key ? "chevron-up" : "chevron-down"} size={12} color={chip.value ? UI.accent : UI.muted} />
-          </Pressable>
+      <View style={styles.filterGrid}>
+        {selects.map((item) => (
+          <View key={item.key} style={styles.filterCell}>
+            <Text style={styles.filterLabel}>{item.label}</Text>
+            <Pressable onPress={() => setOpen(open === item.key ? null : item.key)} style={[styles.select, (item.value || open === item.key) && styles.selectActive]} accessibilityRole="button">
+              <Text style={styles.selectText} numberOfLines={1}>{item.options.find((o) => o.value === item.value)?.label || item.options[0].label}</Text>
+              <Ionicons name={open === item.key ? "chevron-up" : "chevron-down"} size={14} color={UI.muted} />
+            </Pressable>
+          </View>
         ))}
-      </ScrollView>
+        <View style={styles.filterCell}>
+          <Text style={styles.filterLabel}>From</Text>
+          <FilterDateField value={filters.from} onChange={(v) => setFilters((f) => ({ ...f, from: v }))} placeholder="dd-mm-yyyy" maximumDate={filters.to ? new Date(`${filters.to}T00:00:00`) : undefined} />
+        </View>
+        <View style={styles.filterCell}>
+          <Text style={styles.filterLabel}>To</Text>
+          <FilterDateField value={filters.to} onChange={(v) => setFilters((f) => ({ ...f, to: v }))} placeholder="dd-mm-yyyy" minimumDate={filters.from ? new Date(`${filters.from}T00:00:00`) : undefined} />
+        </View>
+      </View>
       {active ? (
         <View style={styles.optionsPanel}>
           {active.options.map((option) => (
@@ -128,44 +134,69 @@ function HistoryTab({ isAdmin, calls, names }: { isAdmin: boolean; calls: VoiceC
         </View>
       ) : null}
 
-      <Pressable onPress={retryFailed} disabled={!retryable.length} style={[styles.retryAll, !retryable.length && { opacity: 0.4 }]} accessibilityRole="button">
-        <Ionicons name="refresh" size={15} color="#fff" />
-        <Text style={styles.retryAllText}>Retry failed ({retryable.length})</Text>
-      </Pressable>
+      <View style={styles.retryRow}>
+        {filtered ? <Pressable onPress={() => { setFilters(EMPTY_FILTERS); setSelected(new Set()); }} hitSlop={8}><Text style={styles.link}>Clear filters</Text></Pressable> : <View />}
+        <Pressable onPress={retryFailed} disabled={!retryable.length} style={[styles.retryAll, !retryable.length && { opacity: 0.4 }]} accessibilityRole="button">
+          <Ionicons name="refresh" size={15} color="#fff" />
+          <Text style={styles.retryAllText}>Retry failed ({chosen.length || retryable.length})</Text>
+        </Pressable>
+      </View>
 
       {rows.length === 0 ? (
-        <View style={styles.messageBox}>
-          <Text style={styles.messageText}>No calls match these filters.</Text>
-          {filtered ? <Pressable onPress={() => { setFilters(EMPTY_FILTERS); setDatePreset(""); }}><Text style={styles.link}>Clear filters</Text></Pressable> : null}
+        <View style={styles.messageBox}><Text style={styles.messageText}>No calls match these filters.</Text></View>
+      ) : (
+        <View style={styles.tableCard}>
+          <ScrollView horizontal showsHorizontalScrollIndicator>
+            <View>
+              <View style={[styles.tr, styles.thRow]}>
+                <View style={{ width: COL.check }} />
+                <Text style={[styles.th, { width: COL.when }]}>When</Text>
+                <Text style={[styles.th, { width: COL.lead }]}>Lead</Text>
+                <Text style={[styles.th, { width: COL.agent }]}>Agent</Text>
+                <Text style={[styles.th, { width: COL.number }]}>Number</Text>
+                <Text style={[styles.th, { width: COL.status }]}>Status</Text>
+                <Text style={[styles.th, { width: COL.duration }]}>Duration</Text>
+                <Text style={[styles.th, { width: COL.charge }]}>Charge</Text>
+                <Text style={[styles.th, { width: COL.outcome }]}>Outcome</Text>
+                <View style={{ width: COL.action }} />
+              </View>
+              {rows.map((call) => {
+                const r = callResult(call);
+                const when = call.started_at ? new Date(call.started_at).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true }) : "—";
+                const retry = canRetry(call);
+                return (
+                  <View key={call.id} style={[styles.tr, styles.tdRow]}>
+                    <View style={{ width: COL.check, alignItems: "center" }}>
+                      {retry ? (
+                        <Pressable onPress={() => toggle(call.id)} hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked: selected.has(call.id) }} accessibilityLabel="Select for retry">
+                          <Ionicons name={selected.has(call.id) ? "checkbox" : "square-outline"} size={18} color={selected.has(call.id) ? UI.accent : UI.muted} />
+                        </Pressable>
+                      ) : null}
+                    </View>
+                    <Text style={[styles.td, { width: COL.when }]}>{when}</Text>
+                    <View style={{ width: COL.lead }}>
+                      {call.lead_id ? <Pressable onPress={() => router.push(`/(app)/leads/${call.lead_id}` as never)} hitSlop={6}><Text style={styles.tdLink}>Open lead</Text></Pressable> : <Text style={styles.td}>—</Text>}
+                    </View>
+                    <Text style={[styles.td, { width: COL.agent }]} numberOfLines={1}>{call.agent_id ? names[call.agent_id] || "Agent" : "—"}</Text>
+                    <Text style={[styles.td, { width: COL.number }]}>{call.to_number}</Text>
+                    <View style={{ width: COL.status, alignItems: "flex-start" }}>
+                      <Pill tone={r.tone} label={r.label} />
+                      {r.reason ? <Text style={styles.tdSub}>{r.reason}</Text> : null}
+                    </View>
+                    <Text style={[styles.td, { width: COL.duration }]}>{durationText(call)}</Text>
+                    <Text style={[styles.td, { width: COL.charge }]}>{chargeText(call)}</Text>
+                    <Text style={[styles.td, { width: COL.outcome }]} numberOfLines={1}>{r.outcome ? outcomeLabel(r.outcome) : ""}</Text>
+                    <View style={{ width: COL.action, alignItems: "flex-end" }}>
+                      {retry ? <Pressable onPress={() => router.push(`/(app)/leads/${call.lead_id}` as never)} hitSlop={6} accessibilityRole="button"><Text style={styles.tdLink}>Retry</Text></Pressable> : null}
+                    </View>
+                  </View>
+                );
+              })}
+            </View>
+          </ScrollView>
         </View>
-      ) : rows.map((call) => {
-        const r = callResult(call);
-        const when = call.started_at ? new Date(call.started_at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true }) : "—";
-        const agent = call.agent_id ? names[call.agent_id] || "Agent" : "";
-        const detail = [when, agent, r.connected ? [durationText(call), chargeText(call)].filter((x) => x !== "—").join(" · ") : r.reason, r.outcome ? outcomeLabel(r.outcome) : ""].filter(Boolean).join(" · ");
-        return (
-          <View key={call.id} style={styles.card}>
-            <View style={styles.cardTop}>
-              <Text style={styles.number}>{call.to_number}</Text>
-              <Pill tone={r.tone} label={r.label} />
-            </View>
-            <Text style={styles.detail}>{detail}</Text>
-            <View style={styles.cardActions}>
-              {call.lead_id ? (
-                <Pressable style={[styles.outlineBtn, { flex: 1 }]} onPress={() => router.push(`/(app)/leads/${call.lead_id}` as never)} accessibilityRole="button">
-                  <Text style={styles.outlineBtnText}>Open lead</Text>
-                </Pressable>
-              ) : null}
-              {canRetry(call) ? (
-                <Pressable style={[styles.softBtn, { flex: 1 }]} onPress={() => router.push(`/(app)/leads/${call.lead_id}` as never)} accessibilityRole="button">
-                  <Text style={styles.softBtnText}>Retry</Text>
-                </Pressable>
-              ) : null}
-            </View>
-          </View>
-        );
-      })}
-      <Text style={styles.footnote}>Showing the latest {all.length} call{all.length === 1 ? "" : "s"}.</Text>
+      )}
+      <Text style={styles.footnote}>Showing {rows.length} of the latest {all.length} call{all.length === 1 ? "" : "s"}.</Text>
     </View>
   );
 }
@@ -351,8 +382,8 @@ export default function CallingScreen() {
   const retry = () => { setLoading(true); load(); };
 
   const tabs: { key: TabKey; label: string }[] = [
-    { key: "history", label: "History" }, ...(isAdmin ? [{ key: "agents" as const, label: "Agents" }] : []),
-    { key: "wallet", label: "Wallet" }, { key: "rates", label: "Rates" },
+    { key: "history", label: "Call history" }, ...(isAdmin ? [{ key: "agents" as const, label: "Agent report" }] : []),
+    { key: "wallet", label: "Wallet" }, { key: "rates", label: "Numbers & rates" },
   ];
 
   return (
@@ -371,13 +402,13 @@ export default function CallingScreen() {
         ) : null}
       </View>
 
-      <View style={styles.segmented}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabScroll} contentContainerStyle={styles.tabRow}>
         {tabs.map((item) => (
-          <Pressable key={item.key} onPress={() => setTab(item.key)} style={[styles.segment, tab === item.key && styles.segmentActive]} accessibilityRole="tab" accessibilityState={{ selected: tab === item.key }}>
-            <Text style={[styles.segmentText, tab === item.key && styles.segmentTextActive]}>{item.label}</Text>
+          <Pressable key={item.key} onPress={() => setTab(item.key)} style={[styles.tabPill, tab === item.key && styles.tabPillActive]} accessibilityRole="tab" accessibilityState={{ selected: tab === item.key }}>
+            <Text style={[styles.tabPillText, tab === item.key && styles.tabPillTextActive]}>{item.label}</Text>
           </Pressable>
         ))}
-      </View>
+      </ScrollView>
 
       <ScrollView automaticallyAdjustKeyboardInsets
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 120 }]} showsVerticalScrollIndicator={false}
@@ -409,11 +440,12 @@ const styles = StyleSheet.create({
   walletLabel: { color: UI.sub, fontSize: 13 },
   walletValue: { color: UI.ink, fontSize: 14, fontWeight: "800" },
 
-  segmented: { flexDirection: "row", backgroundColor: UI.track, borderRadius: 14, padding: 4, marginHorizontal: 16, marginTop: 12 },
-  segment: { flex: 1, height: 36, borderRadius: 11, alignItems: "center", justifyContent: "center" },
-  segmentActive: { backgroundColor: UI.accent },
-  segmentText: { color: "#3b3f55", fontSize: 13, fontWeight: "700" },
-  segmentTextActive: { color: "#fff" },
+  tabScroll: { flexGrow: 0, marginTop: 12 },
+  tabRow: { gap: 8, paddingHorizontal: 16 },
+  tabPill: { height: 38, paddingHorizontal: 16, borderRadius: 10, borderWidth: 1, borderColor: UI.line, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
+  tabPillActive: { backgroundColor: UI.accent, borderColor: UI.accent },
+  tabPillText: { color: UI.ink, fontSize: 13, fontWeight: "700" },
+  tabPillTextActive: { color: "#fff" },
 
   content: { padding: 16, gap: 12 },
   stack: { gap: 10 },
@@ -429,17 +461,27 @@ const styles = StyleSheet.create({
   pill: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
   pillText: { fontSize: 11, fontWeight: "800" },
 
-  chipRow: { gap: 8, paddingRight: 8 },
-  chip: { flexDirection: "row", alignItems: "center", gap: 6, height: 36, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: UI.line, backgroundColor: "#fff" },
-  chipActive: { borderColor: UI.accent },
-  chipText: { color: UI.sub, fontSize: 13, fontWeight: "600", maxWidth: 140 },
-  chipTextActive: { color: UI.accent, fontWeight: "800" },
+  filterGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  filterCell: { width: "48%", flexGrow: 1 },
+  filterLabel: { color: UI.sub, fontSize: 11, marginBottom: 4 },
+  select: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6, height: 40, paddingHorizontal: 11, borderRadius: 10, borderWidth: 1, borderColor: "#dbe3f1", backgroundColor: "#fff" },
+  selectActive: { borderColor: UI.accent },
+  selectText: { flex: 1, color: UI.ink, fontSize: 13 },
+  retryRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  tableCard: { backgroundColor: "#fff", borderRadius: 14, borderWidth: 1, borderColor: UI.line, overflow: "hidden" },
+  tr: { flexDirection: "row", alignItems: "center", paddingHorizontal: 6 },
+  thRow: { height: 38, backgroundColor: "#f8f8fc" },
+  tdRow: { minHeight: 54, paddingVertical: 8, borderTopWidth: 1, borderTopColor: UI.line },
+  th: { color: UI.sub, fontSize: 11, fontWeight: "700" },
+  td: { color: UI.ink, fontSize: 12, paddingRight: 8 },
+  tdLink: { color: UI.accent, fontSize: 12, fontWeight: "700" },
+  tdSub: { color: UI.muted, fontSize: 10, marginTop: 3 },
   optionsPanel: { backgroundColor: "#fff", borderRadius: 12, borderWidth: 1, borderColor: UI.line, overflow: "hidden" },
   optionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 14, height: 42 },
   optionText: { color: UI.ink, fontSize: 14 },
   optionTextActive: { color: UI.accent, fontWeight: "800" },
-  retryAll: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, height: 46, borderRadius: 12, backgroundColor: UI.accent },
-  retryAllText: { color: "#fff", fontSize: 15, fontWeight: "800" },
+  retryAll: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, height: 40, paddingHorizontal: 16, borderRadius: 10, backgroundColor: UI.accent },
+  retryAllText: { color: "#fff", fontSize: 13, fontWeight: "800" },
 
   statRow: { flexDirection: "row", marginTop: 10, gap: 6 },
   stat: { flex: 1 },
