@@ -407,15 +407,16 @@ function AppointmentsContent() {
       if (!hasData.current) {
         const from = new Date(); from.setDate(from.getDate() - 7);
         const to = new Date(); to.setDate(to.getDate() + 60);
-        const near = await fetchTodayFollowups({ date_from: ymd(from), date_to: ymd(to) }).catch(() => null);
+        const near = await fetchTodayFollowups({ date_from: ymd(from), date_to: ymd(to) }, { fresh: refresh }).catch(() => null);
         if (near && !hasData.current) { setAppointments(near); hasData.current = true; setLoading(false); }
       }
-      const rows = await fetchTodayFollowups({ date_from: "1970-01-01", date_to: ymd(future) });
+      // Pull-to-refresh / the refresh button ask the server again instead of reusing an answer from the last few seconds.
+      const rows = await fetchTodayFollowups({ date_from: "1970-01-01", date_to: ymd(future) }, { fresh: refresh });
       hasData.current = true;
-      appointmentsFullAt = Date.now();
       // The list was changed here (scheduled, completed, cancelled) while this was loading, so this answer is out of date
-      // and would wipe the change; the next load picks everything up.
+      // and would wipe the change; the next load picks everything up. The full history only counts as downloaded once applied.
       if (localChanges.current !== changesAtStart) return;
+      appointmentsFullAt = Date.now();
       // Keep the old objects for rows that didn't change, so their memoized rows aren't redrawn. Rows still being saved stay.
       setAppointments((current) => {
         const old = new Map(current.map((row) => [row.id, row]));
@@ -444,7 +445,13 @@ function AppointmentsContent() {
 
   const visibleAppointments = useMemo(() => {
     const text = query.trim().toLowerCase();
-    return (activeTab === "completed" ? completedItems : appointments).filter((item) => {
+    // Open appointments are listed in time order (soonest first, unreadable dates last); Completed keeps newest-finished first.
+    const source = activeTab === "completed" ? completedItems : [...appointments].sort((a, b) => {
+      const x = new Date(a.next_followup_at).getTime();
+      const y = new Date(b.next_followup_at).getTime();
+      return (Number.isNaN(x) ? Infinity : x) - (Number.isNaN(y) ? Infinity : y);
+    });
+    return source.filter((item) => {
       if (activeTab !== "all" && activeTab !== "completed" && !inTab(item, activeTab)) return false;
       if (typeFilter && followupTypeOrDefault(item.followup_type) !== typeFilter) return false;
       if (!text) return true;

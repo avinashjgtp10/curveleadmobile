@@ -298,6 +298,7 @@ export default function WhatsAppScreen() {
   const inboxBusy = useRef(false);
   const chatBusy = useRef(false);
   const activeChatId = useRef("");
+  const pendingDraft = useRef("");
   // Ids of messages this phone just sent: a poll that started before the send must not make them vanish.
   const localSentIds = useRef(new Set<string>());
 
@@ -352,16 +353,28 @@ export default function WhatsAppScreen() {
     setMessages(cached ?? []);
     setMessagesLoaded(!!cached);
     // A half-typed message or open attach menu belongs to the previous chat and must not carry over to this one.
-    setMessage("");
+    // ...except a saved reply that was just written in for this chat.
+    setMessage(pendingDraft.current);
+    pendingDraft.current = "";
     setAttachOpen(false);
     setQuickOpen(false);
     chatBusy.current = false;
     if (!selectedId) return undefined;
     loadConversation(selectedId);
-    markConversationsRead([selectedId])
+    const markRead = () => markConversationsRead([selectedId])
       .then(() => setInbox((current) => current[selectedId] ? { ...current, [selectedId]: { ...current[selectedId], unread_count: 0 } } : current))
       .catch(() => {});
+    markRead();
     const timer = setInterval(() => { if (AppState.currentState === "active" && focusedRef.current) loadConversation(selectedId); }, 8000);
+    // Customer messages that arrived while the chat was open were read here, so mark them read when leaving too.
+    return () => { clearInterval(timer); markRead(); };
+  }, [selectedId]);
+
+  // The reply window counts down by the clock; re-render now and then so the composer locks when it closes.
+  const [, setClockTick] = useState(0);
+  useEffect(() => {
+    if (!selectedId) return undefined;
+    const timer = setInterval(() => setClockTick((tick) => tick + 1), 30000);
     return () => clearInterval(timer);
   }, [selectedId]);
 
@@ -573,6 +586,8 @@ export default function WhatsAppScreen() {
     setPickTemplate(null);
     setTab("chats");
     setSelectedId(lead.id);
+    // The chat-changed effect clears the composer, so hand the text over after that reset.
+    pendingDraft.current = text;
     setMessage(text);
   }
 
@@ -663,7 +678,8 @@ export default function WhatsAppScreen() {
     } catch {
       notifyMessageFailed(selected, "Could not send this message.").catch(() => {});
       setMessages((current) => current.filter((item) => item.id !== pendingId));
-      setMessage(body);
+      // Only give the text back if the same chat is still open; otherwise it would land in someone else's composer.
+      if (activeChatId.current === leadId) setMessage(body);
       Alert.alert("Message not sent", "Could not send this message. Please try again.");
     } finally {
       setSending(false);

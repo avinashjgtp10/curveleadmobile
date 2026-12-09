@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { ActivityIndicator, Button, Checkbox, Text, TextInput } from "react-native-paper";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import axios from "axios";
@@ -60,8 +60,17 @@ export default function TeamScreen() {
   }
 
   useEffect(() => { staffRef.current = staff; }, [staff]);
-  useEffect(() => { load(); }, []);
+  // Reload whenever the screen regains focus (e.g. back from the invite screen) so a new member shows up.
+  // The spinner only shows on the first load; later reloads refresh quietly.
+  const firstLoad = useRef(true);
+  useFocusEffect(useCallback(() => {
+    const first = firstLoad.current;
+    firstLoad.current = false;
+    load(first);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []));
 
+  const menuMember = staff.find((member) => member.id === openMenuFor) ?? null;
   const activeCount = useMemo(() => staff.filter((member) => member.is_active).length, [staff]);
   const adminCount = useMemo(() => staff.filter((member) => member.role === "admin" || member.role === "super_admin").length, [staff]);
 
@@ -95,7 +104,7 @@ export default function TeamScreen() {
     try {
       await saveStaffWhatsApp(waMember.id, { whatsapp_phone_number_id: waMemberNumber.trim(), whatsapp_access_token: waMemberToken.trim() || undefined });
       const name = waMember.name;
-      closeWhatsapp();
+      resetWhatsapp();
       Alert.alert("WhatsApp number saved", `${name}'s WhatsApp number was updated.`);
     } catch (saveError) {
       Alert.alert("Couldn't save WhatsApp number", axios.isAxiosError(saveError) && typeof saveError.response?.data?.error === "string"
@@ -115,7 +124,7 @@ export default function TeamScreen() {
       if (requestId === permRequest.current) setPermissions(loaded);
     } catch {
       if (requestId === permRequest.current) {
-        closePermissions();
+        resetPermissions();
         Alert.alert("Couldn't load permissions", "Please check your connection and try again.");
       }
     } finally {
@@ -123,19 +132,24 @@ export default function TeamScreen() {
     }
   }
 
-  function closePermissions() {
+  // reset* always closes; close* is what the backdrop / X / Cancel call and is ignored while a save is in flight, so a
+  // finishing save can never close a different member's modal that was opened in the meantime.
+  function resetPermissions() {
     permRequest.current++;
     setPermMember(null); setPermissions([]); setPermissionsLoading(false);
   }
+  function closePermissions() { if (!permissionsSaving) resetPermissions(); }
 
-  function closeWhatsapp() {
+  function resetWhatsapp() {
     waRequest.current++;
     setWaMember(null); setWaMemberToken(""); setWaLoading(false);
   }
+  function closeWhatsapp() { if (!waSaving) resetWhatsapp(); }
 
-  function closePassword() {
+  function resetPassword() {
     setPasswordMember(null); setNewPassword(""); setConfirmPassword("");
   }
+  function closePassword() { if (!passwordSaving) resetPassword(); }
 
   function togglePermission(key: string) {
     setPermissions((current) => current.map((item) => (item.key === key ? { ...item, granted: !item.granted } : item)));
@@ -147,7 +161,7 @@ export default function TeamScreen() {
     try {
       await saveStaffPermissions(permMember.id, permissions);
       const name = permMember.name;
-      closePermissions();
+      resetPermissions();
       Alert.alert("Permissions saved", `${name}'s permissions were updated.`);
     } catch (saveError) {
       Alert.alert("Couldn't save permissions", axios.isAxiosError(saveError) && typeof saveError.response?.data?.error === "string"
@@ -176,7 +190,7 @@ export default function TeamScreen() {
     try {
       await setStaffPassword(passwordMember.id, newPassword);
       const name = passwordMember.name;
-      closePassword();
+      resetPassword();
       Alert.alert("Password updated", `${name}'s password has been changed.`);
     } catch (passwordError) {
       Alert.alert("Couldn't change password", axios.isAxiosError(passwordError) && typeof passwordError.response?.data?.error === "string"
@@ -229,19 +243,34 @@ export default function TeamScreen() {
                 <Text style={styles.sectionTitle}>Team members</Text>
               </View>
               {staff.length ? staff.map((member, index) => <React.Fragment key={member.id}>
-                <MemberRow
-                  member={member} menuOpen={openMenuFor === member.id}
-                  onToggleMenu={() => setOpenMenuFor(openMenuFor === member.id ? null : member.id)}
-                  onWhatsapp={() => openWhatsappModal(member)}
-                  onPermissions={() => openPermissionsModal(member)}
-                  onChangePassword={() => openPasswordModal(member)}
-                />
+                <MemberRow member={member} onOpenMenu={() => setOpenMenuFor(member.id)} />
                 {index < staff.length - 1 ? <View style={styles.rowDivider} /> : null}
               </React.Fragment>) : <Text style={styles.empty}>No team members found.</Text>}
             </View>
           </View>
         </ScrollView>
       )}
+
+      {/* The actions menu lives in a Modal, not inside the row: Android doesn't deliver touches to a view that sticks out of its parent. */}
+      <Modal visible={!!menuMember} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setOpenMenuFor(null)}>
+        <Pressable style={styles.modalBackdrop} onPress={() => setOpenMenuFor(null)}>
+          <Pressable style={styles.menuSheet} onPress={() => {}}>
+            <Text style={styles.menuSheetTitle} numberOfLines={1}>{menuMember?.name}</Text>
+            <Pressable style={styles.memberMenuItem} onPress={() => menuMember && openWhatsappModal(menuMember)}>
+              <Ionicons name="chatbubble-outline" size={16} color={UI.sub} />
+              <Text style={styles.memberMenuText}>WhatsApp number</Text>
+            </Pressable>
+            <Pressable style={styles.memberMenuItem} onPress={() => menuMember && openPermissionsModal(menuMember)}>
+              <Ionicons name="shield-checkmark-outline" size={16} color={UI.sub} />
+              <Text style={styles.memberMenuText}>Permissions</Text>
+            </Pressable>
+            <Pressable style={styles.memberMenuItem} onPress={() => menuMember && openPasswordModal(menuMember)}>
+              <Ionicons name="key-outline" size={16} color={UI.sub} />
+              <Text style={styles.memberMenuText}>Change password</Text>
+            </Pressable>
+          </Pressable>
+        </Pressable>
+      </Modal>
 
       <Modal visible={!!waMember} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => closeWhatsapp()}>
         <KeyboardSafe>
@@ -341,14 +370,11 @@ function StatCard({ icon, value, label, tone }: { icon: keyof typeof Ionicons.gl
   );
 }
 
-function MemberRow({ member, menuOpen, onToggleMenu, onWhatsapp, onPermissions, onChangePassword }: {
-  member: StaffMember; menuOpen: boolean; onToggleMenu: () => void;
-  onWhatsapp: () => void; onPermissions: () => void; onChangePassword: () => void;
-}) {
+function MemberRow({ member, onOpenMenu }: { member: StaffMember; onOpenMenu: () => void }) {
   const initials = (member.name || "").trim().split(/\s+/).filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
   const roleLabel = member.role === "super_admin" ? "Super Admin" : member.role === "admin" ? "Admin" : "Staff";
   return (
-    <View style={[styles.memberRowWrap, menuOpen && styles.memberRowWrapRaised]}>
+    <View style={styles.memberRowWrap}>
       <View style={styles.memberRow}>
         <View style={styles.avatar}><Text style={styles.avatarText}>{initials || "?"}</Text></View>
         <View style={styles.memberInfo}>
@@ -362,29 +388,10 @@ function MemberRow({ member, menuOpen, onToggleMenu, onWhatsapp, onPermissions, 
             {member.assigned_leads !== undefined ? <View style={styles.roleBadge}><Text style={styles.roleBadgeText}>{member.assigned_leads} leads</Text></View> : null}
           </View>
         </View>
-        <Pressable onPress={onToggleMenu} hitSlop={10} style={styles.menuButton} accessibilityRole="button" accessibilityLabel="Member actions">
+        <Pressable onPress={onOpenMenu} hitSlop={10} style={styles.menuButton} accessibilityRole="button" accessibilityLabel="Member actions">
           <Ionicons name="ellipsis-vertical" size={18} color={UI.ink} />
         </Pressable>
       </View>
-      {menuOpen ? (
-        <>
-          <Pressable style={styles.memberMenuBackdrop} onPress={onToggleMenu} />
-          <View style={styles.memberMenu}>
-            <Pressable style={styles.memberMenuItem} onPress={onWhatsapp}>
-              <Ionicons name="chatbubble-outline" size={16} color={UI.sub} />
-              <Text style={styles.memberMenuText}>WhatsApp number</Text>
-            </Pressable>
-            <Pressable style={styles.memberMenuItem} onPress={onPermissions}>
-              <Ionicons name="shield-checkmark-outline" size={16} color={UI.sub} />
-              <Text style={styles.memberMenuText}>Permissions</Text>
-            </Pressable>
-            <Pressable style={styles.memberMenuItem} onPress={onChangePassword}>
-              <Ionicons name="key-outline" size={16} color={UI.sub} />
-              <Text style={styles.memberMenuText}>Change password</Text>
-            </Pressable>
-          </View>
-        </>
-      ) : null}
     </View>
   );
 }
@@ -411,7 +418,6 @@ const styles = StyleSheet.create({
   newTeam: { color: UI.teal, fontSize: 12, fontFamily: "Inter_700Bold" },
   rowDivider: { height: 1, backgroundColor: UI.line },
   memberRowWrap: { paddingVertical: 12, position: "relative" },
-  memberRowWrapRaised: { zIndex: 20, elevation: 20 },
   memberRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: "#d7e9f5", alignItems: "center", justifyContent: "center" },
   avatarText: { color: UI.teal, fontSize: 13, fontFamily: "Inter_700Bold" },
@@ -429,12 +435,8 @@ const styles = StyleSheet.create({
   activeStatusText: { color: UI.green },
   inactiveStatusText: { color: "#475569" },
   menuButton: { padding: 6 },
-  memberMenuBackdrop: { position: "absolute", top: -1000, left: -1000, right: -1000, bottom: -1000, zIndex: 20 },
-  memberMenu: {
-    position: "absolute", top: 44, right: 0, zIndex: 21, elevation: 8,
-    backgroundColor: "#ffffff", borderRadius: 14, overflow: "hidden", minWidth: 200, paddingVertical: 4,
-    shadowColor: "#0F172A", shadowOpacity: 0.16, shadowRadius: 14, shadowOffset: { width: 0, height: 6 },
-  },
+  menuSheet: { width: "100%", maxWidth: 320, alignSelf: "center", backgroundColor: "#ffffff", borderRadius: 16, overflow: "hidden", paddingVertical: 4 },
+  menuSheetTitle: { color: UI.sub, fontSize: 12, fontFamily: "Inter_600SemiBold", paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4 },
   memberMenuItem: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
   memberMenuText: { color: UI.ink, fontSize: 13, fontFamily: "Inter_600SemiBold" },
   memberMenuDangerText: { color: UI.red },
