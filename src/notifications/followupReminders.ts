@@ -77,12 +77,20 @@ export async function cancelFollowupReminder(followupId: string) {
 export async function syncFollowupReminders(upcoming: { id: string; lead_id: string; lead_name: string; lead_phone?: string; lead_stage?: string; followup_type?: string; next_followup_at: string }[], windowEnd: Date) {
   if (isExpoGo || Platform.OS === "web") return;
   const times = await readTimes();
+  // The phone can lose its scheduled alarms (reboot, a battery manager clearing the app, swiping it away on some makers),
+  // so "already scheduled for this time" is only trusted if the alarm is really still queued on the phone.
+  const map = await readMap();
+  let queued: Set<string> | null = null;
+  try {
+    queued = new Set((await notifications().getAllScheduledNotificationsAsync()).map((item) => item.identifier));
+  } catch { /* can't tell: fall back to trusting the record */ }
   const listed = new Set<string>();
   for (const item of upcoming) {
     const at = new Date(item.next_followup_at);
     if (Number.isNaN(at.getTime())) continue;
     listed.add(item.id);
-    if (times[item.id] === at.toISOString()) continue;
+    const stillQueued = !queued || (!!map[item.id] && queued.has(map[item.id]));
+    if (times[item.id] === at.toISOString() && stillQueued) continue;
     await scheduleFollowupReminder({
       followupId: item.id, leadId: item.lead_id, leadName: item.lead_name, leadPhone: item.lead_phone, leadStage: item.lead_stage, at, type: item.followup_type,
     });
