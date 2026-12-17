@@ -157,7 +157,9 @@ function BusinessTab() {
 
   async function handleSave() {
     if (!businessName.trim()) { Alert.alert("Business name needed", "Enter your business name before saving."); return; }
-    const validTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(sendTime.trim());
+    // "8:00" is accepted and stored as "08:00".
+    const normalizedTime = sendTime.trim().replace(/^(\d):/, "0$1:");
+    const validTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(normalizedTime);
     if (dailyReport && !validTime) { Alert.alert("Check the send time", "Use 24-hour HH:MM format, e.g. 08:00."); return; }
     // An email that isn't one would break the quotation PDFs, the daily report and reply routing, so catch it here.
     const looksLikeEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -175,7 +177,7 @@ function BusinessTab() {
       email_reply_to: replyToEmail.trim(),
       daily_report_enabled: dailyReport,
       // With the report off the box may hold anything; keep the saved time rather than sending text the server can't read.
-      daily_report_time: validTime ? sendTime.trim() : (typeof serverSettings.daily_report_time === "string" && serverSettings.daily_report_time) || "08:00",
+      daily_report_time: validTime ? normalizedTime : (typeof serverSettings.daily_report_time === "string" && serverSettings.daily_report_time) || "08:00",
       automation_business_hours_enabled: businessHoursOnly, automation_daily_cap_enabled: capMessagesPerDay,
     };
     setSaving(true);
@@ -251,13 +253,13 @@ function BusinessTab() {
           <BizInput value={businessName} onChangeText={setBusinessName} editable={editing} style={styles.field} />
 
           <FieldLabel>Business Email</FieldLabel>
-          <BizInput value={businessEmail} onChangeText={setBusinessEmail} editable={editing} autoCapitalize="none" style={styles.field} />
+          <BizInput value={businessEmail} onChangeText={setBusinessEmail} editable={editing} autoCapitalize="none" keyboardType="email-address" autoCorrect={false} style={styles.field} />
 
           <FieldLabel>Phone</FieldLabel>
           <BizInput value={phone} onChangeText={setPhone} editable={editing} keyboardType="phone-pad" style={styles.field} />
 
           <FieldLabel>Website</FieldLabel>
-          <BizInput value={website} onChangeText={setWebsite} editable={editing} autoCapitalize="none" placeholder="www.example.com" style={styles.field} />
+          <BizInput value={website} onChangeText={setWebsite} editable={editing} autoCapitalize="none" keyboardType="url" autoCorrect={false} placeholder="www.example.com" style={styles.field} />
 
           <FieldLabel>Address</FieldLabel>
           <BizInput value={address} onChangeText={setAddress} editable={editing} multiline numberOfLines={3} style={[styles.field, styles.fieldMultiline]} />
@@ -296,7 +298,7 @@ function BusinessTab() {
           <SectionLabel>EMAIL</SectionLabel>
 
           <FieldLabel>Reply-to email</FieldLabel>
-          <BizInput value={replyToEmail} onChangeText={setReplyToEmail} editable={editing} autoCapitalize="none" style={styles.field} />
+          <BizInput value={replyToEmail} onChangeText={setReplyToEmail} editable={editing} autoCapitalize="none" keyboardType="email-address" autoCorrect={false} style={styles.field} />
           <Text style={styles.helperText}>Emails sent to leads (demo invites, follow-up sequences) and reports come from CurveLead, but show your business name and route replies here. Leave blank to use your Business Email above.</Text>
 
           <SectionLabel>REPORTS</SectionLabel>
@@ -312,7 +314,7 @@ function BusinessTab() {
           {dailyReport ? (
             <>
               <FieldLabel>Send time (IST)</FieldLabel>
-              <BizInput value={sendTime} onChangeText={setSendTime} editable={editing} style={[styles.field, styles.fieldNarrow]} />
+              <BizInput value={sendTime} onChangeText={setSendTime} editable={editing} keyboardType="numbers-and-punctuation" placeholder="08:00" style={[styles.field, styles.fieldNarrow]} />
             </>
           ) : null}
 
