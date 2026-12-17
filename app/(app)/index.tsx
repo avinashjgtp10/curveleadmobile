@@ -153,12 +153,12 @@ function AttentionCard({ count, onPress }: { count: number; onPress: () => void 
   const calm = count === 0;
   return (
     <Pressable style={[styles.attentionCard, calm && styles.attentionCalm]} onPress={onPress} accessibilityRole="button">
-      <View style={[styles.attentionIcon, calm && { backgroundColor: UI.red }]}><Ionicons name="alert" size={16} color="#fff" /></View>
+      <View style={[styles.attentionIcon, calm && { backgroundColor: UI.green }]}><Ionicons name={calm ? "checkmark" : "alert"} size={16} color="#fff" /></View>
       <View style={styles.attentionCopy}>
-        <Text style={styles.attentionTitle}>{t("{n} follow-ups need attention", { n: fmt(count) })}</Text>
-        <Text style={styles.attentionSub}>{calm ? t("You're all caught up") : t("Open the list and take action now")}</Text>
+        <Text style={[styles.attentionTitle, calm && { color: UI.greenDark }]}>{calm ? t("No follow-ups need attention") : t("{n} follow-ups need attention", { n: fmt(count) })}</Text>
+        <Text style={[styles.attentionSub, calm && { color: UI.green }]}>{calm ? t("You're all caught up") : t("Open the list and take action now")}</Text>
       </View>
-      <Ionicons name="chevron-forward" size={18} color="#c2475f" />
+      <Ionicons name="chevron-forward" size={18} color={calm ? UI.green : "#c2475f"} />
     </Pressable>
   );
 }
@@ -425,11 +425,12 @@ export default function DashboardScreen() {
     // It still waits until the dashboard has painted instead of competing with it.
     if (!dashboardReady) return;
     // Reuse the last result for a few minutes so every Home visit doesn't repeat the request.
-    if (leadSourcesCache && Date.now() - leadSourcesCache.at < LEAD_SOURCES_TTL_MS) return;
+    // Pull-to-refresh (sourcesVersion > 0) recomputes them even when the saved copy is recent.
+    if (sourcesVersion === 0 && leadSourcesCache && Date.now() - leadSourcesCache.at < LEAD_SOURCES_TTL_MS) return;
     let cancelled = false;
     // After an app restart the in-memory copy is gone: use the copy saved on the phone, and skip the download if it is recent.
     const storageKey = `${LEAD_SOURCES_STORAGE_KEY}:${user?.id ?? ""}`;
-    const restored = !leadSourcesCache
+    const restored = !leadSourcesCache && sourcesVersion === 0
       ? AsyncStorage.getItem(storageKey).then((raw) => {
         if (!raw || cancelled) return false;
         const saved = JSON.parse(raw) as { at: number; rows: LeadSourceRow[] };
@@ -472,7 +473,7 @@ export default function DashboardScreen() {
       fetchByStaff("this_month").then((rows) => { if (!cancelled) setTeam(rows); }).catch(() => { if (!cancelled) setTeam(null); });
     }, 600);
     return () => { cancelled = true; clearTimeout(task); };
-  }, [dashboardReady, canManage]);
+  }, [dashboardReady, canManage, sourcesVersion]);
 
   // Once the dashboard is up, start the Follow-ups tab's first request so it opens with its list ready (delayed, so Home doesn't fire a burst).
   useEffect(() => {
@@ -483,16 +484,22 @@ export default function DashboardScreen() {
   }, [dashboardReady]);
 
   // `silent` re-fetches in the background (no spinner, no error alert) when returning to the screen.
+  // Only the newest load may update the screen: switching the period quickly must not let a slower reply for the
+  // previous period overwrite the one the person chose.
+  const loadRequest = useRef(0);
   const load = useCallback(async (refresh = false, silent = false) => {
+    const requestId = ++loadRequest.current;
     if (!silent) refresh ? setRefreshing(true) : setLoading(true);
     setError("");
     try {
       const [summary, todayFollowups] = await Promise.all([
-        fetchDashboard(period),
+        // Pull-to-refresh asks the server again instead of reusing an answer from the last few seconds.
+        fetchDashboard(period, { fresh: refresh }),
         // The same days the Follow-ups tab loads (a week back to 90 days ahead), so the "Upcoming" count here matches it.
         // Without a range the server only returns today's and overdue follow-ups, so later days never showed up.
-        fetchTodayFollowups(nearFollowupsRange()).catch(() => null),
+        fetchTodayFollowups(nearFollowupsRange(), { fresh: refresh }).catch(() => null),
       ]);
+      if (requestId !== loadRequest.current) return;
       setData(summary);
       if (user?.id && period === DEFAULT_PERIOD) dashboardCache = { userId: user.id, data: summary, followups: todayFollowups ?? dashboardCache?.followups ?? [] };
       // A failed follow-ups request keeps the last list instead of showing "No upcoming follow-ups".
@@ -506,6 +513,7 @@ export default function DashboardScreen() {
           .catch(() => {});
       }
     } catch (loadError) {
+      if (requestId !== loadRequest.current) return;
       const message = axios.isAxiosError(loadError) && typeof loadError.response?.data?.error === "string"
         ? loadError.response.data.error : "Could not load your dashboard.";
       setError(message);
@@ -513,7 +521,7 @@ export default function DashboardScreen() {
       // With numbers already on screen the error banner is hidden, so tell the person the refresh didn't work.
       // With no numbers on screen the "Couldn't load dashboard" state already shows the error, so an alert on top would just repeat it.
       if (refresh && dataRef.current) Alert.alert("Couldn't refresh", message);
-    } finally { setLoading(false); setRefreshing(false); }
+    } finally { if (requestId === loadRequest.current) { setLoading(false); setRefreshing(false); } }
   }, [period, user?.id]);
 
   // With saved numbers on screen, the first refresh runs quietly instead of showing a spinner.
@@ -648,6 +656,7 @@ export default function DashboardScreen() {
             <View style={styles.revenueCard}>
               <View style={styles.revenueTop}>
                 <Text style={styles.revenueLabel}>{t("Total revenue")}</Text>
+                {loading ? <ActivityIndicator size="small" color="#d8f0e5" style={{ marginRight: 8 }} /> : null}
                 <Pressable style={styles.periodPill} onPress={() => setPeriodOpen(true)} accessibilityRole="button" accessibilityLabel={`Period: ${periodLabel}`}>
                   <Text style={styles.periodPillText}>{t(periodLabel)}</Text>
                   <Ionicons name="chevron-down" size={12} color="#d8f0e5" />
@@ -900,7 +909,7 @@ const styles = StyleSheet.create({
   memberStatValue: { fontSize: 11, fontFamily: "Inter_700Bold", marginTop: 1 },
 
   attentionCard: { flexDirection: "row", alignItems: "center", gap: 10, marginHorizontal: 16, marginBottom: 16, padding: 12, borderRadius: 14, backgroundColor: "#fdecef", borderWidth: 1, borderColor: "#f6c8d0" },
-  attentionCalm: { backgroundColor: "#fdecef" },
+  attentionCalm: { backgroundColor: "#e8f6ef", borderColor: "#bfe3d2" },
   attentionIcon: { width: 30, height: 30, borderRadius: 9, alignItems: "center", justifyContent: "center", backgroundColor: colors.danger },
   attentionCopy: { flex: 1 },
   attentionTitle: { color: "#b4233f", fontSize: 12, fontFamily: "Inter_700Bold" },

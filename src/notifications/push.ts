@@ -91,6 +91,7 @@ export async function ensureAndroidChannel() {
     vibrationPattern: [0, 250, 250, 250],
     lightColor: "#0ea5e9",
   });
+  console.info("[push] Android notification channels ready", { defaultChannel: ANDROID_CHANNEL_ID, alertChannel: ALERT_CHANNEL_ID });
 }
 
 export const NOTIFICATION_PREFS_CACHE_KEY = "curvelead_notification_prefs";
@@ -232,6 +233,7 @@ export async function registerForPushNotificationsAsync(): Promise<PushPermissio
     const requested = await Notifications.requestPermissionsAsync(IOS_PERMISSIONS);
     finalStatus = requested.status;
   }
+  console.info("[push] notification permission", { platform: Platform.OS, status: finalStatus });
   if (finalStatus !== "granted") {
     return { status: "denied" };
   }

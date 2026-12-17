@@ -74,7 +74,7 @@ export default function CampaignDetailScreen() {
 
   const [refreshing, setRefreshing] = useState(false);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (fresh = false) => {
     if (!id) return;
     const requestId = ++latestRequest.current;
     setError(""); setListError("");
@@ -83,7 +83,7 @@ export default function CampaignDetailScreen() {
       if (stageFilter) params.stage = stageFilter;
       if (scoreFilter) params.lead_score = scoreFilter;
       if (search.trim()) params.search = search.trim();
-      const { campaign: data, recentLeads } = await fetchCampaign(id, params);
+      const { campaign: data, recentLeads } = await fetchCampaign(id, params, { fresh });
       if (requestId !== latestRequest.current) return;
       hasLoaded.current = true;
       setCampaign(data);
@@ -92,7 +92,8 @@ export default function CampaignDetailScreen() {
       if (requestId !== latestRequest.current) return;
       const message = errorMessage(loadError, "Could not load this campaign.");
       // Once the campaign is on screen a failed search/filter must not replace the page and hide the filters.
-      if (hasLoaded.current) setListError(message); else setError(message);
+      // The old list belongs to the old filter, so don't leave it up looking like the answer to the new one.
+      if (hasLoaded.current) { setListError(message); setLeads([]); } else setError(message);
     } finally {
       if (requestId === latestRequest.current) setLoading(false);
     }
@@ -150,7 +151,7 @@ export default function CampaignDetailScreen() {
       ) : (
         <ScrollView automaticallyAdjustKeyboardInsets
           contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 40 }]} showsVerticalScrollIndicator={false}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); if (id) fetchCampaignAds(id).then(setAds).catch(() => {}); setRefreshing(false); }} tintColor={colors.primary} colors={[colors.primary]} />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(true); if (id) fetchCampaignAds(id).then(setAds).catch(() => {}); setRefreshing(false); }} tintColor={colors.primary} colors={[colors.primary]} />}
         >
           <View style={styles.headerCard}>
             <View style={styles.headerCardTop}>
@@ -198,7 +199,7 @@ export default function CampaignDetailScreen() {
           <View style={styles.card}>
             <View style={styles.leadsHeaderRow}>
               <Text style={styles.cardTitle}>
-                Leads from this campaign ({leads.length}{hasFilters ? ` of ${campaign.total_leads || 0}` : ""})
+                Leads from this campaign ({leads.length}{hasFilters || leads.length < (campaign.total_leads || 0) ? ` of ${campaign.total_leads || 0}` : ""})
               </Text>
             </View>
 
@@ -265,7 +266,7 @@ export default function CampaignDetailScreen() {
                 </Pressable>
               );
             }) : (
-              <Text style={styles.emptyLeadsText}>{hasFilters ? "No leads match these filters" : "No leads from this campaign yet"}</Text>
+              <Text style={styles.emptyLeadsText}>{listError ? "" : hasFilters ? "No leads match these filters" : "No leads from this campaign yet"}</Text>
             )}
           </View>
         </ScrollView>
@@ -318,7 +319,8 @@ const styles = StyleSheet.create({
   dropdownWrap: { minWidth: 130 },
   dropdownField: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 4, height: 38, borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: 10 },
   dropdownFieldText: { color: colors.text, fontSize: 12, fontWeight: "600" },
-  dropdownPanel: { position: "absolute", top: 40, left: 0, right: 0, maxHeight: 220, zIndex: 10, backgroundColor: colors.surface, borderRadius: 8, borderWidth: 1, borderColor: colors.borderSoft, elevation: 6, shadowColor: "#0F172A", shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } },
+  // In the page flow, not floating: Android doesn't deliver touches to a view that hangs outside its parent.
+  dropdownPanel: { marginTop: 4, maxHeight: 220, backgroundColor: colors.surface, borderRadius: 8, borderWidth: 1, borderColor: colors.borderSoft },
   dropdownItem: { paddingHorizontal: 12, paddingVertical: 10 },
   dropdownItemText: { color: colors.text, fontSize: 12 },
   dropdownItemTextSelected: { color: colors.primary, fontWeight: "700" },

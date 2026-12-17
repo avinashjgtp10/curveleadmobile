@@ -164,10 +164,11 @@ export default function CampaignsScreen() {
     else setLoading(true);
     setError("");
     try {
+      // Another page of campaigns doesn't change the connection status, so only the campaigns are asked for then.
       const [result, integrationSettings, googleList] = await Promise.all([
-        fetchCampaignsPage({ period: options.period || period, page: nextPage, limit: PAGE_SIZE }),
-        fetchIntegrationSettings().catch(() => null),
-        fetchGoogleAdsIntegrations().catch(() => null),
+        fetchCampaignsPage({ period: options.period || period, page: nextPage, limit: PAGE_SIZE }, { fresh: !!options.refresh }),
+        append ? null : fetchIntegrationSettings().catch(() => null),
+        append ? null : fetchGoogleAdsIntegrations().catch(() => null),
       ]);
       if (requestId !== latestRequest.current) return;
       hasData.current = true;
@@ -446,6 +447,10 @@ export default function CampaignsScreen() {
             })}
           </View>
 
+          {loading && campaigns.length ? (
+            <View style={styles.periodLoading}><ActivityIndicator size="small" color={UI.teal} /><Text style={styles.periodLoadingText}>Updating…</Text></View>
+          ) : null}
+
           {managerTab === "campaigns" || managerTab === "meta" ? (
             <View style={styles.segmented}>
               {PERIOD_TABS.map((item) => {
@@ -494,6 +499,12 @@ export default function CampaignsScreen() {
                 <View style={styles.metaTile}><Text style={styles.metaTileLabel}>Won</Text><Text style={styles.metaTileValue}>{num(metaWon)}</Text></View>
                 <View style={styles.metaTile}><Text style={styles.metaTileLabel}>CPL</Text><Text style={styles.metaTileValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>{metaCpl ? money(metaCpl) : "-"}</Text></View>
               </View>
+
+              {hasMore ? (
+                <Pressable onPress={() => load({ nextPage: page + 1 })} disabled={loadingMore} style={styles.partialNote}>
+                  <Text style={styles.partialNoteText}>These totals cover {campaigns.length} of {total} campaigns. {loadingMore ? "Loading…" : "Tap to load more."}</Text>
+                </Pressable>
+              ) : null}
 
               <Text style={styles.sectionTitle}>Campaigns</Text>
               {metaCampaigns.length ? metaCampaigns.map((c) => (
@@ -586,10 +597,10 @@ export default function CampaignsScreen() {
           {campaigns.length ? (
             <View style={styles.segment}>
               <Pressable style={[styles.segmentButton, tab === "active" && styles.segmentActive]} onPress={() => setTab("active")}>
-                <Text style={[styles.segmentText, tab === "active" && styles.segmentTextActive]}>Active ({activeCount})</Text>
+                <Text style={[styles.segmentText, tab === "active" && styles.segmentTextActive]}>Active ({activeCount}{hasMore ? "+" : ""})</Text>
               </Pressable>
               <Pressable style={[styles.segmentButton, tab === "inactive" && styles.segmentActive]} onPress={() => setTab("inactive")}>
-                <Text style={[styles.segmentText, tab === "inactive" && styles.segmentTextActive]}>Inactive ({inactiveCount})</Text>
+                <Text style={[styles.segmentText, tab === "inactive" && styles.segmentTextActive]}>Inactive ({inactiveCount}{hasMore ? "+" : ""})</Text>
               </Pressable>
             </View>
           ) : null}
@@ -1090,6 +1101,10 @@ const styles = StyleSheet.create({
   checkCircle: { width: 32, height: 32, borderRadius: 16, backgroundColor: "#0f7b67", alignItems: "center", justifyContent: "center" },
   setupButton: { backgroundColor: "#e9f0fe", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 8 },
   metaTileValue: { color: UI.ink, fontSize: 18, fontWeight: "800", marginTop: 2 },
+  periodLoading: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 4 },
+  periodLoadingText: { color: UI.sub, fontSize: 12 },
+  partialNote: { backgroundColor: "#fef3c7", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8 },
+  partialNoteText: { color: "#92400e", fontSize: 12 },
   syncingText: { color: UI.teal, fontSize: 12, fontWeight: "700", textAlign: "center" },
 
   focusTitle: { color: UI.ink, fontSize: 14, fontWeight: "800", marginTop: 2 },

@@ -89,7 +89,6 @@ export default function BillingScreen() {
   const [plans, setPlans] = useState<Plan[]>([]);
   const [cycle, setCycle] = useState<BillingCycle>("monthly");
   const [selected, setSelected] = useState("");
-  const [expanded, setExpanded] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
@@ -128,10 +127,6 @@ export default function BillingScreen() {
   // On a trial the workspace is on the Free plan; otherwise it is on the plan it paid for.
   const isCurrent = !!selectedPlan && selectedPlan.name === currentPlanName;
   const canPay = !!selectedPlan && selectedPlan.checkoutEnabled && !isCurrent;
-
-  function toggleMore(id: string) {
-    setExpanded((current) => (current.includes(id) ? current.filter((value) => value !== id) : [...current, id]));
-  }
 
   // The same three steps as the website: the server creates the subscription, Razorpay takes the payment,
   // then the server verifies it before the plan is activated. Where Razorpay isn't available (Expo Go),
@@ -218,6 +213,11 @@ If money was taken, contact support with payment ID ${payment.razorpay_payment_i
             </View>
           </View>
 
+          <View style={styles.statusRow}>
+            <Text style={styles.statusLabel}>Status</Text>
+            <View style={styles.statusBadge}><Text style={styles.statusText}>{status}</Text></View>
+          </View>
+
           <ScrollView
             contentContainerStyle={[styles.content, { paddingBottom: 24 }]}
             showsVerticalScrollIndicator={false}
@@ -227,10 +227,8 @@ If money was taken, contact support with payment ID ${payment.razorpay_payment_i
               const copy = PLAN_COPY[plan.name] || { description: "", features: [], icon: "pricetag" as const };
               const price = priceFor(plan, cycle);
               const active = selected === plan.id;
-              const open = expanded.includes(plan.id);
               const users = usersText(plan.max_users);
               const allFeatures = [...copy.features.filter((feature) => !/^\d+ users?$/i.test(feature) && !/users$/i.test(feature)), ...(users ? [users] : [])];
-              const chips = allFeatures.slice(0, 2);
               const mine = plan.name === currentPlanName;
               return (
                 <Pressable key={plan.id} onPress={() => setSelected(plan.id)} style={[styles.card, active && styles.cardActive]}>
@@ -252,38 +250,31 @@ If money was taken, contact support with payment ID ${payment.razorpay_payment_i
                     {price.amount ? <Text style={styles.per}>/{cycle === "yearly" ? "year" : "month"}</Text> : null}
                   </View>
 
+                  {cycle === "yearly" && price.amount ? <Text style={styles.yearlyNote}>Two months free</Text> : null}
+
                   <View style={[styles.features, active && styles.featuresActive]}>
-                    <View style={styles.chipRow}>
-                      {chips.map((feature) => (
-                        <View key={feature} style={styles.featureChip}>
-                          <Ionicons name="checkmark-circle-outline" size={15} color={active ? UI.accent : UI.muted} />
-                          <Text style={styles.featureChipText}>{feature}</Text>
+                    <View style={styles.moreList}>
+                      {allFeatures.map((feature) => (
+                        <View key={feature} style={styles.moreRow}>
+                          <Ionicons name="checkmark-circle" size={16} color="#16a34a" />
+                          <Text style={styles.moreText}>{feature}</Text>
                         </View>
                       ))}
                     </View>
-
-                    {open ? (
-                      <View style={styles.moreList}>
-                        {allFeatures.slice(2).map((feature) => (
-                          <View key={feature} style={styles.moreRow}>
-                            <Ionicons name="checkmark-circle-outline" size={16} color={UI.accent} />
-                            <Text style={styles.moreText}>{feature}</Text>
-                          </View>
-                        ))}
-                        {allFeatures.length <= 2 ? <Text style={styles.moreNone}>That's everything in this plan.</Text> : null}
-                      </View>
-                    ) : null}
-
-                    <Pressable style={styles.viewMore} onPress={() => toggleMore(plan.id)} hitSlop={8}>
-                      <Text style={styles.viewMoreText}>{open ? "View less" : "View more"}</Text>
-                      <Ionicons name={open ? "chevron-up" : "chevron-down"} size={14} color={UI.accent} />
-                    </Pressable>
                   </View>
                 </Pressable>
               );
             })}
 
             {!plans.length ? <Text style={styles.empty}>No plans available right now.</Text> : null}
+
+            <View style={styles.secure}>
+              <Ionicons name="shield-checkmark" size={20} color="#16a34a" />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.secureTitle}>Secure payments</Text>
+                <Text style={styles.secureText}>Payments are processed through Razorpay and verified before the upgraded plan is activated for your workspace.</Text>
+              </View>
+            </View>
           </ScrollView>
 
           <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, 14) }]}>
@@ -352,6 +343,14 @@ const styles = StyleSheet.create({
   viewMore: { flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 3, paddingTop: 6, paddingBottom: 2 },
   viewMoreText: { color: "#3a35b8", fontSize: 13, fontWeight: "800" },
 
+  statusRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingTop: 8 },
+  statusLabel: { color: UI.sub, fontSize: 12, fontWeight: "600" },
+  statusBadge: { backgroundColor: UI.accentSoft, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2 },
+  statusText: { color: "#3a35b8", fontSize: 12, fontWeight: "800", textTransform: "capitalize" },
+  yearlyNote: { color: "#0f6b3a", fontSize: 12, fontWeight: "700", paddingHorizontal: 12, paddingBottom: 8 },
+  secure: { flexDirection: "row", gap: 10, backgroundColor: "#ffffff", borderRadius: 14, borderWidth: 1, borderColor: UI.line, padding: 12 },
+  secureTitle: { color: UI.ink, fontSize: 13, fontWeight: "800" },
+  secureText: { color: UI.sub, fontSize: 12, marginTop: 2, lineHeight: 17 },
   empty: { color: UI.muted, textAlign: "center", paddingVertical: 30 },
 
   bottomBar: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingTop: 10, backgroundColor: "#ffffff", borderTopWidth: 1, borderTopColor: UI.line },

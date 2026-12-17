@@ -14,8 +14,9 @@ async function isInAppWhatsappConfigured() {
   if (configuredCache !== null) return configuredCache;
   try {
     const settings = await fetchIntegrationSettings();
-    configuredCache = !!settings.whatsapp_configured;
-    return configuredCache;
+    // Only remember "configured": if it isn't yet, the person may connect it later and the next tap should notice.
+    if (settings.whatsapp_configured) configuredCache = true;
+    return !!settings.whatsapp_configured;
   } catch {
     // Unknown (offline / rate limited): fall back to the phone's WhatsApp, and ask again next time.
     return false;
@@ -47,8 +48,13 @@ export async function openLeadWhatsapp(lead: WhatsappLead) {
     router.push({ pathname: "/(app)/more/whatsapp", params: { leadId: lead.id, name: lead.name, phone: lead.phone, openAt: String(Date.now()) } });
     return "app" as const;
   }
+  const digits = (lead.phone || "").replace(/\D/g, "");
+  if (!digits) {
+    Alert.alert("No phone number", "This lead doesn't have a phone number to message.");
+    return "phone" as const;
+  }
   try {
-    await Linking.openURL(`https://wa.me/${lead.phone.replace(/\D/g, "")}`);
+    await Linking.openURL(`https://wa.me/${digits}`);
   } catch {
     Alert.alert("Couldn't open WhatsApp", "Make sure WhatsApp is installed on this phone.");
   }
