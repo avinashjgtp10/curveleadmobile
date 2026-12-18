@@ -164,14 +164,48 @@ export async function fetchSavedNotifications() {
   return newestFirst(localNotifications.map((item) => item.read_at || !readIds.has(item.id) ? item : { ...item, read_at: new Date().toISOString() }));
 }
 
+const NOTIFICATIONS_PAGE_SIZE = 100;
+const NOTIFICATIONS_MAX_PAGES = 50;
+
+/**
+ * The server returns notifications a page at a time. Reading only the first page meant that after days away everything
+ * older than the newest page vanished from the list. This reads every page (read and unread), stopping when the server
+ * says there are no more, a page comes back empty/short, or a page adds nothing new (a server that ignores `page`).
+ */
+async function fetchAllServerNotifications(): Promise<unknown[]> {
+  type Page = { notifications?: unknown[]; data?: unknown[]; pagination?: { pages?: number; page?: number } };
+  const all: unknown[] = [];
+  const seen = new Set<string>();
+  for (let page = 1; page <= NOTIFICATIONS_MAX_PAGES; page++) {
+    let body: Page | unknown[];
+    try {
+      body = (await apiClient.get<Page | unknown[]>("/notifications", { params: { page, limit: NOTIFICATIONS_PAGE_SIZE } })).data;
+    } catch (error) {
+      if (page === 1) throw error; // nothing loaded yet: let the caller fall back
+      break; // keep what was already loaded rather than losing it
+    }
+    const items = Array.isArray(body) ? body : body.notifications || body.data || [];
+    const keyOf = (item: unknown) => {
+      const raw = item as Record<string, unknown>;
+      return String(raw.id ?? raw.notification_id ?? `${raw.type}-${raw.created_at}-${raw.title ?? raw.message}`);
+    };
+    const added = items.filter((item) => !seen.has(keyOf(item)));
+    added.forEach((item) => seen.add(keyOf(item)));
+    all.push(...added);
+    const pages = Array.isArray(body) ? undefined : body.pagination?.pages;
+    if (!added.length || items.length < NOTIFICATIONS_PAGE_SIZE && !pages) break;
+    if (pages && page >= pages) break;
+  }
+  return all;
+}
+
 export async function fetchNotifications() {
   const [localNotifications, readIds] = await Promise.all([getLocalNotifications(), getReadIds()]);
   const withReadState = (list: AppNotification[]) => list.map((item) => (
     item.read_at || !readIds.has(item.id) ? item : { ...item, read_at: new Date().toISOString() }
   ));
   try {
-    const { data } = await apiClient.get<{ notifications?: AppNotification[] } | AppNotification[]>("/notifications");
-    const items = Array.isArray(data) ? data : data.notifications || [];
+    const items = await fetchAllServerNotifications();
     const serverItems = items.map((item) => normalizeNotification(item as Partial<AppNotification> & Record<string, unknown>));
     // A push received in the foreground is mirrored locally and also returned by the server — keep one copy.
     // Same text alone isn't enough: a repeated alert ("Source: Facebook" twice) is two notifications. A mirrored push and
