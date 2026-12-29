@@ -6,7 +6,7 @@ import { ActivityIndicator, Button, List, Searchbar, Text, TextInput } from "rea
 import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAuth } from "@/contexts/AuthContext";
-import { router, useFocusEffect, useLocalSearchParams, useNavigation } from "expo-router";
+import { router, useFocusEffect, useIsFocused, useLocalSearchParams, useNavigation } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, tabBarStyleFor } from "@/theme";
@@ -17,6 +17,8 @@ import { consumeFollowupsChanged, onLeadChanged } from "@/lib/leadCreation";
 import { useStages } from "@/hooks/useStages";
 import { phoneSearchTerm, telUrl } from "@/api/phone";
 import { KeyboardSafe } from "@/components/KeyboardSafe";
+import { Entrance, PressableScale, PulseView, Skeleton, SkeletonGroup, useEntranceGroup, usePulse } from "@/components/motion";
+import type { SharedValue } from "react-native-reanimated";
 import {
   completeLeadFollowup, createLeadFollowup, fetchLeads, fetchTodayFollowups, trackContactActivity,
   FollowupType, LeadListItem, TodayFollowup,
@@ -117,8 +119,10 @@ function whenLabel(value: string) {
   return `${date.toLocaleDateString("en-IN", { day: "numeric", month: "short" })} · ${date.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true }).toUpperCase()}`;
 }
 
-const FollowupCard = React.memo(function FollowupCard({ item, overdue, completing, onComplete: completeItem, onPress: openItem, colorFor, findStage }: {
+const FollowupCard = React.memo(function FollowupCard({ item, overdue, completing, onComplete: completeItem, onPress: openItem, colorFor, findStage, pulse }: {
   item: TodayFollowup; overdue: boolean; completing: boolean; onComplete: (item: TodayFollowup) => void; onPress: (item: TodayFollowup) => void;
+  /** The screen's one shared breathing value; an overdue card's clock pulses with it. */
+  pulse: SharedValue<number>;
   colorFor: (stage?: string) => { bg: string; text: string };
   findStage: (name?: string) => { name: string } | undefined;
 }) {
@@ -186,7 +190,11 @@ const FollowupCard = React.memo(function FollowupCard({ item, overdue, completin
       {item.notes ? <Text style={styles.rowNotes} numberOfLines={2}>{item.notes}</Text> : null}
       <View style={[styles.cardBottom, overdue && styles.cardBottomOverdue]}>
         <View style={styles.whenWrap}>
-          <Ionicons name="time-outline" size={16} color={overdue ? UI.red : UI.sub} />
+          {overdue ? (
+            <PulseView progress={pulse} scaleTo={1.18}><Ionicons name="time-outline" size={16} color={UI.red} /></PulseView>
+          ) : (
+            <Ionicons name="time-outline" size={16} color={UI.sub} />
+          )}
           <View>
             <Text style={[styles.whenLabel, overdue && { color: UI.red }]}>{overdue ? `Overdue by ${overdueFor(item.next_followup_at)}` : `${pretty(item.followup_type)} follow-up`}</Text>
             <Text style={[styles.whenValue, overdue && { color: UI.red }]}>{whenLabel(item.next_followup_at)}</Text>
@@ -196,16 +204,16 @@ const FollowupCard = React.memo(function FollowupCard({ item, overdue, completin
           <ActivityIndicator size="small" color={UI.green} />
         ) : (
           <View style={styles.actions}>
-            <Pressable style={[styles.actionSquare, { backgroundColor: UI.blue }]} onPress={callNow} accessibilityRole="button" accessibilityLabel="Call">
+            <PressableScale style={[styles.actionSquare, { backgroundColor: UI.blue }]} onPress={callNow} accessibilityRole="button" accessibilityLabel="Call" scaleTo={0.92}>
               <Ionicons name="call-outline" size={16} color="#fff" />
-            </Pressable>
-            <Pressable style={[styles.actionSquare, { backgroundColor: UI.green }]} onPress={openWhatsapp} accessibilityRole="button" accessibilityLabel="WhatsApp">
+            </PressableScale>
+            <PressableScale style={[styles.actionSquare, { backgroundColor: UI.green }]} onPress={openWhatsapp} accessibilityRole="button" accessibilityLabel="WhatsApp" scaleTo={0.92}>
               <Ionicons name="logo-whatsapp" size={16} color="#fff" />
-            </Pressable>
+            </PressableScale>
             <View ref={anchorRef} collapsable={false}>
-              <Pressable style={[styles.actionSquare, styles.actionSquareLight]} onPress={openMenu} accessibilityRole="button" accessibilityLabel="Follow-up actions">
+              <PressableScale style={[styles.actionSquare, styles.actionSquareLight]} onPress={openMenu} accessibilityRole="button" accessibilityLabel="Follow-up actions" scaleTo={0.92}>
                 <Ionicons name="ellipsis-vertical" size={16} color={UI.sub} />
-              </Pressable>
+              </PressableScale>
             </View>
             {menuOpen ? <Modal visible transparent animationType="fade" statusBarTranslucent onRequestClose={() => setMenuOpen(false)}>
               <Pressable style={StyleSheet.absoluteFill} onPress={() => setMenuOpen(false)}>
@@ -229,6 +237,37 @@ const FollowupCard = React.memo(function FollowupCard({ item, overdue, completin
 });
 
 // Memoized so picking a day redraws only the two cells that change, not all ~150 in the strip.
+// Placeholder cards shaped like FollowupCard (avatar, name, stage, time, three buttons) while the list loads.
+function FollowupSkeletonCards({ count }: { count: number }) {
+  return (
+    <SkeletonGroup label="Loading follow-ups" style={{ paddingTop: 12 }}>
+      {Array.from({ length: count }, (_, key) => (
+        <View key={key} style={styles.card}>
+          <View style={styles.cardTop}>
+            <Skeleton width={40} height={40} radius={11} />
+            <View style={[styles.cardCopy, { gap: 7 }]}>
+              <Skeleton width="55%" height={13} />
+              <Skeleton width={72} height={16} radius={6} />
+            </View>
+          </View>
+          <View style={styles.cardBottom}>
+            <View style={styles.whenWrap}>
+              <Skeleton width={16} height={16} radius={8} />
+              <View style={{ gap: 5 }}>
+                <Skeleton width={110} height={10} />
+                <Skeleton width={80} height={10} />
+              </View>
+            </View>
+            <View style={styles.actions}>
+              {[0, 1, 2].map((square) => <Skeleton key={square} width={34} height={34} radius={10} />)}
+            </View>
+          </View>
+        </View>
+      ))}
+    </SkeletonGroup>
+  );
+}
+
 const DayCell = React.memo(function DayCell({ day, active, width, onSelect }: { day: Date; active: boolean; width: number; onSelect: (day: Date) => void }) {
   return (
     <Pressable style={[styles.dayColumn, { width }]} onPress={() => onSelect(day)}>
@@ -657,6 +696,12 @@ export default function FollowupsScreen() {
     { key: "upcoming", label: "Upcoming", count: loading ? undefined : upcomingList.length },
   ];
 
+  // Cards rise in one after another the first time the list is on screen.
+  const entrance = useEntranceGroup(!loading);
+  // One breathing animation shared by every overdue clock, running only while this tab is on screen.
+  const isFocused = useIsFocused();
+  const overduePulse = usePulse(isFocused && !loading && visibleSections.some((section) => section.overdue));
+
   return (
     <View style={styles.screen}>
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
@@ -712,7 +757,7 @@ export default function FollowupsScreen() {
         showsVerticalScrollIndicator={false}
       >
         {loading ? (
-          <View style={styles.state}><ActivityIndicator size="large" color={UI.green} /></View>
+          <FollowupSkeletonCards count={4} />
         ) : error ? (
           <View style={styles.state}>
             <Text style={styles.errorText}>{error}</Text>
@@ -730,10 +775,12 @@ export default function FollowupsScreen() {
                 {section.right ? <Text style={styles.sectionRight}>{section.right}</Text> : null}
               </View>
               {section.items.slice(0, shown).map((item) => (
-                <FollowupCard
-                  key={item.id} item={item} overdue={section.overdue} completing={completingId === item.id}
-                  onComplete={handleComplete} colorFor={colorFor} findStage={findStage} onPress={openLead}
-                />
+                <Entrance key={item.id} group={entrance}>
+                  <FollowupCard
+                    item={item} overdue={section.overdue} completing={completingId === item.id}
+                    onComplete={handleComplete} colorFor={colorFor} findStage={findStage} onPress={openLead} pulse={overduePulse}
+                  />
+                </Entrance>
               ))}
               {section.items.length > shown ? (
                 <Pressable style={styles.showMore} onPress={() => setShown((n) => n + SHOW_STEP)} accessibilityRole="button">
@@ -751,9 +798,9 @@ export default function FollowupsScreen() {
         )}
       </ScrollView>
 
-      <Pressable accessibilityLabel="Add follow-up" accessibilityRole="button" style={[styles.fab, { bottom: insets.bottom + 86 }]} onPress={() => addSheet.current?.open()}>
+      <PressableScale accessibilityLabel="Add follow-up" accessibilityRole="button" style={[styles.fab, { bottom: insets.bottom + 86 }]} onPress={() => addSheet.current?.open()} scaleTo={0.9}>
         <Ionicons name="add" size={24} color="#fff" />
-      </Pressable>
+      </PressableScale>
 
       <AddFollowupSheet ref={addSheet} saving={saving} onSave={saveFollowup} />
     </View>

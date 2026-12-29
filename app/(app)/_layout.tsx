@@ -4,7 +4,9 @@ import { Redirect, router, Tabs, usePathname } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 // @ts-ignore - AuthContext is a TSX module and this app-level config does not enable JSX for the import check
 import { useAuth } from "@/contexts/AuthContext";
-import { Animated, Easing, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import { MOTION, usePulse, useReduceMotion } from "@/components/motion";
 import { Ionicons } from "@expo/vector-icons";
 import { colors, tabBarStyleFor } from "@/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -31,41 +33,31 @@ function TabIcon({ icon, activeIcon, focused }: { icon: keyof typeof Ionicons.gl
 // Floating center action button, raised above the tab bar (mirrors the AI-agent
 // shortcut pattern seen in other business apps' bottom nav).
 const AiTabButton = React.forwardRef<View, { onPress?: (...args: any[]) => void }>(({ onPress }, ref) => {
-  const pulse = useRef(new Animated.Value(0)).current;
-  const press = useRef(new Animated.Value(1)).current;
-
-  // Slow breathing glow so the button invites a tap without being distracting.
-  useEffect(() => {
-    // A few pulses, then it rests: an animation that never stops redraws the tab bar on every frame of every screen, which costs
-    // smoothness (and battery) on mid-range Android phones.
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulse, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-        Animated.timing(pulse, { toValue: 0, duration: 1400, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-      ]),
-      { iterations: 3 }
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [pulse]);
-
-  const springTo = (toValue: number) => Animated.spring(press, { toValue, useNativeDriver: true, speed: 30, bounciness: 8 }).start();
+  const reduce = useReduceMotion();
+  // Soft breathing glow so the button invites a tap without being distracting. A few pulses, then it rests: an animation
+  // that never stops redraws the tab bar on every frame of every screen, which costs smoothness (and battery) on mid-range
+  // Android phones. With reduced motion it doesn't pulse at all.
+  const pulse = usePulse(true, 4);
+  const press = useSharedValue(0);
+  const glowStyle = useAnimatedStyle(() => ({
+    opacity: 0.9 - 0.75 * pulse.value,
+    transform: [{ scale: 1 + 0.35 * pulse.value }],
+  }));
+  const pressStyle = useAnimatedStyle(() => ({ transform: [{ scale: 1 - 0.12 * press.value }] }));
+  const pressTo = (value: number) => {
+    press.value = withTiming(value, { duration: reduce ? 0 : value ? MOTION.press : MOTION.release, easing: Easing.out(Easing.cubic) });
+  };
 
   return React.createElement(
     Pressable,
     {
       ref, onPress, style: styles.aiButtonWrap, hitSlop: 12, accessibilityRole: "button", accessibilityLabel: "Add lead",
-      onPressIn: () => springTo(0.88), onPressOut: () => springTo(1),
+      onPressIn: () => pressTo(reduce ? 0 : 1), onPressOut: () => pressTo(0),
     },
-    React.createElement(Animated.View, {
-      style: [styles.aiButtonGlow, {
-        opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.9, 0.15] }),
-        transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.35] }) }],
-      }],
-    }),
+    React.createElement(Animated.View, { style: [styles.aiButtonGlow, glowStyle] }),
     React.createElement(
       Animated.View,
-      { style: { transform: [{ scale: press }] } },
+      { style: pressStyle },
       React.createElement(
         View,
         { style: styles.aiButton },
