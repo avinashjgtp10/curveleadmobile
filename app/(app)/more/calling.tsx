@@ -17,8 +17,8 @@ import {
   OUTCOME_OPTIONS, outcomeLabel, retryableLeadIds, STATUS_FILTERS, toMinor,
 } from "@/utils/voiceCall";
 
-// Lavender page, white cards, indigo actions (same look as the website's Calling page on a phone).
-const UI = { bg: "#f6f5fb", line: "#e7e5f1", ink: "#12142b", sub: "#5f6480", muted: "#8b8fa8", accent: "#4f46e5", accentSoft: "#eceafc", track: "#e6e7ec" };
+// Same light look as the WhatsApp, Leads and lead pages: white cards on light grey, deep green accent.
+const UI = { bg: "#f0f2f5", line: "#e9edef", ink: "#111b21", sub: "#667781", muted: "#8696a0", accent: "#008069", accentSoft: "#d8fdd2", accentInk: "#15603e", track: "#e9edef", field: "#f0f2f5" };
 const PILL: Record<CallTone, { bg: string; fg: string }> = {
   ok: { bg: "#dcfce7", fg: "#15803d" }, bad: { bg: "#fde2e2", fg: "#b91c1c" }, warn: { bg: "#fef3c7", fg: "#92400e" },
   live: { bg: "#dbeafe", fg: "#1d4ed8" }, muted: { bg: "#eceef3", fg: "#5b6275" },
@@ -49,21 +49,47 @@ function Pill({ tone, label }: { tone: CallTone; label: string }) {
   return <View style={[styles.pill, { backgroundColor: PILL[tone].bg }]}><Text style={[styles.pillText, { color: PILL[tone].fg }]}>{label}</Text></View>;
 }
 
-function Message({ text, onRetry }: { text: string; onRetry?: () => void }) {
+function Message({ text, onRetry, icon = "information-circle-outline" }: { text: string; onRetry?: () => void; icon?: React.ComponentProps<typeof Ionicons>["name"] }) {
   return (
     <View style={styles.messageBox}>
+      <View style={styles.messageIcon}><Ionicons name={icon} size={26} color={UI.accent} /></View>
       <Text style={styles.messageText}>{text}</Text>
-      {onRetry ? <Pressable onPress={onRetry} hitSlop={8}><Text style={styles.link}>Try again</Text></Pressable> : null}
+      {onRetry ? <Pressable onPress={onRetry} hitSlop={8} style={styles.messageRetry}><Text style={styles.messageRetryText}>Try again</Text></Pressable> : null}
     </View>
   );
 }
 
 // ---- History ------------------------------------------------------------------------------------------------------
 
-type FilterKey = "agent" | "status" | "outcome";
+type FilterKey = "agent" | "status" | "outcome" | "date";
 
-// Table column widths, in the website's order: When, Lead, Agent, Number, Status, Duration, Charge, Outcome.
-const COL = { check: 34, when: 150, lead: 84, agent: 110, number: 130, status: 136, duration: 76, charge: 84, outcome: 116, action: 64 };
+// Steady avatar colour per number, so the same customer looks the same every time.
+const AVATAR_COLORS = ["#25a3e6", "#e6735c", "#8e6be0", "#2fb58f", "#e0a03a", "#d55c9a", "#4f8fe8", "#6f9b3a"];
+function avatarFor(key: string) {
+  let hash = 0;
+  for (let i = 0; i < key.length; i += 1) hash = (hash * 31 + key.charCodeAt(i)) | 0;
+  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+}
+
+// Call-log time like a phone's: the time today, "Yesterday", otherwise the date.
+function callWhen(value?: string | null) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const time = date.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true }).toLowerCase();
+  if (date >= today) return time;
+  if (date.getTime() >= today.getTime() - 86400000) return `Yesterday, ${time}`;
+  return `${date.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}, ${time}`;
+}
+
+// The small arrow under the number: green out-arrow when connected, red when it failed, grey otherwise.
+function callArrow(tone: CallTone): { icon: React.ComponentProps<typeof Ionicons>["name"]; color: string } {
+  if (tone === "ok") return { icon: "arrow-up-outline", color: "#1daa61" };
+  if (tone === "bad" || tone === "warn") return { icon: "arrow-up-outline", color: "#e5484d" };
+  if (tone === "live") return { icon: "radio-button-on", color: "#1d4ed8" };
+  return { icon: "arrow-up-outline", color: UI.muted };
+}
 
 function HistoryTab({ isAdmin, calls, names }: { isAdmin: boolean; calls: VoiceCall[]; names: Record<string, string> }) {
   const [filters, setFilters] = useState(EMPTY_FILTERS);
@@ -78,8 +104,9 @@ function HistoryTab({ isAdmin, calls, names }: { isAdmin: boolean; calls: VoiceC
   const retryable = rows.filter(canRetry);
   const agentIds = useMemo(() => [...new Set(all.map((c) => c.agent_id).filter(Boolean) as string[])], [all]);
   const chosen = retryable.filter((c) => selected.has(c.id));
+  const connectedCount = useMemo(() => all.filter((c) => callResult(c).connected).length, [all]);
 
-  const selects: { key: FilterKey; label: string; value: string; set: (v: string) => void; options: { value: string; label: string }[] }[] = [
+  const selects: { key: Exclude<FilterKey, "date">; label: string; value: string; set: (v: string) => void; options: { value: string; label: string }[] }[] = [
     ...(isAdmin && agentIds.length ? [{
       key: "agent" as const, label: "Agent", value: filters.agent, set: (v: string) => setFilters((f) => ({ ...f, agent: v })),
       options: [{ value: "", label: "All agents" }, ...agentIds.map((id) => ({ value: id, label: names[id] || "Agent" }))],
@@ -89,6 +116,7 @@ function HistoryTab({ isAdmin, calls, names }: { isAdmin: boolean; calls: VoiceC
   ];
   const active = selects.find((item) => item.key === open);
   const filtered = !!(filters.agent || filters.status || filters.outcome || filters.from || filters.to);
+  const dateSet = !!(filters.from || filters.to);
 
   function toggle(id: string) {
     setSelected((current) => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
@@ -100,100 +128,125 @@ function HistoryTab({ isAdmin, calls, names }: { isAdmin: boolean; calls: VoiceC
     if (first) router.push(`/(app)/leads/${first}` as never);
   }
 
-  if (!all.length) return <Message text="No calls yet. Open a lead and tap Call." />;
+  if (!all.length) return <Message icon="call-outline" text="No calls yet. Open a lead and tap Call." />;
 
   return (
     <View style={styles.stack}>
-      <View style={styles.filterGrid}>
-        {selects.map((item) => (
-          <View key={item.key} style={styles.filterCell}>
-            <Text style={styles.filterLabel}>{item.label}</Text>
-            <Pressable onPress={() => setOpen(open === item.key ? null : item.key)} style={[styles.select, (item.value || open === item.key) && styles.selectActive]} accessibilityRole="button">
-              <Text style={styles.selectText} numberOfLines={1}>{item.options.find((o) => o.value === item.value)?.label || item.options[0].label}</Text>
-              <Ionicons name={open === item.key ? "chevron-up" : "chevron-down"} size={14} color={UI.muted} />
-            </Pressable>
-          </View>
-        ))}
-        <View style={styles.filterCell}>
-          <Text style={styles.filterLabel}>From</Text>
-          <FilterDateField value={filters.from} onChange={(v) => setFilters((f) => ({ ...f, from: v }))} placeholder="dd-mm-yyyy" maximumDate={filters.to ? new Date(`${filters.to}T00:00:00`) : undefined} />
-        </View>
-        <View style={styles.filterCell}>
-          <Text style={styles.filterLabel}>To</Text>
-          <FilterDateField value={filters.to} onChange={(v) => setFilters((f) => ({ ...f, to: v }))} placeholder="dd-mm-yyyy" minimumDate={filters.from ? new Date(`${filters.from}T00:00:00`) : undefined} />
-        </View>
+      {/* At a glance: how many calls, how many got through, how many still need a retry. */}
+      <View style={styles.summaryRow}>
+        <View style={styles.summaryTile}><Text style={styles.summaryValue}>{all.length}</Text><Text style={styles.summaryLabel}>Calls</Text></View>
+        <View style={styles.summaryTile}><Text style={[styles.summaryValue, { color: "#1daa61" }]}>{connectedCount}</Text><Text style={styles.summaryLabel}>Connected</Text></View>
+        <View style={styles.summaryTile}><Text style={[styles.summaryValue, { color: retryable.length ? "#e5484d" : UI.ink }]}>{retryable.length}</Text><Text style={styles.summaryLabel}>To retry</Text></View>
       </View>
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow} keyboardShouldPersistTaps="handled">
+        {selects.map((item) => {
+          const on = !!item.value;
+          return (
+            <Pressable key={item.key} onPress={() => setOpen(open === item.key ? null : item.key)} style={[styles.chip, (on || open === item.key) && styles.chipActive]} accessibilityRole="button" accessibilityState={{ expanded: open === item.key }}>
+              <Text style={[styles.chipText, on && styles.chipTextActive]} numberOfLines={1}>{on ? item.options.find((o) => o.value === item.value)?.label : item.label}</Text>
+              <Ionicons name={open === item.key ? "chevron-up" : "chevron-down"} size={13} color={on ? UI.accentInk : UI.sub} />
+            </Pressable>
+          );
+        })}
+        <Pressable onPress={() => setOpen(open === "date" ? null : "date")} style={[styles.chip, (dateSet || open === "date") && styles.chipActive]} accessibilityRole="button" accessibilityState={{ expanded: open === "date" }}>
+          <Ionicons name="calendar-outline" size={13} color={dateSet ? UI.accentInk : UI.sub} />
+          <Text style={[styles.chipText, dateSet && styles.chipTextActive]}>{dateSet ? "Dates set" : "Date"}</Text>
+        </Pressable>
+        {filtered ? (
+          <Pressable onPress={() => { setFilters(EMPTY_FILTERS); setSelected(new Set()); setOpen(null); }} style={styles.chipClear} accessibilityRole="button">
+            <Ionicons name="close" size={13} color={UI.sub} />
+            <Text style={styles.chipText}>Clear</Text>
+          </Pressable>
+        ) : null}
+      </ScrollView>
+
       {active ? (
         <View style={styles.optionsPanel}>
-          {active.options.map((option) => (
-            <Pressable key={option.value || "any"} onPress={() => { active.set(option.value); setOpen(null); }} style={styles.optionRow}>
+          {active.options.map((option, index) => (
+            <Pressable key={option.value || "any"} onPress={() => { active.set(option.value); setOpen(null); }} style={[styles.optionRow, index > 0 && styles.optionDivider]}>
               <Text style={[styles.optionText, option.value === active.value && styles.optionTextActive]}>{option.label}</Text>
-              {option.value === active.value ? <Ionicons name="checkmark" size={16} color={UI.accent} /> : null}
+              {option.value === active.value ? <Ionicons name="checkmark" size={18} color={UI.accent} /> : null}
             </Pressable>
           ))}
         </View>
       ) : null}
+      {open === "date" ? (
+        <View style={[styles.optionsPanel, styles.datePanel]}>
+          <View style={styles.dateCell}>
+            <Text style={styles.filterLabel}>From</Text>
+            <FilterDateField value={filters.from} onChange={(v) => setFilters((f) => ({ ...f, from: v }))} placeholder="dd-mm-yyyy" maximumDate={filters.to ? new Date(`${filters.to}T00:00:00`) : undefined} />
+          </View>
+          <View style={styles.dateCell}>
+            <Text style={styles.filterLabel}>To</Text>
+            <FilterDateField value={filters.to} onChange={(v) => setFilters((f) => ({ ...f, to: v }))} placeholder="dd-mm-yyyy" minimumDate={filters.from ? new Date(`${filters.from}T00:00:00`) : undefined} />
+          </View>
+        </View>
+      ) : null}
 
-      <View style={styles.retryRow}>
-        {filtered ? <Pressable onPress={() => { setFilters(EMPTY_FILTERS); setSelected(new Set()); }} hitSlop={8}><Text style={styles.link}>Clear filters</Text></Pressable> : <View />}
-        <Pressable onPress={retryFailed} disabled={!retryable.length} style={[styles.retryAll, !retryable.length && { opacity: 0.4 }]} accessibilityRole="button">
-          <Ionicons name="refresh" size={15} color="#fff" />
-          <Text style={styles.retryAllText}>Retry failed ({chosen.length || retryable.length})</Text>
-        </Pressable>
-      </View>
+      {retryable.length ? (
+        <View style={styles.retryBanner}>
+          <Ionicons name="alert-circle" size={20} color="#e5484d" />
+          <Text style={styles.retryBannerText}>
+            {chosen.length ? `${chosen.length} selected to retry` : `${retryable.length} call${retryable.length === 1 ? "" : "s"} didn't get through`}
+          </Text>
+          <Pressable onPress={retryFailed} style={styles.retryAll} accessibilityRole="button">
+            <Ionicons name="refresh" size={14} color="#fff" />
+            <Text style={styles.retryAllText}>Retry</Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       {rows.length === 0 ? (
-        <View style={styles.messageBox}><Text style={styles.messageText}>No calls match these filters.</Text></View>
+        <Message icon="filter-outline" text="No calls match these filters." />
       ) : (
-        <View style={styles.tableCard}>
-          <ScrollView horizontal showsHorizontalScrollIndicator>
-            <View>
-              <View style={[styles.tr, styles.thRow]}>
-                <View style={{ width: COL.check }} />
-                <Text style={[styles.th, { width: COL.when }]}>When</Text>
-                <Text style={[styles.th, { width: COL.lead }]}>Lead</Text>
-                <Text style={[styles.th, { width: COL.agent }]}>Agent</Text>
-                <Text style={[styles.th, { width: COL.number }]}>Number</Text>
-                <Text style={[styles.th, { width: COL.status }]}>Status</Text>
-                <Text style={[styles.th, { width: COL.duration }]}>Duration</Text>
-                <Text style={[styles.th, { width: COL.charge }]}>Charge</Text>
-                <Text style={[styles.th, { width: COL.outcome }]}>Outcome</Text>
-                <View style={{ width: COL.action }} />
-              </View>
-              {rows.map((call) => {
-                const r = callResult(call);
-                const when = call.started_at ? new Date(call.started_at).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true }) : "—";
-                const retry = canRetry(call);
-                return (
-                  <View key={call.id} style={[styles.tr, styles.tdRow]}>
-                    <View style={{ width: COL.check, alignItems: "center" }}>
-                      {retry ? (
-                        <Pressable onPress={() => toggle(call.id)} hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked: selected.has(call.id) }} accessibilityLabel="Select for retry">
-                          <Ionicons name={selected.has(call.id) ? "checkbox" : "square-outline"} size={18} color={selected.has(call.id) ? UI.accent : UI.muted} />
-                        </Pressable>
-                      ) : null}
-                    </View>
-                    <Text style={[styles.td, { width: COL.when }]}>{when}</Text>
-                    <View style={{ width: COL.lead }}>
-                      {call.lead_id ? <Pressable onPress={() => router.push(`/(app)/leads/${call.lead_id}` as never)} hitSlop={6}><Text style={styles.tdLink}>Open lead</Text></Pressable> : <Text style={styles.td}>—</Text>}
-                    </View>
-                    <Text style={[styles.td, { width: COL.agent }]} numberOfLines={1}>{call.agent_id ? names[call.agent_id] || "Agent" : "—"}</Text>
-                    <Text style={[styles.td, { width: COL.number }]}>{call.to_number}</Text>
-                    <View style={{ width: COL.status, alignItems: "flex-start" }}>
-                      <Pill tone={r.tone} label={r.label} />
-                      {r.reason ? <Text style={styles.tdSub}>{r.reason}</Text> : null}
-                    </View>
-                    <Text style={[styles.td, { width: COL.duration }]}>{durationText(call)}</Text>
-                    <Text style={[styles.td, { width: COL.charge }]}>{chargeText(call)}</Text>
-                    <Text style={[styles.td, { width: COL.outcome }]} numberOfLines={1}>{r.outcome ? outcomeLabel(r.outcome) : ""}</Text>
-                    <View style={{ width: COL.action, alignItems: "flex-end" }}>
-                      {retry ? <Pressable onPress={() => router.push(`/(app)/leads/${call.lead_id}` as never)} hitSlop={6} accessibilityRole="button"><Text style={styles.tdLink}>Retry</Text></Pressable> : null}
-                    </View>
+        <View style={styles.listCard}>
+          {rows.map((call, index) => {
+            const r = callResult(call);
+            const retry = canRetry(call);
+            const picked = selected.has(call.id);
+            const arrow = callArrow(r.tone);
+            const duration = durationText(call);
+            const charge = chargeText(call);
+            const openLead = () => { if (call.lead_id) router.push(`/(app)/leads/${call.lead_id}` as never); };
+            return (
+              <Pressable
+                key={call.id} onPress={openLead} disabled={!call.lead_id}
+                // Like picking chats in WhatsApp: long-press (or tap the avatar of) a failed call to tick it for "Retry".
+                onLongPress={retry ? () => toggle(call.id) : undefined}
+                style={({ pressed }) => [styles.callRow, picked && styles.callRowPicked, pressed && !picked && styles.callRowPressed]}
+                accessibilityRole="button" accessibilityLabel={`${call.to_number}, ${r.label}, ${callWhen(call.started_at || call.created_at)}`}
+              >
+                <Pressable onPress={retry ? () => toggle(call.id) : openLead} hitSlop={4} accessibilityRole={retry ? "checkbox" : undefined} accessibilityState={retry ? { checked: picked } : undefined} accessibilityLabel={retry ? "Select for retry" : undefined}>
+                  <View style={[styles.avatar, { backgroundColor: picked ? UI.accent : avatarFor(call.lead_id || call.to_number) }]}>
+                    {picked ? <Ionicons name="checkmark" size={24} color="#fff" /> : <Ionicons name="person" size={22} color="#fff" />}
                   </View>
-                );
-              })}
-            </View>
-          </ScrollView>
+                </Pressable>
+                <View style={[styles.callBody, index < rows.length - 1 && styles.callBodyDivider]}>
+                  <View style={styles.callTop}>
+                    <Text style={[styles.callNumber, (r.tone === "bad" || r.tone === "warn") && { color: "#e5484d" }]} numberOfLines={1}>{call.to_number}</Text>
+                    <Pill tone={r.tone} label={r.label} />
+                  </View>
+                  <View style={styles.callMeta}>
+                    <Ionicons name={arrow.icon} size={14} color={arrow.color} style={r.tone === "live" ? undefined : { transform: [{ rotate: "45deg" }] }} />
+                    <Text style={styles.callMetaText} numberOfLines={1}>
+                      {callWhen(call.started_at || call.created_at)}{duration && duration !== "—" ? ` · ${duration}` : ""}{charge && charge !== "—" ? ` · ${charge}` : ""}
+                    </Text>
+                  </View>
+                  {(isAdmin && call.agent_id) || r.reason || r.outcome ? (
+                    <Text style={styles.callSub} numberOfLines={1}>
+                      {[isAdmin && call.agent_id ? names[call.agent_id] || "Agent" : "", r.reason, r.outcome ? outcomeLabel(r.outcome) : ""].filter(Boolean).join(" · ")}
+                    </Text>
+                  ) : null}
+                </View>
+                {call.lead_id ? (
+                  <Pressable onPress={openLead} hitSlop={8} style={[styles.callAction, retry && styles.callActionRetry]} accessibilityRole="button" accessibilityLabel={retry ? "Retry from the lead's page" : "Open lead"}>
+                    <Ionicons name={retry ? "refresh" : "call"} size={18} color={retry ? "#e5484d" : UI.accent} />
+                  </Pressable>
+                ) : null}
+              </Pressable>
+            );
+          })}
         </View>
       )}
       <Text style={styles.footnote}>Showing {rows.length} of the latest {all.length} call{all.length === 1 ? "" : "s"}.</Text>
@@ -204,25 +257,40 @@ function HistoryTab({ isAdmin, calls, names }: { isAdmin: boolean; calls: VoiceC
 // ---- Agents -------------------------------------------------------------------------------------------------------
 
 function AgentsTab({ rows }: { rows: AgentReportRow[] }) {
-  if (!rows.length) return <Message text="No calls in the last 30 days." />;
+  if (!rows.length) return <Message icon="people-outline" text="No calls in the last 30 days." />;
   return (
     <View style={styles.stack}>
-      {rows.map((r) => (
-        <View key={r.agent_id} style={styles.card}>
-          <Text style={styles.number}>{r.name}</Text>
-          <View style={styles.statRow}>
-            <View style={styles.stat}><Text style={styles.statValue}>{r.calls}</Text><Text style={styles.statLabel}>Calls</Text></View>
-            <View style={styles.stat}><Text style={styles.statValue}>{r.connected}</Text><Text style={styles.statLabel}>Connected</Text></View>
-            <View style={styles.stat}><Text style={styles.statValue}>{formatDuration(Number(r.billable_seconds))}</Text><Text style={styles.statLabel}>Talk time</Text></View>
-            <View style={styles.stat}><Text style={styles.statValue}>{formatMinor(r.spend_minor, r.currency)}</Text><Text style={styles.statLabel}>Spend</Text></View>
+      <Text style={styles.sectionLabel}>Last 30 days</Text>
+      {rows.map((r) => {
+        const rate = Number(r.calls) ? Math.round((Number(r.connected) / Number(r.calls)) * 100) : 0;
+        return (
+          <View key={r.agent_id} style={styles.card}>
+            <View style={styles.agentTop}>
+              <View style={[styles.avatar, styles.avatarSmall, { backgroundColor: avatarFor(r.agent_id) }]}><Text style={styles.avatarLetter}>{(r.name || "?").charAt(0).toUpperCase()}</Text></View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.agentName} numberOfLines={1}>{r.name}</Text>
+                <Text style={styles.detail}>{rate}% connected</Text>
+              </View>
+            </View>
+            {/* Connection rate bar */}
+            <View style={styles.rateTrack}><View style={[styles.rateFill, { width: `${Math.min(100, rate)}%` }]} /></View>
+            <View style={styles.statRow}>
+              <View style={styles.stat}><Text style={styles.statValue}>{r.calls}</Text><Text style={styles.statLabel}>Calls</Text></View>
+              <View style={styles.stat}><Text style={styles.statValue}>{r.connected}</Text><Text style={styles.statLabel}>Connected</Text></View>
+              <View style={styles.stat}><Text style={styles.statValue}>{formatDuration(Number(r.billable_seconds))}</Text><Text style={styles.statLabel}>Talk time</Text></View>
+              <View style={styles.stat}><Text style={styles.statValue}>{formatMinor(r.spend_minor, r.currency)}</Text><Text style={styles.statLabel}>Spend</Text></View>
+            </View>
           </View>
-        </View>
-      ))}
+        );
+      })}
     </View>
   );
 }
 
 // ---- Wallet -------------------------------------------------------------------------------------------------------
+
+// Money coming into the wallet (top-ups, refunds, released holds) versus money going out to calls.
+const isCredit = (type: string) => /top.?up|recharge|credit|refund|release|bonus/i.test(type);
 
 function WalletTab({ wallet, transactions, transactionsError, isAdmin, onChanged }: { wallet: VoiceWallet | null; transactions: WalletTransaction[]; transactionsError?: string; isAdmin: boolean; onChanged: () => void }) {
   const { user } = useAuth();
@@ -263,40 +331,64 @@ function WalletTab({ wallet, transactions, transactionsError, isAdmin, onChanged
     } finally { setBusy(false); }
   }
 
-  if (!wallet) return <Message text="No calling wallet yet. Contact support to enable calling." />;
+  if (!wallet) return <Message icon="wallet-outline" text="No calling wallet yet. Contact support to enable calling." />;
   return (
     <View style={styles.stack}>
-      <View style={styles.balanceRow}>
-        <View style={[styles.card, styles.balanceCard]}><Text style={styles.statLabel}>Available</Text><Text style={styles.balance}>{formatMinor(wallet.available_balance, wallet.currency)}</Text></View>
-        <View style={[styles.card, styles.balanceCard]}><Text style={styles.statLabel}>Reserved for calls</Text><Text style={styles.balance}>{formatMinor(wallet.reserved_balance, wallet.currency)}</Text></View>
+      <View style={styles.balanceHero}>
+        <View style={styles.balanceHeroTop}>
+          <Ionicons name="wallet" size={18} color="rgba(255,255,255,0.85)" />
+          <Text style={styles.balanceHeroLabel}>Available balance</Text>
+        </View>
+        <Text style={styles.balanceHeroValue}>{formatMinor(wallet.available_balance, wallet.currency)}</Text>
+        <View style={styles.balanceHeroFoot}>
+          <Ionicons name="lock-closed-outline" size={13} color="rgba(255,255,255,0.8)" />
+          <Text style={styles.balanceHeroSub}>{formatMinor(wallet.reserved_balance, wallet.currency)} reserved for calls in progress</Text>
+        </View>
       </View>
 
       {isAdmin ? (
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Recharge wallet ({wallet.currency})</Text>
+          <Text style={styles.sectionTitle}>Add money</Text>
+          <Text style={styles.detail}>Amount in {wallet.currency}</Text>
+          <View style={styles.amountBox}>
+            <Text style={styles.amountPrefix}>{wallet.currency === "INR" ? "₹" : wallet.currency}</Text>
+            <TextInput value={amount} onChangeText={setAmount} keyboardType="decimal-pad" style={styles.amountInput} accessibilityLabel="Amount" placeholder="0" placeholderTextColor={UI.muted} />
+          </View>
           <View style={styles.presetRow}>
             {PRESETS.map((preset) => (
-              <Pressable key={preset} onPress={() => setAmount(preset)} style={[styles.preset, amount === preset && styles.presetActive]}>
-                <Text style={[styles.presetText, amount === preset && { color: "#fff" }]}>{preset}</Text>
+              <Pressable key={preset} onPress={() => setAmount(preset)} style={[styles.preset, amount === preset && styles.presetActive]} accessibilityRole="button" accessibilityState={{ selected: amount === preset }}>
+                <Text style={[styles.presetText, amount === preset && styles.presetTextActive]}>+{Number(preset).toLocaleString("en-IN")}</Text>
               </Pressable>
             ))}
           </View>
-          <TextInput value={amount} onChangeText={setAmount} keyboardType="decimal-pad" style={styles.amountInput} accessibilityLabel="Amount" placeholderTextColor={UI.muted} />
           <Pressable onPress={pay} disabled={busy || !minor} style={[styles.payBtn, (busy || !minor) && { opacity: 0.6 }]} accessibilityRole="button">
             {busy ? <ActivityIndicator color="#fff" size="small" /> : <Text style={styles.payText}>Pay {minor ? formatMinor(minor, wallet.currency) : ""}</Text>}
           </Pressable>
         </View>
       ) : null}
 
-      {transactions.length ? transactions.map((tx) => (
-        <View key={tx.id} style={[styles.card, styles.txRow]}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.txType}>{tx.transaction_type.replace(/_/g, " ")}</Text>
-            <Text style={styles.detail}>{new Date(tx.created_at).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true })}</Text>
-          </View>
-          <Text style={styles.txAmount}>{formatMinor(tx.amount, tx.currency)}</Text>
+      <Text style={styles.sectionLabel}>Wallet activity</Text>
+      {transactions.length ? (
+        <View style={styles.listCard}>
+          {transactions.map((tx, index) => {
+            const credit = isCredit(tx.transaction_type);
+            return (
+              <View key={tx.id} style={styles.txRow}>
+                <View style={[styles.txIcon, { backgroundColor: credit ? "#e7f6f1" : "#fdeeee" }]}>
+                  <Ionicons name={credit ? "arrow-down" : "call-outline"} size={17} color={credit ? "#1daa61" : "#e5484d"} />
+                </View>
+                <View style={[styles.txBody, index < transactions.length - 1 && styles.callBodyDivider]}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.txType} numberOfLines={1}>{tx.transaction_type.replace(/_/g, " ")}</Text>
+                    <Text style={styles.detail}>{new Date(tx.created_at).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true })}</Text>
+                  </View>
+                  <Text style={[styles.txAmount, credit && { color: "#1daa61" }]}>{formatMinor(tx.amount, tx.currency)}</Text>
+                </View>
+              </View>
+            );
+          })}
         </View>
-      )) : <Text style={styles.footnote}>{transactionsError || "No wallet activity yet."}</Text>}
+      ) : <Text style={styles.footnote}>{transactionsError || "No wallet activity yet."}</Text>}
     </View>
   );
 }
@@ -306,27 +398,41 @@ function WalletTab({ wallet, transactions, transactionsError, isAdmin, onChanged
 function RatesTab({ numbers, rates, numbersError, ratesError }: { numbers: VoiceNumber[]; rates: VoiceRate[]; numbersError?: string; ratesError?: string }) {
   return (
     <View style={styles.stack}>
-      <Text style={styles.sectionTitle}>Authorized caller IDs</Text>
-      {numbers.length ? numbers.map((n) => (
-        <View key={n.id} style={[styles.card, styles.txRow]}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.number}>{n.phone_number_e164}</Text>
-            <Text style={styles.detail}>{n.country_code}</Text>
-          </View>
-          <Pill tone={n.verification_status === "verified" ? "ok" : "warn"} label={n.verification_status === "verified" ? "Verified" : n.verification_status.replace(/_/g, " ")} />
+      <Text style={styles.sectionLabel}>Your caller IDs</Text>
+      {numbers.length ? (
+        <View style={styles.listCard}>
+          {numbers.map((n, index) => (
+            <View key={n.id} style={styles.txRow}>
+              <View style={[styles.txIcon, { backgroundColor: "#e7f6f1" }]}><Ionicons name="call" size={16} color={UI.accent} /></View>
+              <View style={[styles.txBody, index < numbers.length - 1 && styles.callBodyDivider]}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.number}>{n.phone_number_e164}</Text>
+                  <Text style={styles.detail}>{n.country_code}</Text>
+                </View>
+                <Pill tone={n.verification_status === "verified" ? "ok" : "warn"} label={n.verification_status === "verified" ? "Verified" : n.verification_status.replace(/_/g, " ")} />
+              </View>
+            </View>
+          ))}
         </View>
-      )) : <Message text={numbersError || "No caller IDs yet. Caller IDs are added and verified by CurveLead support."} />}
+      ) : <Message icon="call-outline" text={numbersError || "No caller IDs yet. Caller IDs are added and verified by CurveLead support."} />}
 
-      <Text style={[styles.sectionTitle, { marginTop: 6 }]}>Countries &amp; rates</Text>
-      {rates.length ? rates.map((rate, index) => (
-        <View key={`${rate.destination_country}-${rate.call_type}-${index}`} style={[styles.card, styles.txRow]}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.number}>{rate.destination_country} · +{rate.destination_prefix}</Text>
-            <Text style={styles.detail}>{rate.call_type === "any" ? "Any type" : rate.call_type.replace(/_/g, " ")} · billed in {rate.billing_increment_seconds}s</Text>
-          </View>
-          <Text style={styles.txAmount}>{rate.display}</Text>
+      <Text style={[styles.sectionLabel, { marginTop: 6 }]}>Countries &amp; rates</Text>
+      {rates.length ? (
+        <View style={styles.listCard}>
+          {rates.map((rate, index) => (
+            <View key={`${rate.destination_country}-${rate.call_type}-${index}`} style={styles.txRow}>
+              <View style={[styles.txIcon, { backgroundColor: UI.field }]}><Ionicons name="globe-outline" size={17} color={UI.sub} /></View>
+              <View style={[styles.txBody, index < rates.length - 1 && styles.callBodyDivider]}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.number}>{rate.destination_country} · +{rate.destination_prefix}</Text>
+                  <Text style={styles.detail}>{rate.call_type === "any" ? "Any type" : rate.call_type.replace(/_/g, " ")} · billed every {rate.billing_increment_seconds}s</Text>
+                </View>
+                <Text style={styles.rateValue}>{rate.display}</Text>
+              </View>
+            </View>
+          ))}
         </View>
-      )) : <Message text={ratesError || "No routes are enabled for your workspace yet. Countries are enabled after provider and compliance review."} />}
+      ) : <Message icon="globe-outline" text={ratesError || "No routes are enabled for your workspace yet. Countries are enabled after provider and compliance review."} />}
     </View>
   );
 }
@@ -382,33 +488,36 @@ export default function CallingScreen() {
   const retry = () => { setLoading(true); load(); };
 
   const tabs: { key: TabKey; label: string }[] = [
-    { key: "history", label: "Call history" }, ...(isAdmin ? [{ key: "agents" as const, label: "Agent report" }] : []),
+    { key: "history", label: "Calls" }, ...(isAdmin ? [{ key: "agents" as const, label: "Agents" }] : []),
     { key: "wallet", label: "Wallet" }, { key: "rates", label: "Numbers & rates" },
   ];
 
   return (
     <View style={styles.screen}>
-      <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
-        <Pressable onPress={() => router.back()} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Back"><Ionicons name="chevron-back" size={20} color={UI.ink} /></Pressable>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.brand}>CURVELEAD</Text>
-          <Text style={styles.title}>Calling</Text>
-        </View>
+      <View style={[styles.header, { paddingTop: insets.top + 6 }]}>
+        <Pressable onPress={() => router.back()} style={styles.backBtn} hitSlop={10} accessibilityRole="button" accessibilityLabel="Back"><Ionicons name="arrow-back" size={24} color={UI.ink} /></Pressable>
+        <Text style={styles.title}>Calling</Text>
         {wallet ? (
-          <Pressable onPress={() => setTab("wallet")} style={styles.walletPill} accessibilityRole="button" accessibilityLabel="Open wallet">
-            <Text style={styles.walletLabel}>Wallet </Text>
+          <Pressable onPress={() => setTab("wallet")} style={styles.walletPill} accessibilityRole="button" accessibilityLabel={`Wallet balance ${formatMinor(wallet.available_balance, wallet.currency)}. Open wallet`}>
+            <Ionicons name="wallet-outline" size={15} color={UI.accentInk} />
             <Text style={styles.walletValue}>{formatMinor(wallet.available_balance, wallet.currency)}</Text>
           </Pressable>
         ) : null}
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabScroll} contentContainerStyle={styles.tabRow}>
-        {tabs.map((item) => (
-          <Pressable key={item.key} onPress={() => setTab(item.key)} style={[styles.tabPill, tab === item.key && styles.tabPillActive]} accessibilityRole="tab" accessibilityState={{ selected: tab === item.key }}>
-            <Text style={[styles.tabPillText, tab === item.key && styles.tabPillTextActive]}>{item.label}</Text>
-          </Pressable>
-        ))}
-      </ScrollView>
+      {/* Underline tabs, as in WhatsApp. They scroll sideways when they don't fit. */}
+      <View style={styles.tabBar}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabRow}>
+          {tabs.map((item) => {
+            const on = tab === item.key;
+            return (
+              <Pressable key={item.key} onPress={() => setTab(item.key)} style={[styles.tab, on && styles.tabActive]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
+                <Text style={[styles.tabText, on && styles.tabTextActive]}>{item.label}</Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      </View>
 
       <ScrollView automaticallyAdjustKeyboardInsets
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 120 }]} showsVerticalScrollIndicator={false}
@@ -417,11 +526,11 @@ export default function CallingScreen() {
       >
         {loading ? <ActivityIndicator color={UI.accent} style={{ marginTop: 40 }} /> : (
           <>
-            {status && !status.enabled ? <View style={styles.notice}><Text style={styles.noticeText}>Calling isn't switched on for your workspace yet. Contact CurveLead support to enable it.</Text></View> : null}
-            {status?.enabled && !status.canCall ? <View style={styles.notice}><Text style={styles.noticeText}>Your account can view calling, but isn't allowed to place calls. Ask an admin for access.</Text></View> : null}
-            {tab === "history" ? (failed.calls && !calls.length ? <Message text={failed.calls} onRetry={retry} /> : <HistoryTab isAdmin={isAdmin} calls={calls} names={names} />) : null}
-            {tab === "agents" ? (failed.report && !report.length ? <Message text={failed.report} onRetry={retry} /> : <AgentsTab rows={report} />) : null}
-            {tab === "wallet" ? (failed.wallet && !wallet ? <Message text={failed.wallet} onRetry={retry} /> : <WalletTab wallet={wallet} transactions={transactions} transactionsError={transactions.length ? undefined : failed.transactions} isAdmin={isAdmin} onChanged={load} />) : null}
+            {status && !status.enabled ? <View style={styles.notice}><Ionicons name="information-circle" size={18} color="#8a6d3b" /><Text style={styles.noticeText}>Calling isn&apos;t switched on for your workspace yet. Contact CurveLead support to enable it.</Text></View> : null}
+            {status?.enabled && !status.canCall ? <View style={styles.notice}><Ionicons name="information-circle" size={18} color="#8a6d3b" /><Text style={styles.noticeText}>Your account can view calling, but isn&apos;t allowed to place calls. Ask an admin for access.</Text></View> : null}
+            {tab === "history" ? (failed.calls && !calls.length ? <Message icon="cloud-offline-outline" text={failed.calls} onRetry={retry} /> : <HistoryTab isAdmin={isAdmin} calls={calls} names={names} />) : null}
+            {tab === "agents" ? (failed.report && !report.length ? <Message icon="cloud-offline-outline" text={failed.report} onRetry={retry} /> : <AgentsTab rows={report} />) : null}
+            {tab === "wallet" ? (failed.wallet && !wallet ? <Message icon="cloud-offline-outline" text={failed.wallet} onRetry={retry} /> : <WalletTab wallet={wallet} transactions={transactions} transactionsError={transactions.length ? undefined : failed.transactions} isAdmin={isAdmin} onChanged={load} />) : null}
             {tab === "rates" ? <RatesTab numbers={numbers} rates={rates} numbersError={numbers.length ? undefined : failed.numbers} ratesError={rates.length ? undefined : failed.rates} /> : null}
           </>
         )}
@@ -430,83 +539,113 @@ export default function CallingScreen() {
   );
 }
 
+const shadow = { shadowColor: "#0b141a", shadowOpacity: 0.05, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 1 } as const;
+
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: UI.bg },
-  header: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, paddingBottom: 10, backgroundColor: "#ffffff" },
-  backBtn: { width: 32, height: 32, alignItems: "center", justifyContent: "center", marginLeft: -6 },
-  brand: { color: UI.accent, fontSize: 11, fontWeight: "800", letterSpacing: 2 },
-  title: { color: UI.ink, fontSize: 24, fontWeight: "800" },
-  walletPill: { flexDirection: "row", alignItems: "center", borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "#fff", paddingHorizontal: 12, height: 38 },
-  walletLabel: { color: UI.sub, fontSize: 13 },
-  walletValue: { color: UI.ink, fontSize: 14, fontWeight: "800" },
+  header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12, paddingBottom: 6, backgroundColor: "#ffffff" },
+  backBtn: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
+  title: { flex: 1, color: UI.ink, fontSize: 21, fontFamily: "Inter_700Bold" },
+  walletPill: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, backgroundColor: UI.accentSoft, paddingHorizontal: 12, height: 34 },
+  walletValue: { color: UI.accentInk, fontSize: 14, fontFamily: "Inter_700Bold" },
 
-  tabScroll: { flexGrow: 0, marginTop: 12 },
-  tabRow: { gap: 8, paddingHorizontal: 16 },
-  tabPill: { height: 38, paddingHorizontal: 16, borderRadius: 10, borderWidth: 1, borderColor: UI.line, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
-  tabPillActive: { backgroundColor: UI.accent, borderColor: UI.accent },
-  tabPillText: { color: UI.ink, fontSize: 13, fontWeight: "700" },
-  tabPillTextActive: { color: "#fff" },
+  tabBar: { backgroundColor: "#ffffff", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: UI.line, ...shadow },
+  tabRow: { paddingHorizontal: 8 },
+  tab: { height: 46, paddingHorizontal: 16, alignItems: "center", justifyContent: "center", borderBottomWidth: 3, borderBottomColor: "transparent" },
+  tabActive: { borderBottomColor: UI.accent },
+  tabText: { color: UI.sub, fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  tabTextActive: { color: UI.accent, fontFamily: "Inter_700Bold" },
 
-  content: { padding: 16, gap: 12 },
+  content: { padding: 12, gap: 10 },
   stack: { gap: 10 },
-  card: { backgroundColor: "#fff", borderRadius: 16, borderWidth: 1, borderColor: UI.line, padding: 14 },
-  cardTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  number: { color: UI.ink, fontSize: 16, fontWeight: "800" },
-  detail: { color: UI.sub, fontSize: 12, marginTop: 4 },
-  cardActions: { flexDirection: "row", gap: 8, marginTop: 10 },
-  outlineBtn: { height: 42, borderRadius: 10, borderWidth: 1, borderColor: UI.line, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
-  outlineBtnText: { color: UI.accent, fontSize: 14, fontWeight: "800" },
-  softBtn: { height: 42, borderRadius: 10, backgroundColor: UI.accentSoft, alignItems: "center", justifyContent: "center" },
-  softBtnText: { color: UI.accent, fontSize: 14, fontWeight: "800" },
-  pill: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
-  pillText: { fontSize: 11, fontWeight: "800" },
+  card: { backgroundColor: "#fff", borderRadius: 14, padding: 16, ...shadow },
+  listCard: { backgroundColor: "#fff", borderRadius: 14, overflow: "hidden", ...shadow },
+  sectionLabel: { color: UI.accent, fontSize: 12, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.8, marginTop: 4, marginLeft: 4 },
+  number: { color: UI.ink, fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  detail: { color: UI.sub, fontSize: 12.5, marginTop: 3 },
+  pill: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
+  pillText: { fontSize: 10.5, fontFamily: "Inter_700Bold" },
 
-  filterGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  filterCell: { width: "48%", flexGrow: 1 },
-  filterLabel: { color: UI.sub, fontSize: 11, marginBottom: 4 },
-  select: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6, height: 40, paddingHorizontal: 11, borderRadius: 10, borderWidth: 1, borderColor: "#dbe3f1", backgroundColor: "#fff" },
-  selectActive: { borderColor: UI.accent },
-  selectText: { flex: 1, color: UI.ink, fontSize: 13 },
-  retryRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  tableCard: { backgroundColor: "#fff", borderRadius: 14, borderWidth: 1, borderColor: UI.line, overflow: "hidden" },
-  tr: { flexDirection: "row", alignItems: "center", paddingHorizontal: 6 },
-  thRow: { height: 38, backgroundColor: "#f8f8fc" },
-  tdRow: { minHeight: 54, paddingVertical: 8, borderTopWidth: 1, borderTopColor: UI.line },
-  th: { color: UI.sub, fontSize: 11, fontWeight: "700" },
-  td: { color: UI.ink, fontSize: 12, paddingRight: 8 },
-  tdLink: { color: UI.accent, fontSize: 12, fontWeight: "700" },
-  tdSub: { color: UI.muted, fontSize: 10, marginTop: 3 },
-  optionsPanel: { backgroundColor: "#fff", borderRadius: 12, borderWidth: 1, borderColor: UI.line, overflow: "hidden" },
-  optionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 14, height: 42 },
-  optionText: { color: UI.ink, fontSize: 14 },
-  optionTextActive: { color: UI.accent, fontWeight: "800" },
-  retryAll: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, height: 40, paddingHorizontal: 16, borderRadius: 10, backgroundColor: UI.accent },
-  retryAllText: { color: "#fff", fontSize: 13, fontWeight: "800" },
+  // History
+  summaryRow: { flexDirection: "row", gap: 10 },
+  summaryTile: { flex: 1, backgroundColor: "#fff", borderRadius: 14, paddingVertical: 12, alignItems: "center", ...shadow },
+  summaryValue: { color: UI.ink, fontSize: 22, fontFamily: "Inter_700Bold" },
+  summaryLabel: { color: UI.sub, fontSize: 12, marginTop: 2 },
+  chipRow: { gap: 8, paddingVertical: 2, alignItems: "center" },
+  chip: { flexDirection: "row", alignItems: "center", gap: 5, height: 34, paddingHorizontal: 13, borderRadius: 999, backgroundColor: "#fff", borderWidth: 1, borderColor: UI.line },
+  chipActive: { backgroundColor: UI.accentSoft, borderColor: UI.accentSoft },
+  chipText: { color: UI.sub, fontSize: 13, fontFamily: "Inter_600SemiBold", maxWidth: 140 },
+  chipTextActive: { color: UI.accentInk },
+  chipClear: { flexDirection: "row", alignItems: "center", gap: 4, height: 34, paddingHorizontal: 10 },
+  filterLabel: { color: UI.sub, fontSize: 12, marginBottom: 5 },
+  optionsPanel: { backgroundColor: "#fff", borderRadius: 14, overflow: "hidden", ...shadow },
+  optionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, height: 46 },
+  optionDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: UI.line },
+  optionText: { color: UI.ink, fontSize: 14.5 },
+  optionTextActive: { color: UI.accent, fontFamily: "Inter_700Bold" },
+  datePanel: { flexDirection: "row", gap: 10, padding: 12 },
+  dateCell: { flex: 1 },
+  retryBanner: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#fff5f5", borderRadius: 14, borderWidth: 1, borderColor: "#f6c4c4", paddingLeft: 12, paddingRight: 8, paddingVertical: 8 },
+  retryBannerText: { flex: 1, color: "#9f1c1c", fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  retryAll: { flexDirection: "row", alignItems: "center", gap: 6, height: 34, paddingHorizontal: 14, borderRadius: 999, backgroundColor: "#e5484d" },
+  retryAllText: { color: "#fff", fontSize: 13, fontFamily: "Inter_700Bold" },
+  callRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingLeft: 14, paddingRight: 10, backgroundColor: "#fff" },
+  callRowPicked: { backgroundColor: "#e7f6f1" },
+  callRowPressed: { backgroundColor: "#f5f6f6" },
+  avatar: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center" },
+  avatarSmall: { width: 42, height: 42, borderRadius: 21 },
+  avatarLetter: { color: "#fff", fontSize: 17, fontFamily: "Inter_600SemiBold" },
+  callBody: { flex: 1, minWidth: 0, paddingVertical: 12 },
+  callBodyDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: UI.line },
+  callTop: { flexDirection: "row", alignItems: "center", gap: 8 },
+  callNumber: { flexShrink: 1, color: UI.ink, fontSize: 15.5, fontFamily: "Inter_600SemiBold" },
+  callMeta: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 3 },
+  callMetaText: { flexShrink: 1, color: UI.sub, fontSize: 13 },
+  callSub: { color: UI.muted, fontSize: 12, marginTop: 2 },
+  callAction: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: "#e7f6f1" },
+  callActionRetry: { backgroundColor: "#fdeeee" },
 
-  statRow: { flexDirection: "row", marginTop: 10, gap: 6 },
-  stat: { flex: 1 },
-  statValue: { color: UI.ink, fontSize: 14, fontWeight: "800" },
-  statLabel: { color: UI.sub, fontSize: 12, marginTop: 2 },
+  // Agents
+  agentTop: { flexDirection: "row", alignItems: "center", gap: 12 },
+  agentName: { color: UI.ink, fontSize: 16, fontFamily: "Inter_600SemiBold" },
+  rateTrack: { height: 6, borderRadius: 3, backgroundColor: UI.track, marginTop: 12, overflow: "hidden" },
+  rateFill: { height: 6, borderRadius: 3, backgroundColor: "#25d366" },
+  statRow: { flexDirection: "row", marginTop: 12, gap: 6 },
+  stat: { flex: 1, backgroundColor: UI.field, borderRadius: 10, paddingVertical: 8, alignItems: "center" },
+  statValue: { color: UI.ink, fontSize: 14, fontFamily: "Inter_700Bold" },
+  statLabel: { color: UI.sub, fontSize: 11, marginTop: 2 },
 
-  balanceRow: { flexDirection: "row", gap: 10 },
-  balanceCard: { flex: 1 },
-  balance: { color: UI.ink, fontSize: 24, fontWeight: "800", marginTop: 6 },
-  sectionTitle: { color: UI.ink, fontSize: 16, fontWeight: "800" },
+  // Wallet
+  balanceHero: { backgroundColor: UI.accent, borderRadius: 18, padding: 18 },
+  balanceHeroTop: { flexDirection: "row", alignItems: "center", gap: 8 },
+  balanceHeroLabel: { color: "rgba(255,255,255,0.85)", fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  balanceHeroValue: { color: "#fff", fontSize: 34, fontFamily: "Inter_700Bold", marginTop: 6 },
+  balanceHeroFoot: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 10, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.3)" },
+  balanceHeroSub: { color: "rgba(255,255,255,0.85)", fontSize: 12.5 },
+  sectionTitle: { color: UI.ink, fontSize: 16, fontFamily: "Inter_700Bold" },
+  amountBox: { flexDirection: "row", alignItems: "center", gap: 6, height: 54, borderRadius: 12, backgroundColor: UI.field, paddingHorizontal: 14, marginTop: 10 },
+  amountPrefix: { color: UI.sub, fontSize: 20, fontFamily: "Inter_600SemiBold" },
+  amountInput: { flex: 1, color: UI.ink, fontSize: 22, fontFamily: "Inter_700Bold", paddingVertical: 0 },
   presetRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
-  preset: { height: 38, paddingHorizontal: 18, borderRadius: 19, borderWidth: 1, borderColor: UI.line, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
-  presetActive: { backgroundColor: UI.accent, borderColor: UI.accent },
-  presetText: { color: "#3b3f55", fontSize: 13, fontWeight: "700" },
-  amountInput: { height: 48, borderRadius: 12, borderWidth: 1, borderColor: UI.line, paddingHorizontal: 14, marginTop: 10, color: UI.ink, fontSize: 16, backgroundColor: "#fff" },
-  payBtn: { height: 48, borderRadius: 12, backgroundColor: UI.accent, alignItems: "center", justifyContent: "center", marginTop: 10 },
-  payText: { color: "#fff", fontSize: 15, fontWeight: "800" },
-  txRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  txType: { color: UI.ink, fontSize: 15, fontWeight: "800", textTransform: "capitalize" },
-  txAmount: { color: UI.ink, fontSize: 15, fontWeight: "800" },
+  preset: { height: 36, paddingHorizontal: 16, borderRadius: 18, borderWidth: 1, borderColor: UI.line, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
+  presetActive: { backgroundColor: UI.accentSoft, borderColor: UI.accentSoft },
+  presetText: { color: UI.sub, fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  presetTextActive: { color: UI.accentInk },
+  payBtn: { height: 50, borderRadius: 999, backgroundColor: UI.accent, alignItems: "center", justifyContent: "center", marginTop: 14 },
+  payText: { color: "#fff", fontSize: 15, fontFamily: "Inter_700Bold" },
+  txRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingLeft: 14 },
+  txIcon: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
+  txBody: { flex: 1, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 12, paddingRight: 14 },
+  txType: { color: UI.ink, fontSize: 15, fontFamily: "Inter_600SemiBold", textTransform: "capitalize" },
+  txAmount: { color: UI.ink, fontSize: 15, fontFamily: "Inter_700Bold" },
+  rateValue: { color: UI.accentInk, fontSize: 14, fontFamily: "Inter_700Bold" },
 
-  notice: { backgroundColor: "#fef3c7", borderRadius: 12, padding: 12 },
-  noticeText: { color: "#92400e", fontSize: 13, lineHeight: 18 },
-  messageBox: { alignItems: "center", gap: 8, paddingVertical: 28, paddingHorizontal: 12 },
+  notice: { flexDirection: "row", alignItems: "flex-start", gap: 8, backgroundColor: "#ffeecd", borderRadius: 12, padding: 12 },
+  noticeText: { flex: 1, color: "#6b5428", fontSize: 13, lineHeight: 18 },
+  messageBox: { alignItems: "center", gap: 10, paddingVertical: 32, paddingHorizontal: 20 },
+  messageIcon: { width: 56, height: 56, borderRadius: 28, backgroundColor: "#e7f6f1", alignItems: "center", justifyContent: "center" },
   messageText: { color: UI.sub, fontSize: 14, textAlign: "center", lineHeight: 20 },
-  link: { color: UI.accent, fontSize: 13, fontWeight: "800" },
+  messageRetry: { marginTop: 4, backgroundColor: UI.accent, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 9 },
+  messageRetryText: { color: "#fff", fontSize: 13, fontFamily: "Inter_700Bold" },
   footnote: { color: UI.muted, fontSize: 12, textAlign: "center", marginTop: 4 },
 });

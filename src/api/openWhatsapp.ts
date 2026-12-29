@@ -23,9 +23,20 @@ async function isInAppWhatsappConfigured() {
   }
 }
 
+/**
+ * WhatsApp links need the country code. Phones are normally stored as "+<code><digits>", but a number saved as a bare
+ * 10-digit Indian mobile (or with a leading 0) would open "this number isn't on WhatsApp", so it gets India's 91.
+ */
+function whatsappDigits(phone: string) {
+  const digits = (phone || "").replace(/\D/g, "");
+  if (digits.length === 10 && !phone.trim().startsWith("+")) return `91${digits}`;
+  if (digits.length === 11 && digits.startsWith("0")) return `91${digits.slice(1)}`;
+  return digits;
+}
+
 /** Always opens the phone's own WhatsApp app on this lead's chat (never the in-app inbox). */
 export async function openPhoneWhatsapp(lead: Pick<WhatsappLead, "phone">) {
-  const digits = (lead.phone || "").replace(/\D/g, "");
+  const digits = whatsappDigits(lead.phone);
   if (!digits) {
     Alert.alert("No phone number", "This lead doesn't have a phone number to message.");
     return;
