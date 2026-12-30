@@ -8,6 +8,7 @@ import { ActivityIndicator, TextInput } from "react-native-paper";
 import axios from "axios";
 import Svg, { Path } from "react-native-svg";
 import { router } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/contexts/AuthContext";
 import { colors } from "@/theme";
@@ -242,21 +243,28 @@ export default function LoginScreen() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
       keyboardVerticalOffset={Platform.OS === "ios" ? 8 : 0}
     >
-      <View style={styles.shape} pointerEvents="none" />
+      {/* White status-bar icons on the green band; the app goes back to dark ones after login. */}
+      <StatusBar style="light" />
+      {/* Green band behind the top of the screen, with two soft circles; the white card overlaps its lower edge. */}
+      <View style={[styles.hero, { height: insets.top + 250 }]} pointerEvents="none">
+        <View style={[styles.heroCircle, styles.heroCircleOne]} />
+        <View style={[styles.heroCircle, styles.heroCircleTwo]} />
+      </View>
       <ScrollView
         ref={scrollRef}
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + 28, paddingBottom: insets.bottom + 32 + (Platform.OS === "android" ? keyboardHeight : 0) }]}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + 36, paddingBottom: insets.bottom + 32 + (Platform.OS === "android" ? keyboardHeight : 0) }]}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "none"}
         automaticallyAdjustKeyboardInsets={Platform.OS === "ios"}
         showsVerticalScrollIndicator
         persistentScrollbar
       >
-        <View style={styles.brandRow}>
+        <View style={styles.brand}>
           <View style={styles.logoTile}>
             <Image source={require("../../assets/curvelead-logo-mark.png")} style={styles.logoMark} />
           </View>
-          <Text style={styles.logoText}>curvelead</Text>
+          <Text style={styles.logoText}>CurveLead</Text>
+          <Text style={styles.tagline}>Automatic Lead Management</Text>
         </View>
 
         <View style={styles.card} onLayout={(event) => { layoutY.current.card = event.nativeEvent.layout.y; }}>
@@ -271,20 +279,20 @@ export default function LoginScreen() {
                   key={value} accessibilityRole="tab" accessibilityState={{ selected: active }}
                   onPress={() => updateMode(value)} style={[styles.segmentButton, active && styles.segmentActive]}
                 >
-                  <Ionicons name={value === "password" ? "lock-closed-outline" : "mail-outline"} size={14} color={active ? colors.primary : colors.textSecondary} />
+                  <Ionicons name={value === "password" ? "lock-closed-outline" : "mail-outline"} size={16} color={active ? GREEN : SUB} />
                   <Text style={[styles.segmentText, active && styles.segmentTextActive]}>{value === "password" ? "Password" : "Email OTP"}</Text>
                 </Pressable>
               );
             })}
           </View>
 
-          {error || lockRemaining > 0 ? <View style={[styles.message, styles.errorBox]}><Ionicons name="alert-circle" size={16} color={colors.danger} /><Text style={styles.errorText}>{lockRemaining > 0 ? `Too many attempts. Please try again in ${formatWait(lockRemaining)}.` : error}</Text></View> : null}
-          {notice ? <View style={[styles.message, styles.noticeBox]}><Ionicons name="checkmark-circle" size={16} color={colors.success} /><Text style={styles.noticeText}>{notice}</Text></View> : null}
+          {error || lockRemaining > 0 ? <View style={[styles.message, styles.errorBox]}><Ionicons name="alert-circle" size={18} color={colors.danger} /><Text style={styles.errorText}>{lockRemaining > 0 ? `Too many attempts. Please try again in ${formatWait(lockRemaining)}.` : error}</Text></View> : null}
+          {notice ? <View style={[styles.message, styles.noticeBox]}><Ionicons name="checkmark-circle" size={18} color={GREEN} /><Text style={styles.noticeText}>{notice}</Text></View> : null}
 
           <View onLayout={(event) => { layoutY.current.email = event.nativeEvent.layout.y; }} />
           <Text style={styles.label}>Email address <Text style={styles.required}>*</Text></Text>
           <TextInput
-            style={styles.field} dense mode="outlined" outlineStyle={styles.fieldOutline} activeOutlineColor={NAVY}
+            style={styles.field} dense mode="outlined" outlineStyle={styles.fieldOutline} activeOutlineColor={GREEN} outlineColor={FIELD} textColor={INK}
             placeholder="you@company.com" accessibilityLabel="Email address" error={!!emailProblem}
             value={email} onChangeText={updateEmail} keyboardType="email-address"
             autoCapitalize="none" autoCorrect={false} autoComplete="email" disabled={loading}
@@ -297,7 +305,7 @@ export default function LoginScreen() {
             <View onLayout={(event) => { layoutY.current.secret = event.nativeEvent.layout.y; }}>
               <Text style={styles.label}>Password <Text style={styles.required}>*</Text></Text>
               <TextInput
-                style={styles.field} dense mode="outlined" outlineStyle={styles.fieldOutline} activeOutlineColor={NAVY}
+                style={styles.field} dense mode="outlined" outlineStyle={styles.fieldOutline} activeOutlineColor={GREEN} outlineColor={FIELD} textColor={INK}
                 placeholder="Enter your password" accessibilityLabel="Password" error={!!passwordProblem}
                 value={password} onChangeText={(value) => { setPassword(value); clearFieldError("password"); setError(""); }}
                 secureTextEntry={!showPassword} autoCapitalize="none" autoComplete="current-password"
@@ -340,19 +348,19 @@ export default function LoginScreen() {
           <Pressable onPress={handleSubmit} disabled={loading || lockRemaining > 0} style={[styles.button, (loading || lockRemaining > 0) && { opacity: 0.6 }]}>
             {loading ? <ActivityIndicator color="#fff" size="small" /> : null}
             <Text style={styles.buttonLabel}>{lockRemaining > 0 ? `Try again in ${formatWait(lockRemaining)}` : buttonText}</Text>
-            {!loading && lockRemaining === 0 ?<Ionicons name="arrow-forward" size={16} color="#fff" /> : null}
+            {!loading && lockRemaining === 0 ? <Ionicons name="arrow-forward" size={18} color="#fff" /> : null}
           </Pressable>
 
           <View style={styles.dividerRow}>
             <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>or continue with</Text>
+            <Text style={styles.dividerText}>or</Text>
             <View style={styles.dividerLine} />
           </View>
 
           <View style={styles.socialRow}>
             <Pressable style={styles.socialButton} onPress={() => comingSoon("Google")} accessibilityRole="button" accessibilityLabel="Continue with Google">
-              <GoogleLogo size={18} />
-              <Text style={styles.socialText}>Google</Text>
+              <GoogleLogo size={20} />
+              <Text style={styles.socialText}>Continue with Google</Text>
             </Pressable>
           </View>
 
@@ -363,7 +371,7 @@ export default function LoginScreen() {
         </View>
 
         <Text style={styles.terms}>
-          By continuing you agree to our{" "}
+          <Ionicons name="lock-closed" size={11} color={MUTED} />{"  "}By continuing you agree to our{" "}
           <Text style={styles.termsLink} onPress={() => Linking.openURL("https://curvelead.com/terms-of-service").catch(() => {})} accessibilityRole="link">Terms &amp; Conditions</Text>
         </Text>
       </ScrollView>
@@ -371,57 +379,67 @@ export default function LoginScreen() {
   );
 }
 
-const NAVY = "#1d4ed8";
+// Same green look as the rest of the app (WhatsApp-style): green band, white card, grey fields, deep green actions.
+const GREEN = "#008069";
+const INK = "#111b21";
+const SUB = "#667781";
+const MUTED = "#8696a0";
+const FIELD = "#e9edef";
+const NAVY = GREEN; // links and focus colour
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#eef1fa" },
-  shape: { position: "absolute", top: 0, right: 0, width: 190, height: 150, backgroundColor: "#dfe7fb", borderBottomLeftRadius: 90 },
-  content: { flexGrow: 1, paddingHorizontal: 20 },
-  brandRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 24 },
-  logoTile: { width: 34, height: 34, borderRadius: 9, backgroundColor: "#12286b", alignItems: "center", justifyContent: "center" },
-  logoMark: { width: 22, height: 22, borderRadius: 6 },
-  logoText: { color: "#0f172a", fontSize: 20, fontFamily: "DMSans_700Bold", letterSpacing: -0.5 },
-  card: { backgroundColor: "transparent" },
-  title: { color: "#0f172a", fontSize: 24, fontFamily: "DMSans_700Bold" },
-  subtitle: { color: colors.textSecondary, fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 4, marginBottom: 18 },
-  segmented: { flexDirection: "row", gap: 8, marginBottom: 14 },
-  segmentButton: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, height: 38, borderRadius: 10, backgroundColor: "#e6eaf5", borderWidth: 1, borderColor: "transparent" },
-  segmentActive: { borderColor: "#c7d2ea", backgroundColor: "#ffffff" },
-  segmentText: { color: colors.textSecondary, fontSize: 13, fontFamily: "Inter_600SemiBold" },
-  segmentTextActive: { color: "#0f172a" },
-  message: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 10, padding: 8, marginBottom: 10 },
+  screen: { flex: 1, backgroundColor: "#f0f2f5" },
+  hero: { position: "absolute", top: 0, left: 0, right: 0, backgroundColor: GREEN, overflow: "hidden", borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
+  heroCircle: { position: "absolute", borderRadius: 999, backgroundColor: "rgba(255,255,255,0.08)" },
+  heroCircleOne: { width: 220, height: 220, top: -70, right: -60 },
+  heroCircleTwo: { width: 140, height: 140, bottom: -40, left: -30 },
+  content: { flexGrow: 1, paddingHorizontal: 18 },
+  brand: { alignItems: "center", marginBottom: 22 },
+  logoTile: { width: 64, height: 64, borderRadius: 32, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 4 },
+  logoMark: { width: 38, height: 38, borderRadius: 10 },
+  logoText: { color: "#ffffff", fontSize: 24, fontFamily: "Inter_800ExtraBold", letterSpacing: 0.3, marginTop: 12 },
+  tagline: { color: "rgba(255,255,255,0.85)", fontSize: 13, fontFamily: "Inter_500Medium", marginTop: 2 },
+  card: { backgroundColor: "#ffffff", borderRadius: 24, paddingHorizontal: 20, paddingTop: 22, paddingBottom: 22, shadowColor: "#0b141a", shadowOpacity: 0.1, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
+  title: { color: INK, fontSize: 24, fontFamily: "Inter_700Bold", textAlign: "center" },
+  subtitle: { color: SUB, fontSize: 13.5, fontFamily: "Inter_400Regular", marginTop: 4, marginBottom: 16, textAlign: "center" },
+  segmented: { flexDirection: "row", marginBottom: 16, borderBottomWidth: 1, borderBottomColor: FIELD },
+  segmentButton: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, height: 44, borderBottomWidth: 3, borderBottomColor: "transparent", marginBottom: -1 },
+  segmentActive: { borderBottomColor: GREEN },
+  segmentText: { color: SUB, fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  segmentTextActive: { color: GREEN, fontFamily: "Inter_700Bold" },
+  message: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 12 },
   errorBox: { backgroundColor: colors.dangerSoft },
-  noticeBox: { backgroundColor: colors.successSoft },
-  errorText: { flex: 1, color: colors.danger, fontSize: 12, fontWeight: "600" },
-  noticeText: { flex: 1, color: colors.success, fontSize: 12, fontWeight: "600" },
-  label: { color: "#0f172a", fontSize: 12, fontFamily: "Inter_600SemiBold", marginBottom: 5 },
+  noticeBox: { backgroundColor: "#d8fdd2" },
+  errorText: { flex: 1, color: colors.danger, fontSize: 12.5, fontWeight: "600" },
+  noticeText: { flex: 1, color: "#15603e", fontSize: 12.5, fontWeight: "600" },
+  label: { color: SUB, fontSize: 12.5, fontFamily: "Inter_600SemiBold", marginBottom: 6 },
   required: { color: colors.danger, fontFamily: "Inter_700Bold" },
-  field: { backgroundColor: "#ffffff", marginBottom: 12, fontSize: 14 },
+  field: { backgroundColor: "#f7f8fa", marginBottom: 12, fontSize: 15 },
   fieldError: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: -6, marginBottom: 8 },
   fieldErrorText: { flex: 1, color: colors.danger, fontSize: 12, fontFamily: "Inter_500Medium" },
-  helper: { color: colors.textMuted, fontSize: 12, marginTop: -6, marginBottom: 6 },
-  fieldOutline: { borderRadius: 10, borderColor: "#dbe3f1" },
-  forgotLinkWrap: { alignSelf: "flex-end", marginBottom: 12 },
-  forgotLink: { color: NAVY, fontSize: 12, fontWeight: "700" },
-  mutedLink: { color: colors.textMuted },
+  helper: { color: MUTED, fontSize: 12, marginTop: -4, marginBottom: 6 },
+  fieldOutline: { borderRadius: 14 },
+  forgotLinkWrap: { alignSelf: "flex-end", marginBottom: 14 },
+  forgotLink: { color: GREEN, fontSize: 13, fontFamily: "Inter_700Bold" },
+  mutedLink: { color: MUTED },
   otpLabelRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 6 },
   otpRow: { flexDirection: "row", justifyContent: "space-between", marginBottom: 10 },
-  otpBox: { width: 44, height: 46, borderRadius: 10, backgroundColor: "#ffffff", borderWidth: 1, borderColor: "#dbe3f1", alignItems: "center", justifyContent: "center" },
-  otpBoxActive: { borderColor: NAVY, borderWidth: 1.5 },
+  otpBox: { width: 44, height: 52, borderRadius: 12, backgroundColor: "#f7f8fa", borderWidth: 1.5, borderColor: FIELD, alignItems: "center", justifyContent: "center" },
+  otpBoxActive: { borderColor: GREEN, backgroundColor: "#ffffff" },
   otpBoxError: { borderColor: colors.danger },
-  otpDigit: { color: "#0f172a", fontSize: 18, fontFamily: "Inter_700Bold" },
+  otpDigit: { color: INK, fontSize: 20, fontFamily: "Inter_700Bold" },
   otpHidden: { position: "absolute", width: "100%", height: "100%", opacity: 0 },
   otpInputContent: { textAlign: "center", fontSize: 18, fontWeight: "800", letterSpacing: 8 },
-  button: { height: 46, borderRadius: 10, backgroundColor: NAVY, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  buttonLabel: { color: "#ffffff", fontSize: 15, fontFamily: "Inter_700Bold" },
-  dividerRow: { flexDirection: "row", alignItems: "center", gap: 10, marginVertical: 16 },
-  dividerLine: { flex: 1, height: 1, backgroundColor: "#dbe3f1" },
-  dividerText: { color: colors.textMuted, fontSize: 11, fontFamily: "Inter_500Medium" },
+  button: { height: 52, borderRadius: 999, backgroundColor: GREEN, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 4, shadowColor: GREEN, shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
+  buttonLabel: { color: "#ffffff", fontSize: 16, fontFamily: "Inter_700Bold" },
+  dividerRow: { flexDirection: "row", alignItems: "center", gap: 12, marginVertical: 18 },
+  dividerLine: { flex: 1, height: 1, backgroundColor: FIELD },
+  dividerText: { color: MUTED, fontSize: 12, fontFamily: "Inter_600SemiBold" },
   socialRow: { flexDirection: "row", gap: 10 },
-  socialButton: { flex: 1, height: 42, borderRadius: 10, backgroundColor: "#ffffff", borderWidth: 1, borderColor: "#dbe3f1", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  socialText: { color: "#0f172a", fontSize: 13, fontFamily: "Inter_600SemiBold" },
-  signupRow: { flexDirection: "row", justifyContent: "center", marginTop: 18 },
-  signupPrompt: { color: colors.textSecondary, fontSize: 12 },
-  signupLink: { color: NAVY, fontSize: 12, fontWeight: "800" },
-  terms: { color: colors.textMuted, fontSize: 11, lineHeight: 17, textAlign: "center", marginTop: 28, paddingHorizontal: 20 },
-  termsLink: { color: NAVY, fontFamily: "Inter_700Bold" },
+  socialButton: { flex: 1, height: 50, borderRadius: 999, backgroundColor: "#ffffff", borderWidth: 1.5, borderColor: FIELD, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10 },
+  socialText: { color: INK, fontSize: 14.5, fontFamily: "Inter_600SemiBold" },
+  signupRow: { flexDirection: "row", justifyContent: "center", marginTop: 20 },
+  signupPrompt: { color: SUB, fontSize: 13.5 },
+  signupLink: { color: GREEN, fontSize: 13.5, fontFamily: "Inter_700Bold" },
+  terms: { color: MUTED, fontSize: 12, lineHeight: 18, textAlign: "center", marginTop: 24, paddingHorizontal: 20 },
+  termsLink: { color: GREEN, fontFamily: "Inter_700Bold" },
 });

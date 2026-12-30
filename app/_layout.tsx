@@ -7,7 +7,7 @@ import { Inter_700Bold } from "@expo-google-fonts/inter/700Bold";
 import { Inter_800ExtraBold } from "@expo-google-fonts/inter/800ExtraBold";
 import { DMSans_700Bold } from "@expo-google-fonts/dm-sans/700Bold";
 import { Platform, StatusBar as NativeStatusBar, View } from "react-native";
-import { DefaultTheme, ThemeProvider } from "expo-router";
+import { DefaultTheme, ThemeProvider, usePathname } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -30,6 +30,9 @@ if (!isExpoGo) NativeSplashScreen.setOptions({ fade: false });
 
 function StatusBarBackground({ backgroundColor }: { backgroundColor: string }) {
   const insets = useSafeAreaInsets();
+  // The login screen's green band runs up behind the status bar (with white icons), so no strip is drawn over it there.
+  const pathname = usePathname();
+  if (pathname === "/login") return null;
   return <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: insets.top, backgroundColor }} />;
 }
 
