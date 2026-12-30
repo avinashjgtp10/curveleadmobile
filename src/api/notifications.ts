@@ -170,10 +170,10 @@ const NOTIFICATIONS_MAX_PAGES = 50;
 /**
  * The server returns notifications a page at a time. Reading only the first page meant that after days away everything
  * older than the newest page vanished from the list. This reads every page (read and unread), stopping when the server
- * says there are no more, a page comes back empty/short, or a page adds nothing new (a server that ignores `page`).
+ * says there are no more (pages/total), or a page comes back empty or adds nothing new (a server that ignores `page`).
  */
 async function fetchAllServerNotifications(): Promise<unknown[]> {
-  type Page = { notifications?: unknown[]; data?: unknown[]; pagination?: { pages?: number; page?: number } };
+  type Page = { notifications?: unknown[]; data?: unknown[]; pagination?: { pages?: number; page?: number; total?: number } };
   const all: unknown[] = [];
   const seen = new Set<string>();
   for (let page = 1; page <= NOTIFICATIONS_MAX_PAGES; page++) {
@@ -185,16 +185,17 @@ async function fetchAllServerNotifications(): Promise<unknown[]> {
       break; // keep what was already loaded rather than losing it
     }
     const items = Array.isArray(body) ? body : body.notifications || body.data || [];
-    const keyOf = (item: unknown) => {
-      const raw = item as Record<string, unknown>;
-      return String(raw.id ?? raw.notification_id ?? `${raw.type}-${raw.created_at}-${raw.title ?? raw.message}`);
-    };
+    // Same id the list uses, so items without a top-level id (fields inside `data`) aren't mistaken for one another.
+    const keyOf = (item: unknown) => normalizeNotification(item as Partial<AppNotification> & Record<string, unknown>).id;
     const added = items.filter((item) => !seen.has(keyOf(item)));
     added.forEach((item) => seen.add(keyOf(item)));
     all.push(...added);
-    const pages = Array.isArray(body) ? undefined : body.pagination?.pages;
-    if (!added.length || items.length < NOTIFICATIONS_PAGE_SIZE && !pages) break;
-    if (pages && page >= pages) break;
+    const pagination = Array.isArray(body) ? undefined : body.pagination;
+    if (!added.length) break; // empty page, or a server that ignores `page` sent the same page again
+    if (pagination?.pages && page >= pagination.pages) break;
+    if (pagination?.total && all.length >= pagination.total) break;
+    // A short page is not proof of the end: the server may cap `limit` below what was asked. Without paging info, keep
+    // going; the next page comes back empty (or repeated) and stops the loop.
   }
   return all;
 }
