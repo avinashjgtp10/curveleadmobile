@@ -9,7 +9,8 @@ import { rateLimitRemainingMs } from "@/api/client";
 import { alertNewLeads, alertNewServerNotifications, alertOverdueFollowups, syncUpcomingFollowupReminders, resetAlertBaseline, saveIncomingPushNotification } from "@/api/notifications";
 import { configureNotificationHandler, getNotificationPermission } from "./push";
 import { LAST_REGISTERED_TOKEN_KEY, getPushStatus, registerDevice } from "./pushStatus";
-import { navigateToNotification, NotificationRouteData } from "./navigateToNotification";
+import { isMessageNotification, navigateToNotification, NotificationRouteData } from "./navigateToNotification";
+import { emitIncomingMessage } from "./messageEvents";
 import { withRetry } from "./retry";
 import { isExpoGo } from "./environment";
 import { setBackgroundCheck } from "./backgroundCheck";
@@ -193,6 +194,9 @@ export function usePushNotifications(navigationReady: boolean) {
     if (isExpoGo) return;
     const sub = loadNotifications().addNotificationReceivedListener((notification) => {
       const content = notification.request.content;
+      // An open WhatsApp chat refreshes now rather than on its next poll (the app's own message alerts count too).
+      const incoming = parseNotificationData(content.data);
+      if (isMessageNotification(incoming.type)) emitIncomingMessage(incoming.lead_id);
       // Shown by this app itself (see presentLocalNotification) — the caller already saved it.
       if ((content.data as Record<string, unknown> | undefined)?.local === "1") return;
       const data = parseNotificationData(content.data);

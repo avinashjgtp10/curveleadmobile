@@ -29,6 +29,7 @@ import { fetchStaff, StaffMember } from "@/api/staff";
 import { fetchPreferences, updatePreferences } from "@/api/preferences";
 import { notifyLeadsDeleted } from "@/api/notifications";
 import { FilterDateField, formatYmd, toYmd } from "@/components/FilterDateField";
+import { Entrance, PressableScale, Skeleton, SkeletonGroup, useEntranceGroup } from "@/components/motion";
 
 const PAGE_SIZE = 20;
 // The unfiltered first page from the last visit, so the list opens with leads on screen instead of a spinner.
@@ -381,14 +382,14 @@ const LeadRow = React.memo(function LeadRow({ lead, selectMode, selected, canDel
 
       {!selectMode ? (
         <View style={styles.leadActions}>
-          <Pressable style={[styles.quickAction, { backgroundColor: "#dbe8fb" }]} onPress={callNow} hitSlop={4}>
+          <PressableScale style={[styles.quickAction, { backgroundColor: "#dbe8fb" }]} onPress={callNow} hitSlop={4} accessibilityRole="button">
             <Ionicons name="call-outline" size={16} color="#2457e6" />
             <Text style={[styles.quickActionText, { color: "#2457e6" }]}>{t("Call")}</Text>
-          </Pressable>
-          <Pressable style={[styles.quickAction, { backgroundColor: "#0f7b5f" }]} onPress={openWhatsapp} hitSlop={4}>
+          </PressableScale>
+          <PressableScale style={[styles.quickAction, { backgroundColor: "#0f7b5f" }]} onPress={openWhatsapp} hitSlop={4} accessibilityRole="button">
             <Ionicons name="logo-whatsapp" size={16} color="#ffffff" />
             <Text style={[styles.quickActionText, { color: "#ffffff" }]}>{t("WhatsApp")}</Text>
-          </Pressable>
+          </PressableScale>
           {/* A plain Modal popover: Paper's Menu swallowed taps here. Actions run after it closes,
               because Android drops navigation/Alerts fired while a Modal is still dismissing. */}
           {menuOpen ? <Modal visible transparent animationType="fade" statusBarTranslucent onRequestClose={closeMenu}>
@@ -412,6 +413,39 @@ const LeadRow = React.memo(function LeadRow({ lead, selectMode, selected, canDel
     </Pressable>
   );
 });
+
+// Placeholder cards shaped like LeadRow (avatar, name, phone, tags, two buttons) while the first page loads.
+function LeadSkeletonRows({ count, label }: { count: number; label: string }) {
+  return (
+    <SkeletonGroup label={label}>
+      {Array.from({ length: count }, (_, key) => (
+        <View key={key} style={styles.leadCard}>
+          <View style={styles.leadTop}>
+            <Skeleton width={38} height={38} radius={10} />
+            <View style={[styles.leadContent, { gap: 7, paddingTop: 2 }]}>
+              <Skeleton width="55%" height={13} />
+              <Skeleton width="40%" height={10} />
+              <Skeleton width="48%" height={10} />
+            </View>
+            <View style={styles.timeCol}>
+              <Skeleton width={44} height={9} />
+              <Skeleton width={34} height={9} />
+            </View>
+          </View>
+          <View style={styles.metaRow}>
+            <Skeleton width={70} height={18} radius={999} />
+            <Skeleton width={60} height={18} radius={999} />
+            <Skeleton width={90} height={10} />
+          </View>
+          <View style={styles.leadActions}>
+            <Skeleton width="48%" height={38} radius={10} style={{ flex: 1 }} />
+            <Skeleton width="48%" height={38} radius={10} style={{ flex: 1 }} />
+          </View>
+        </View>
+      ))}
+    </SkeletonGroup>
+  );
+}
 
 // Phones are stored as "+<code><digits>" with no spaces, so a number typed as "98765 43210", "98765-43210" or "098765 43210"
 // would never match. Anything that looks like a phone number is searched as plain digits (no spaces, dashes or leading 0).
@@ -992,18 +1026,24 @@ export default function LeadsScreen() {
     </>
   );
 
+  // The first screenful of cards rises in one after another the first time leads are on screen; rows built later
+  // (scrolling, Load more, refresh) appear at once so scrolling stays smooth.
+  const entrance = useEntranceGroup(leads.length > 0);
+
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       {/* While searching, the list (with the search box in its header) stays mounted: swapping it for a loading screen rebuilt the box and dropped the keyboard after a search with no results. */}
       {loading && !leads.length && !query ? (
-        <View style={styles.loadingWrap}>{header}<View style={styles.center}><ActivityIndicator size="large" color={colors.primary} /><Text style={styles.loadingText}>{t("Loading leads…")}</Text></View></View>
+        <View style={styles.loadingWrap}>{header}<LeadSkeletonRows count={5} label={t("Loading leads…")} /></View>
       ) : error && !leads.length ? (
         <View style={styles.loadingWrap}>{header}<View style={styles.center}><Text style={styles.errorTitle}>{t("Couldn't load leads")}</Text><Text style={styles.errorMessage}>{error}</Text><Pressable style={styles.retry} onPress={() => load()}><Text style={styles.retryText}>{t("Try again")}</Text></Pressable></View></View>
       ) : (
         <SectionList
           sections={sections} keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
-            <LeadRow lead={item} selectMode={selectMode} selected={selectedIds.has(item.id)} canDelete={isAdmin} stages={stages} actions={rowActions} highlight={/\d/.test(query) ? searchTerm(query) : ""} />
+            <Entrance group={entrance}>
+              <LeadRow lead={item} selectMode={selectMode} selected={selectedIds.has(item.id)} canDelete={isAdmin} stages={stages} actions={rowActions} highlight={/\d/.test(query) ? searchTerm(query) : ""} />
+            </Entrance>
           )}
           renderSectionHeader={({ section }) => <Text style={styles.sectionHeader}>{t(section.title)}</Text>}
           ListHeaderComponent={header}
@@ -1020,7 +1060,7 @@ export default function LeadsScreen() {
               : <Text style={styles.endText}>{t("All {n} leads loaded", { n: total })}</Text>
           ) : null}
           ListEmptyComponent={loading ? (
-            <View style={styles.empty}><ActivityIndicator color={colors.primary} /></View>
+            <LeadSkeletonRows count={3} label={t("Loading leads…")} />
           ) : (
             <View style={styles.empty}>
               <View style={styles.emptyIcon}><Ionicons name="people-outline" size={26} color={colors.primary} /></View>
