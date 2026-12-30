@@ -25,7 +25,7 @@ import { activityText, sourceLabel } from "@/utils/labels";
 import { avatarColor } from "@/utils/avatarColor";
 import { StaffMember, fetchStaff } from "@/api/staff";
 import { telUrl } from "@/api/phone";
-import { openPhoneWhatsapp } from "@/api/openWhatsapp";
+import { openPhoneWhatsapp, shareOnPhoneWhatsapp } from "@/api/openWhatsapp";
 import {
   ContactActivityType, FollowupType, LeadActivity, LeadDetails, LeadFollowup,
   UpdateLeadInput, createLeadFollowup, fetchLeadDetails, trackContactActivity,
@@ -925,6 +925,45 @@ export default function LeadDetailScreen() {
   const nextFollowup = pendingFollowups.sort((a, b) => new Date(a.next_followup_at).getTime() - new Date(b.next_followup_at).getTime())[0];
   const lastActivity = activities[0];
 
+  // Everything known about the lead as one WhatsApp message (bold labels with *…*). It opens the phone's WhatsApp
+  // with the text typed in, and the person picks who to send it to (a colleague, a group).
+  function shareLeadOnWhatsapp() {
+    if (!lead) return;
+    const line = (label: string, value?: string | number | null) => {
+      const text = value === undefined || value === null ? "" : String(value).trim();
+      return text ? `*${label}:* ${text}` : "";
+    };
+    // The conversation so far: the newest timeline entries (calls, WhatsApp, notes, follow-ups, stage changes), newest first.
+    // Capped so the message stays readable and within what WhatsApp accepts.
+    const discussion = activities.slice(0, 15).map((item) => {
+      const text = activityText(item.title || pretty(item.activity_type), item.description);
+      const detail = text.description.trim().replace(/\s+/g, " ");
+      const body = `${text.title}${detail ? `: ${detail.length > 220 ? `${detail.slice(0, 220)}…` : detail}` : ""}`;
+      return `• ${dateTime(item.created_at)} - ${body}${item.created_by_name ? ` (${item.created_by_name})` : ""}`;
+    });
+    const message = [
+      `*Lead: ${lead.name}*${lead.lead_number ? ` (${lead.lead_number})` : ""}`,
+      "",
+      line("Phone", lead.phone),
+      line("Email", lead.email),
+      line("Business", lead.business_name),
+      line("City", lead.location),
+      line("Address", lead.address),
+      line("Source", lead.source ? sourceLabel(lead.source) : ""),
+      line("Stage", currentStage?.name || pretty(stage)),
+      line("Status", lead.lead_status ? pretty(lead.lead_status) : ""),
+      line("Score", lead.lead_score ? pretty(lead.lead_score) : ""),
+      line("Deal value", lead.deal_value ? `₹${Number(lead.deal_value).toLocaleString("en-IN")}` : ""),
+      line("Assigned to", lead.assigned_to_name),
+      line("Added on", lead.lead_date || lead.created_at ? dateTime(lead.lead_date || lead.created_at) : ""),
+      line("Next follow-up", nextFollowup ? dateTime(nextFollowup.next_followup_at) : ""),
+      lead.notes?.trim() ? `\n*Notes:*\n${lead.notes.trim()}` : "",
+      discussion.length ? `\n*Discussion (latest ${discussion.length}):*\n${discussion.join("\n")}` : "",
+      activities.length > discussion.length ? `…and ${activities.length - discussion.length} earlier` : "",
+    ].filter((item, index) => item || index === 1).join("\n");
+    shareOnPhoneWhatsapp(message);
+  }
+
   return (
     <View style={styles.screen}>
       <View style={[styles.header, { paddingTop: insets.top + 6 }]}>
@@ -932,6 +971,9 @@ export default function LeadDetailScreen() {
           <Ionicons name="arrow-back" size={24} color={UI.ink} />
         </Pressable>
         <Text style={styles.headerTitle}>Lead details</Text>
+        <Pressable onPress={shareLeadOnWhatsapp} hitSlop={10} style={styles.headerButton} accessibilityRole="button" accessibilityLabel="Share lead details on WhatsApp">
+          <Ionicons name="share-social-outline" size={22} color={UI.ink} />
+        </Pressable>
         <Pressable onPress={openStageSheet} hitSlop={10} style={styles.headerButton} accessibilityRole="button" accessibilityLabel="Change stage">
           <Ionicons name="swap-vertical" size={22} color={UI.ink} />
         </Pressable>
