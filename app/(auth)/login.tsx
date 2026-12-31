@@ -2,13 +2,16 @@ import { Ionicons } from "@expo/vector-icons";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Image, Keyboard, KeyboardAvoidingView, Linking, Platform, Pressable,
-  ScrollView, StyleSheet, Text, TextInput as RNTextInput, View,
+  ScrollView, StatusBar as NativeStatusBar, StyleSheet, Text, TextInput as RNTextInput, View,
 } from "react-native";
 import { ActivityIndicator, TextInput } from "react-native-paper";
 import axios from "axios";
 import Svg, { Path } from "react-native-svg";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { LinearGradient } from "expo-linear-gradient";
+import { GLASS, GlassBackground } from "@/components/GlassBackground";
+import { LoginGlobe } from "@/components/LoginGlobe";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/contexts/AuthContext";
 import { colors } from "@/theme";
@@ -65,7 +68,7 @@ function GoogleLogo({ size }: { size: number }) {
 function FieldError({ message }: { message: string }) {
   return (
     <View style={styles.fieldError} accessibilityLiveRegion="polite">
-      <Ionicons name="alert-circle" size={14} color={colors.danger} />
+      <Ionicons name="alert-circle" size={14} color={GLASS.danger} />
       <Text style={styles.fieldErrorText}>{message}</Text>
     </View>
   );
@@ -76,7 +79,13 @@ export default function LoginScreen() {
   // On Android the keyboard covers the bottom of the screen; extra scroll room lets the button be scrolled above it.
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   useEffect(() => {
-    const show = Keyboard.addListener(Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow", (e) => setKeyboardHeight(e.endCoordinates.height));
+    const show = Keyboard.addListener(Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow", (e) => {
+      setKeyboardHeight(e.endCoordinates.height);
+      // The keyboard opens after the field is focused, and the extra scroll room only exists once it is open, so the
+      // focused field is scrolled into view again here; otherwise it can stay hidden behind the keyboard while typing.
+      const field = focusedField.current;
+      if (field) setTimeout(() => scrollFieldIntoView(field), 80);
+    });
     const hide = Keyboard.addListener(Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide", () => setKeyboardHeight(0));
     return () => { show.remove(); hide.remove(); };
   }, []);
@@ -145,12 +154,15 @@ export default function LoginScreen() {
 
   // Where the card and each field sit, so a focused field is scrolled to its real position instead of a guessed offset.
   const layoutY = useRef({ card: 0, email: 0, secret: 0 });
+  const focusedField = useRef<"email" | "secret" | null>(null);
+  function scrollFieldIntoView(field: "email" | "secret") {
+    const { card, email, secret } = layoutY.current;
+    scrollRef.current?.scrollTo({ y: Math.max(0, card + (field === "email" ? email : secret) - 90), animated: true });
+  }
   function scrollToField(field: "email" | "secret") {
+    focusedField.current = field;
     // Wait for the keyboard resize animation before moving the field into view.
-    setTimeout(() => {
-      const { card, email, secret } = layoutY.current;
-      scrollRef.current?.scrollTo({ y: Math.max(0, card + (field === "email" ? email : secret) - 90), animated: true });
-    }, 250);
+    setTimeout(() => scrollFieldIntoView(field), 250);
   }
 
   function updateMode(nextMode: LoginMode) {
@@ -243,13 +255,14 @@ export default function LoginScreen() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
       keyboardVerticalOffset={Platform.OS === "ios" ? 8 : 0}
     >
-      {/* White status-bar icons on the green band; the app goes back to dark ones after login. */}
+      {/* White status-bar icons on the dark backdrop; the app goes back to dark ones after login. */}
       <StatusBar style="light" />
-      {/* Green band behind the top of the screen, with two soft circles; the white card overlaps its lower edge. */}
-      <View style={[styles.hero, { height: insets.top + 250 }]} pointerEvents="none">
-        <View style={[styles.heroCircle, styles.heroCircleOne]} />
-        <View style={[styles.heroCircle, styles.heroCircleTwo]} />
-      </View>
+      {/* Older Android versions paint the status bar white (set for the rest of the app); here it is see-through over the dark backdrop. */}
+      {Platform.OS === "android" ? <NativeStatusBar translucent backgroundColor="transparent" barStyle="light-content" /> : null}
+      {/* Dark navy glass backdrop with a blue glow; the form sits on it in translucent glass panels. */}
+      <GlassBackground />
+      {/* Glowing earth with a network of people behind the brand. */}
+      <LoginGlobe />
       <ScrollView
         ref={scrollRef}
         contentContainerStyle={[styles.content, { paddingTop: insets.top + 36, paddingBottom: insets.bottom + 32 + (Platform.OS === "android" ? keyboardHeight : 0) }]}
@@ -279,24 +292,24 @@ export default function LoginScreen() {
                   key={value} accessibilityRole="tab" accessibilityState={{ selected: active }}
                   onPress={() => updateMode(value)} style={[styles.segmentButton, active && styles.segmentActive]}
                 >
-                  <Ionicons name={value === "password" ? "lock-closed-outline" : "mail-outline"} size={16} color={active ? GREEN : SUB} />
+                  <Ionicons name={value === "password" ? "lock-closed-outline" : "mail-outline"} size={16} color={active ? GLASS.accentInk : GLASS.sub} />
                   <Text style={[styles.segmentText, active && styles.segmentTextActive]}>{value === "password" ? "Password" : "Email OTP"}</Text>
                 </Pressable>
               );
             })}
           </View>
 
-          {error || lockRemaining > 0 ? <View style={[styles.message, styles.errorBox]}><Ionicons name="alert-circle" size={18} color={colors.danger} /><Text style={styles.errorText}>{lockRemaining > 0 ? `Too many attempts. Please try again in ${formatWait(lockRemaining)}.` : error}</Text></View> : null}
-          {notice ? <View style={[styles.message, styles.noticeBox]}><Ionicons name="checkmark-circle" size={18} color={GREEN} /><Text style={styles.noticeText}>{notice}</Text></View> : null}
+          {error || lockRemaining > 0 ? <View style={[styles.message, styles.errorBox]}><Ionicons name="alert-circle" size={18} color={GLASS.danger} /><Text style={styles.errorText}>{lockRemaining > 0 ? `Too many attempts. Please try again in ${formatWait(lockRemaining)}.` : error}</Text></View> : null}
+          {notice ? <View style={[styles.message, styles.noticeBox]}><Ionicons name="checkmark-circle" size={18} color={GLASS.success} /><Text style={styles.noticeText}>{notice}</Text></View> : null}
 
           <View onLayout={(event) => { layoutY.current.email = event.nativeEvent.layout.y; }} />
           <Text style={styles.label}>Email address <Text style={styles.required}>*</Text></Text>
           <TextInput
-            style={styles.field} dense mode="outlined" outlineStyle={styles.fieldOutline} activeOutlineColor={GREEN} outlineColor={FIELD} textColor={INK}
+            style={styles.field} dense mode="outlined" outlineStyle={styles.fieldOutline} activeOutlineColor={GLASS.accent} outlineColor={GLASS.edge} textColor={GLASS.text} placeholderTextColor={GLASS.muted} theme={FIELD_THEME}
             placeholder="you@company.com" accessibilityLabel="Email address" error={!!emailProblem}
             value={email} onChangeText={updateEmail} keyboardType="email-address"
             autoCapitalize="none" autoCorrect={false} autoComplete="email" disabled={loading}
-            left={<TextInput.Icon icon="email-outline" />}
+            left={<TextInput.Icon color={GLASS.sub} icon="email-outline" />}
             onFocus={() => scrollToField("email")}
           />
           {emailProblem ? <FieldError message={emailProblem} /> : null}
@@ -305,13 +318,13 @@ export default function LoginScreen() {
             <View onLayout={(event) => { layoutY.current.secret = event.nativeEvent.layout.y; }}>
               <Text style={styles.label}>Password <Text style={styles.required}>*</Text></Text>
               <TextInput
-                style={styles.field} dense mode="outlined" outlineStyle={styles.fieldOutline} activeOutlineColor={GREEN} outlineColor={FIELD} textColor={INK}
+                style={styles.field} dense mode="outlined" outlineStyle={styles.fieldOutline} activeOutlineColor={GLASS.accent} outlineColor={GLASS.edge} textColor={GLASS.text} placeholderTextColor={GLASS.muted} theme={FIELD_THEME}
                 placeholder="Enter your password" accessibilityLabel="Password" error={!!passwordProblem}
                 value={password} onChangeText={(value) => { setPassword(value); clearFieldError("password"); setError(""); }}
                 secureTextEntry={!showPassword} autoCapitalize="none" autoComplete="current-password"
                 returnKeyType="go" onSubmitEditing={handleSubmit} disabled={loading}
-                left={<TextInput.Icon icon="lock-outline" />}
-                right={<TextInput.Icon icon={showPassword ? "eye-off-outline" : "eye-outline"} onPress={() => setShowPassword((value) => !value)} forceTextInputFocus={false} />}
+                left={<TextInput.Icon color={GLASS.sub} icon="lock-outline" />}
+                right={<TextInput.Icon color={GLASS.sub} icon={showPassword ? "eye-off-outline" : "eye-outline"} onPress={() => setShowPassword((value) => !value)} forceTextInputFocus={false} />}
                 onFocus={() => scrollToField("secret")}
               />
               {passwordProblem ? <FieldError message={passwordProblem} /> : null}
@@ -346,9 +359,11 @@ export default function LoginScreen() {
           )}
 
           <Pressable onPress={handleSubmit} disabled={loading || lockRemaining > 0} style={[styles.button, (loading || lockRemaining > 0) && { opacity: 0.6 }]}>
-            {loading ? <ActivityIndicator color="#fff" size="small" /> : null}
+            {/* Blue-to-cyan glow fill, like the reference design. */}
+            <LinearGradient colors={[GLASS.accentFrom, GLASS.accentTo]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
+            {loading ? <ActivityIndicator color={GLASS.accentInk} size="small" /> : null}
             <Text style={styles.buttonLabel}>{lockRemaining > 0 ? `Try again in ${formatWait(lockRemaining)}` : buttonText}</Text>
-            {!loading && lockRemaining === 0 ? <Ionicons name="arrow-forward" size={18} color="#fff" /> : null}
+            {!loading && lockRemaining === 0 ? <Ionicons name="arrow-forward" size={18} color={GLASS.accentInk} /> : null}
           </Pressable>
 
           <View style={styles.dividerRow}>
@@ -379,67 +394,66 @@ export default function LoginScreen() {
   );
 }
 
-// Same green look as the rest of the app (WhatsApp-style): green band, white card, grey fields, deep green actions.
-const GREEN = "#008069";
-const INK = "#111b21";
-const SUB = "#667781";
-const MUTED = "#8696a0";
-const FIELD = "#e9edef";
-const NAVY = GREEN; // links and focus colour
+// Dark glass look: navy backdrop (GlassBackground), translucent panels with thin light edges, blue-to-cyan accent.
+const GREEN = GLASS.accent; // links, focus and active colour (name kept from the earlier palette)
+const INK = GLASS.text;
+const SUB = GLASS.sub;
+const MUTED = GLASS.muted;
+const FIELD = GLASS.edge;
+const NAVY = GLASS.accent;
+// Paper reads the floating label / outline colours from its theme; these keep them light on the dark fields.
+const FIELD_THEME = { colors: { onSurfaceVariant: GLASS.sub, primary: GLASS.accent, error: GLASS.danger, background: "transparent" } };
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#f0f2f5" },
-  hero: { position: "absolute", top: 0, left: 0, right: 0, backgroundColor: GREEN, overflow: "hidden", borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
-  heroCircle: { position: "absolute", borderRadius: 999, backgroundColor: "rgba(255,255,255,0.08)" },
-  heroCircleOne: { width: 220, height: 220, top: -70, right: -60 },
-  heroCircleTwo: { width: 140, height: 140, bottom: -40, left: -30 },
-  content: { flexGrow: 1, paddingHorizontal: 18 },
-  brand: { alignItems: "center", marginBottom: 22 },
-  logoTile: { width: 64, height: 64, borderRadius: 32, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 4 },
+  screen: { flex: 1, backgroundColor: "#02040a" },
+  content: { flexGrow: 1, paddingHorizontal: 22 },
+  brand: { alignItems: "center", marginBottom: 26 },
+  logoTile: { width: 66, height: 66, borderRadius: 33, backgroundColor: GLASS.fillStrong, borderWidth: 1, borderColor: GLASS.edgeStrong, alignItems: "center", justifyContent: "center" },
   logoMark: { width: 38, height: 38, borderRadius: 10 },
-  logoText: { color: "#ffffff", fontSize: 24, fontFamily: "Inter_800ExtraBold", letterSpacing: 0.3, marginTop: 12 },
-  tagline: { color: "rgba(255,255,255,0.85)", fontSize: 13, fontFamily: "Inter_500Medium", marginTop: 2 },
-  card: { backgroundColor: "#ffffff", borderRadius: 24, paddingHorizontal: 20, paddingTop: 22, paddingBottom: 22, shadowColor: "#0b141a", shadowOpacity: 0.1, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
-  title: { color: INK, fontSize: 24, fontFamily: "Inter_700Bold", textAlign: "center" },
-  subtitle: { color: SUB, fontSize: 13.5, fontFamily: "Inter_400Regular", marginTop: 4, marginBottom: 16, textAlign: "center" },
-  segmented: { flexDirection: "row", marginBottom: 16, borderBottomWidth: 1, borderBottomColor: FIELD },
-  segmentButton: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, height: 44, borderBottomWidth: 3, borderBottomColor: "transparent", marginBottom: -1 },
-  segmentActive: { borderBottomColor: GREEN },
+  logoText: { color: INK, fontSize: 26, fontFamily: "Inter_700Bold", letterSpacing: 0.3, marginTop: 12 },
+  tagline: { color: SUB, fontSize: 13, fontFamily: "Inter_500Medium", marginTop: 2 },
+  // A glass sheet: barely-there fill and a thin light edge, so the glow shows through.
+  card: { backgroundColor: "rgba(255,255,255,0.04)", borderRadius: 28, borderWidth: 1, borderColor: "rgba(255,255,255,0.08)", paddingHorizontal: 18, paddingTop: 24, paddingBottom: 22 },
+  title: { color: INK, fontSize: 28, fontFamily: "Inter_700Bold", textAlign: "center" },
+  subtitle: { color: SUB, fontSize: 13.5, fontFamily: "Inter_400Regular", marginTop: 6, marginBottom: 20, textAlign: "center" },
+  segmented: { flexDirection: "row", gap: 6, padding: 4, marginBottom: 18, borderRadius: 999, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.edge },
+  segmentButton: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, height: 40, borderRadius: 999 },
+  segmentActive: { backgroundColor: "#e8f1ff" },
   segmentText: { color: SUB, fontSize: 14, fontFamily: "Inter_600SemiBold" },
-  segmentTextActive: { color: GREEN, fontFamily: "Inter_700Bold" },
-  message: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 12 },
-  errorBox: { backgroundColor: colors.dangerSoft },
-  noticeBox: { backgroundColor: "#d8fdd2" },
-  errorText: { flex: 1, color: colors.danger, fontSize: 12.5, fontWeight: "600" },
-  noticeText: { flex: 1, color: "#15603e", fontSize: 12.5, fontWeight: "600" },
-  label: { color: SUB, fontSize: 12.5, fontFamily: "Inter_600SemiBold", marginBottom: 6 },
-  required: { color: colors.danger, fontFamily: "Inter_700Bold" },
-  field: { backgroundColor: "#f7f8fa", marginBottom: 12, fontSize: 15 },
-  fieldError: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: -6, marginBottom: 8 },
-  fieldErrorText: { flex: 1, color: colors.danger, fontSize: 12, fontFamily: "Inter_500Medium" },
-  helper: { color: MUTED, fontSize: 12, marginTop: -4, marginBottom: 6 },
-  fieldOutline: { borderRadius: 14 },
-  forgotLinkWrap: { alignSelf: "flex-end", marginBottom: 14 },
-  forgotLink: { color: GREEN, fontSize: 13, fontFamily: "Inter_700Bold" },
+  segmentTextActive: { color: GLASS.accentInk, fontFamily: "Inter_700Bold" },
+  message: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 12, borderWidth: 1 },
+  errorBox: { backgroundColor: GLASS.dangerFill, borderColor: "rgba(255,122,138,0.3)" },
+  noticeBox: { backgroundColor: GLASS.successFill, borderColor: "rgba(91,227,176,0.3)" },
+  errorText: { flex: 1, color: GLASS.danger, fontSize: 12.5, fontWeight: "600" },
+  noticeText: { flex: 1, color: GLASS.success, fontSize: 12.5, fontWeight: "600" },
+  label: { color: SUB, fontSize: 12.5, fontFamily: "Inter_600SemiBold", marginBottom: 6, marginLeft: 4 },
+  required: { color: GLASS.danger, fontFamily: "Inter_700Bold" },
+  field: { backgroundColor: GLASS.fill, marginBottom: 12, fontSize: 15 },
+  fieldError: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: -6, marginBottom: 8, marginLeft: 4 },
+  fieldErrorText: { flex: 1, color: GLASS.danger, fontSize: 12, fontFamily: "Inter_500Medium" },
+  helper: { color: MUTED, fontSize: 12, marginTop: -4, marginBottom: 6, marginLeft: 4 },
+  fieldOutline: { borderRadius: 999 },
+  forgotLinkWrap: { alignSelf: "flex-end", marginBottom: 16 },
+  forgotLink: { color: INK, fontSize: 13, fontFamily: "Inter_700Bold" },
   mutedLink: { color: MUTED },
   otpLabelRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 6 },
   otpRow: { flexDirection: "row", justifyContent: "space-between", marginBottom: 10 },
-  otpBox: { width: 44, height: 52, borderRadius: 12, backgroundColor: "#f7f8fa", borderWidth: 1.5, borderColor: FIELD, alignItems: "center", justifyContent: "center" },
-  otpBoxActive: { borderColor: GREEN, backgroundColor: "#ffffff" },
-  otpBoxError: { borderColor: colors.danger },
+  otpBox: { width: 44, height: 54, borderRadius: 14, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.edge, alignItems: "center", justifyContent: "center" },
+  otpBoxActive: { borderColor: GLASS.accentTo, backgroundColor: GLASS.fillStrong },
+  otpBoxError: { borderColor: GLASS.danger },
   otpDigit: { color: INK, fontSize: 20, fontFamily: "Inter_700Bold" },
   otpHidden: { position: "absolute", width: "100%", height: "100%", opacity: 0 },
   otpInputContent: { textAlign: "center", fontSize: 18, fontWeight: "800", letterSpacing: 8 },
-  button: { height: 52, borderRadius: 999, backgroundColor: GREEN, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 4, shadowColor: GREEN, shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
-  buttonLabel: { color: "#ffffff", fontSize: 16, fontFamily: "Inter_700Bold" },
+  button: { height: 54, borderRadius: 999, overflow: "hidden", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 4, shadowColor: GLASS.accentTo, shadowOpacity: 0.45, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 6 },
+  buttonLabel: { color: GLASS.accentInk, fontSize: 16, fontFamily: "Inter_700Bold" },
   dividerRow: { flexDirection: "row", alignItems: "center", gap: 12, marginVertical: 18 },
-  dividerLine: { flex: 1, height: 1, backgroundColor: FIELD },
-  dividerText: { color: MUTED, fontSize: 12, fontFamily: "Inter_600SemiBold" },
+  dividerLine: { flex: 1, height: 1, backgroundColor: GLASS.edge },
+  dividerText: { color: SUB, fontSize: 12, fontFamily: "Inter_600SemiBold" },
   socialRow: { flexDirection: "row", gap: 10 },
-  socialButton: { flex: 1, height: 50, borderRadius: 999, backgroundColor: "#ffffff", borderWidth: 1.5, borderColor: FIELD, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10 },
+  socialButton: { flex: 1, height: 52, borderRadius: 999, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.edge, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10 },
   socialText: { color: INK, fontSize: 14.5, fontFamily: "Inter_600SemiBold" },
-  signupRow: { flexDirection: "row", justifyContent: "center", marginTop: 20 },
+  signupRow: { flexDirection: "row", justifyContent: "center", marginTop: 22 },
   signupPrompt: { color: SUB, fontSize: 13.5 },
-  signupLink: { color: GREEN, fontSize: 13.5, fontFamily: "Inter_700Bold" },
-  terms: { color: MUTED, fontSize: 12, lineHeight: 18, textAlign: "center", marginTop: 24, paddingHorizontal: 20 },
-  termsLink: { color: GREEN, fontFamily: "Inter_700Bold" },
+  signupLink: { color: INK, fontSize: 13.5, fontFamily: "Inter_700Bold" },
+  terms: { color: MUTED, fontSize: 12, lineHeight: 18, textAlign: "center", marginTop: 26, paddingHorizontal: 20 },
+  termsLink: { color: SUB, fontFamily: "Inter_700Bold", textDecorationLine: "underline" },
 });
