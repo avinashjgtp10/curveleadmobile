@@ -10,7 +10,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { createTicket, fetchMyTickets, SupportTicket, TicketPriority, TicketStatus } from "@/api/support";
 
 // Palette of the redesigned screen: pale blue page, white cards, deep teal-blue actions.
-const UI = { bg: "#f0f6fa", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7", red: "#d6334f" };
+const UI = { bg: "rgba(240,246,250,0.7)", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7", red: "#d6334f" };
 
 type Tab = "request" | "tickets" | "info";
 
@@ -28,7 +28,7 @@ const STATUS_STYLE: Record<TicketStatus, { bg: string; text: string; label: stri
   open: { bg: "#dbeafe", text: "#1d4ed8", label: "Open" },
   in_progress: { bg: "#fef3c7", text: "#b45309", label: "In progress" },
   resolved: { bg: "#dcfce7", text: "#15803d", label: "Resolved" },
-  closed: { bg: "#eef2f6", text: "#64748b", label: "Closed" },
+  closed: { bg: "rgba(238,242,246,0.7)", text: "#64748b", label: "Closed" },
 };
 
 const RECENT_UPDATES = [
@@ -297,16 +297,16 @@ const styles = StyleSheet.create({
   tabText: { color: UI.ink, fontSize: 12, fontFamily: "Inter_700Bold" },
   tabTextActive: { color: "#ffffff" },
 
-  card: { backgroundColor: "#ffffff", borderRadius: 16, borderWidth: 1, borderColor: UI.line, padding: 14 },
+  card: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: UI.line, padding: 14 },
   cardTitle: { color: UI.ink, fontSize: 14, fontFamily: "DMSans_700Bold" },
   cardHint: { color: UI.sub, fontSize: 11, marginTop: 2 },
   label: { color: UI.ink, fontSize: 12, fontFamily: "Inter_700Bold", marginTop: 14, marginBottom: 6 },
   required: { color: UI.red },
   hint: { color: UI.sub, fontSize: 11, marginTop: 2 },
   fieldError: { color: UI.red, fontSize: 12, marginTop: 4 },
-  input: { minHeight: 44, borderRadius: 10, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", paddingHorizontal: 12, justifyContent: "center" },
+  input: { minHeight: 44, borderRadius: 10, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 12, justifyContent: "center" },
   select: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  options: { borderWidth: 1, borderColor: UI.line, borderRadius: 10, marginTop: 6, overflow: "hidden", backgroundColor: "#ffffff" },
+  options: { borderWidth: 1, borderColor: UI.line, borderRadius: 10, marginTop: 6, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.72)" },
   option: { paddingHorizontal: 14, paddingVertical: 12 },
   optionActive: { backgroundColor: UI.tealSoft },
   optionText: { color: UI.ink, fontSize: 13 },
@@ -318,18 +318,18 @@ const styles = StyleSheet.create({
   counter: { color: UI.muted, fontSize: 11 },
 
   priorityRow: { flexDirection: "row", gap: 8 },
-  priorityTile: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, height: 42, borderRadius: 10, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff" },
+  priorityTile: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, height: 42, borderRadius: 10, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)" },
   priorityTileActive: { backgroundColor: UI.tealSoft, borderColor: UI.teal, borderWidth: 1.5 },
   priorityDot: { width: 7, height: 7, borderRadius: 4 },
   priorityLabel: { color: UI.sub, fontSize: 12, fontFamily: "Inter_600SemiBold" },
 
   submitButton: { marginTop: 18, height: 46, borderRadius: 999, backgroundColor: UI.teal, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   submitText: { color: "#ffffff", fontSize: 14, fontFamily: "Inter_700Bold" },
-  linkCard: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#ffffff", borderRadius: 16, borderWidth: 1, borderColor: UI.line, paddingHorizontal: 14, minHeight: 52 },
+  linkCard: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: UI.line, paddingHorizontal: 14, minHeight: 52 },
   linkCardText: { color: UI.teal, fontSize: 13, fontFamily: "Inter_700Bold" },
 
   ticketsHeader: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
-  refreshButton: { height: 36, paddingHorizontal: 18, borderRadius: 999, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center" },
+  refreshButton: { height: 36, paddingHorizontal: 18, borderRadius: 999, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", alignItems: "center", justifyContent: "center" },
   refreshText: { color: UI.teal, fontSize: 12, fontFamily: "Inter_700Bold" },
   empty: { alignItems: "center", gap: 10, paddingTop: 22, paddingBottom: 6 },
   emptyIcon: { width: 54, height: 54, borderRadius: 16, backgroundColor: UI.tealSoft, alignItems: "center", justifyContent: "center" },
@@ -339,10 +339,10 @@ const styles = StyleSheet.create({
   primaryPill: { marginTop: 6, height: 44, paddingHorizontal: 20, borderRadius: 999, backgroundColor: UI.teal, alignItems: "center", justifyContent: "center" },
   primaryPillText: { color: "#ffffff", fontSize: 13, fontFamily: "Inter_700Bold" },
 
-  ticketCard: { backgroundColor: "#f7fafc", borderRadius: 12, borderWidth: 1, borderColor: UI.line, padding: 12, gap: 10 },
+  ticketCard: { backgroundColor: "rgba(247,250,252,0.62)", borderRadius: 12, borderWidth: 1, borderColor: UI.line, padding: 12, gap: 10 },
   ticketTop: { flexDirection: "row", alignItems: "center", gap: 10 },
   ticketSubject: { color: UI.ink, fontSize: 14, fontFamily: "Inter_700Bold" },
-  ticketMessage: { color: UI.sub, fontSize: 12, lineHeight: 18, backgroundColor: "#ffffff", borderRadius: 10, padding: 10 },
+  ticketMessage: { color: UI.sub, fontSize: 12, lineHeight: 18, backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 10, padding: 10 },
   statusPill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   statusText: { fontSize: 11, fontWeight: "800" },
 
@@ -350,7 +350,7 @@ const styles = StyleSheet.create({
   infoRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 11, borderTopWidth: 1, borderTopColor: UI.line },
   infoRowFirst: { marginTop: 10 },
   contactEmail: { color: UI.ink, fontSize: 13, fontFamily: "Inter_700Bold", marginTop: 4 },
-  emailButton: { marginTop: 14, height: 44, borderRadius: 999, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center" },
+  emailButton: { marginTop: 14, height: 44, borderRadius: 999, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", alignItems: "center", justifyContent: "center" },
   emailButtonText: { color: UI.teal, fontSize: 13, fontFamily: "Inter_700Bold" },
   infoLabel: { color: UI.sub, fontSize: 13 },
   infoValue: { color: UI.ink, fontSize: 13, fontFamily: "Inter_700Bold" },

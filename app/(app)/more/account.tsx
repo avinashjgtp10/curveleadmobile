@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/contexts/AuthContext";
 
 // Pale lavender page, white cards with soft borders, indigo accents.
-const UI = { bg: "#f4f5fb", line: "#dfe2f0", ink: "#14172e", sub: "#5b6280", muted: "#8b91ab", accent: "#4b45e0", accentSoft: "#e8e9fb" };
+const UI = { bg: "rgba(244,245,251,0.7)", line: "#dfe2f0", ink: "#14172e", sub: "#5b6280", muted: "#8b91ab", accent: "#4b45e0", accentSoft: "#e8e9fb" };
 
 function AccountRow({ icon, label, value, last, capitalize }: { icon: keyof typeof Ionicons.glyphMap; label: string; value: string; last?: boolean; capitalize?: boolean }) {
   return (
@@ -59,7 +59,7 @@ export default function AccountScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: UI.bg },
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingBottom: 8, backgroundColor: UI.bg },
-  headerButton: { width: 36, height: 36, borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center" },
+  headerButton: { width: 36, height: 36, borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", alignItems: "center", justifyContent: "center" },
   headerTitle: { flex: 1, color: UI.ink, fontSize: 24, fontWeight: "800" },
   content: { paddingHorizontal: 14, paddingTop: 6, gap: 10 },
 
@@ -68,10 +68,10 @@ const styles = StyleSheet.create({
   avatarText: { color: "#ffffff", fontSize: 22, fontWeight: "800" },
   name: { color: UI.ink, fontSize: 17, fontWeight: "800" },
   subtitle: { color: UI.sub, fontSize: 12, marginTop: 2 },
-  rolePill: { backgroundColor: "#ffffff", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  rolePill: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   roleText: { color: UI.accent, fontSize: 11, fontWeight: "800", textTransform: "capitalize" },
 
-  card: { backgroundColor: "#ffffff", borderRadius: 18, borderWidth: 1, borderColor: UI.line, paddingHorizontal: 14 },
+  card: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 18, borderWidth: 1, borderColor: UI.line, paddingHorizontal: 14 },
   row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60 },
   rowDivider: { borderBottomWidth: 1, borderBottomColor: UI.line },
   rowIcon: { width: 36, height: 36, borderRadius: 11, backgroundColor: UI.accentSoft, alignItems: "center", justifyContent: "center" },

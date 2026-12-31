@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Alert, AppState, Dimensions, FlatList, Linking, useWindowDimensions, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, View,
+  Alert, AppState, Dimensions, FlatList, Linking, useWindowDimensions, Pressable, RefreshControl, ScrollView, StyleSheet, View,
 } from "react-native";
+import { LightGlassModal as Modal } from "@/components/LightGlass";
 import { ActivityIndicator, Button, List, Searchbar, Text, TextInput } from "react-native-paper";
 import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -35,7 +36,7 @@ const FOLLOWUP_TYPES: { key: FollowupType; label: string }[] = [
 ];
 
 // Palette: soft grey-green page, white cards, deep green accent, red for overdue.
-const UI = { bg: "#f1f4f2", line: "#e4e9e6", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", green: "#0f7b5f", blue: "#2457e6", teal: "#0b6b97", formBg: "#f0f6fa", formLine: "#cfe3f1", red: "#d6334f", redSoft: "#fdecef", redLine: "#f6c8d0" };
+const UI = { bg: "rgba(241,244,242,0.7)", line: "#e4e9e6", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", green: "#0f7b5f", blue: "#2457e6", teal: "#0b6b97", formBg: "#f0f6fa", formLine: "#cfe3f1", red: "#d6334f", redSoft: "#fdecef", redLine: "#f6c8d0" };
 const AVATAR_COLORS = ["#c8294a", "#d98a0b", "#2457e6", "#0f7b5f", "#7c3aed", "#0f2a5c"];
 
 // Two menu items (~44 each) plus padding.
@@ -809,7 +810,7 @@ export default function FollowupsScreen() {
 
 const styles = StyleSheet.create({
   typeRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 4 },
-  typeChip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, borderWidth: 1, borderColor: UI.formLine, backgroundColor: "#ffffff" },
+  typeChip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, borderWidth: 1, borderColor: UI.formLine, backgroundColor: "rgba(255,255,255,0.72)" },
   typeChipActive: { backgroundColor: UI.teal, borderColor: UI.teal },
   typeChipText: { color: UI.ink, fontSize: 13, fontWeight: "700" },
   typeChipTextActive: { color: "#ffffff" },
@@ -819,7 +820,7 @@ const styles = StyleSheet.create({
   headerTitle: { color: UI.ink, fontSize: 18, fontFamily: "DMSans_700Bold" },
   fab: { position: "absolute", right: 20, width: 46, height: 46, borderRadius: 23, backgroundColor: UI.green, alignItems: "center", justifyContent: "center", shadowColor: UI.green, shadowOpacity: 0.35, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 6 },
 
-  calendar: { marginHorizontal: 16, marginBottom: 12, paddingBottom: 10, backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line, borderRadius: 16 },
+  calendar: { marginHorizontal: 16, marginBottom: 12, paddingBottom: 10, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line, borderRadius: 16 },
   monthRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 12 },
   monthLabel: { color: UI.ink, fontSize: 13, fontFamily: "Inter_700Bold" },
   weekRow: { flexDirection: "row", paddingHorizontal: 8 },
@@ -834,7 +835,7 @@ const styles = StyleSheet.create({
   showMore: { alignSelf: "center", paddingVertical: 10, paddingHorizontal: 18 },
   showMoreText: { color: UI.green, fontWeight: "600" },
   chipRow: { gap: 8, paddingHorizontal: 16, paddingBottom: 12, alignItems: "center" },
-  chip: { flexDirection: "row", alignItems: "center", gap: 6, height: 34, paddingHorizontal: 14, borderRadius: 999, backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line },
+  chip: { flexDirection: "row", alignItems: "center", gap: 6, height: 34, paddingHorizontal: 14, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line },
   chipActive: { backgroundColor: UI.green, borderColor: UI.green },
   chipOverdue: { borderColor: UI.redLine },
   chipOverdueActive: { backgroundColor: UI.red, borderColor: UI.red },
@@ -858,7 +859,7 @@ const styles = StyleSheet.create({
   emptyTitle: { color: UI.ink, fontSize: 15, fontWeight: "700", textAlign: "center" },
   emptyText: { color: UI.sub, fontSize: 13, textAlign: "center", marginTop: 4 },
 
-  card: { marginHorizontal: 16, marginBottom: 10, padding: 12, borderRadius: 16, backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line, gap: 10 },
+  card: { marginHorizontal: 16, marginBottom: 10, padding: 12, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line, gap: 10 },
   cardOverdue: { borderColor: UI.redLine },
   cardTop: { flexDirection: "row", alignItems: "center", gap: 12 },
   avatar: { width: 40, height: 40, borderRadius: 11, alignItems: "center", justifyContent: "center" },
@@ -875,9 +876,9 @@ const styles = StyleSheet.create({
   whenValue: { color: UI.ink, fontSize: 12, fontFamily: "Inter_700Bold", marginTop: 1 },
   actions: { flexDirection: "row", gap: 8 },
   actionSquare: { width: 34, height: 34, borderRadius: 10, alignItems: "center", justifyContent: "center" },
-  actionSquareLight: { backgroundColor: "#eef1f0" },
+  actionSquareLight: { backgroundColor: "rgba(238,241,240,0.62)" },
   popover: {
-    position: "absolute", minWidth: 190, paddingVertical: 6, borderRadius: 12, backgroundColor: colors.surface,
+    position: "absolute", minWidth: 190, paddingVertical: 6, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.72)",
     borderWidth: 1, borderColor: colors.borderSoft, shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 8,
   },
   popoverItem: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
@@ -896,9 +897,9 @@ const styles = StyleSheet.create({
   required: { color: colors.danger },
   sheetError: { flexDirection: "row", alignItems: "center", gap: 8, padding: 8, marginBottom: 4, borderRadius: 8, backgroundColor: colors.dangerSoft },
   sheetErrorText: { flex: 1, color: colors.danger, fontSize: 11, fontWeight: "700" },
-  searchInput: { backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.formLine, borderRadius: 10 },
+  searchInput: { backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.formLine, borderRadius: 10 },
   searchInputText: { fontSize: 13, minHeight: 0 },
-  suggestions: { backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.formLine, borderRadius: 10, marginTop: 6, overflow: "hidden" },
+  suggestions: { backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.formLine, borderRadius: 10, marginTop: 6, overflow: "hidden" },
   selectedLead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", height: 40, paddingHorizontal: 12, backgroundColor: "#e1eef7", borderRadius: 10 },
   selectedLeadText: { flex: 1, color: UI.teal, fontSize: 13, fontWeight: "700" },
   sheetTextarea: { minHeight: 56, backgroundColor: "#ffffff" },

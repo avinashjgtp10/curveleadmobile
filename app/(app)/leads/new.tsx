@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
-  Alert, KeyboardAvoidingView, Modal, Platform, Pressable,
+  Alert, KeyboardAvoidingView, Platform, Pressable,
   ScrollView, StyleSheet, TextInput as RNTextInput, View,
 } from "react-native";
+import { LightGlassModal as Modal } from "@/components/LightGlass";
 import { Button, HelperText, IconButton, List, Text } from "react-native-paper";
 import { Ionicons } from "@expo/vector-icons";
 import axios from "axios";
@@ -17,7 +18,7 @@ import { notifyLeadCreated } from "@/api/notifications";
 import { emitLeadCreated, showToast } from "@/lib/leadCreation";
 
 // Same palette as the Team and follow-up forms: pale blue page, white fields, deep teal-blue actions.
-const UI = { bg: "#f0f6fa", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7", red: "#d6334f" };
+const UI = { bg: "rgba(240,246,250,0.7)", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7", red: "#d6334f" };
 
 const SOURCES = [
   { value: "manual", label: "Manual" },
@@ -412,7 +413,7 @@ export default function NewLeadScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: UI.bg },
-  header: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, paddingHorizontal: 16, paddingBottom: 8, backgroundColor: "#ffffff", borderBottomWidth: 1, borderBottomColor: UI.line },
+  header: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, paddingHorizontal: 16, paddingBottom: 8, backgroundColor: "rgba(255,255,255,0.72)", borderBottomWidth: 1, borderBottomColor: UI.line },
   headerButton: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
   headerTitle: { color: UI.ink, fontSize: 16, fontFamily: "DMSans_700Bold" },
   content: { paddingHorizontal: 16, paddingTop: 10 },
@@ -420,17 +421,17 @@ const styles = StyleSheet.create({
   label: { color: UI.ink, fontSize: 12, fontFamily: "Inter_700Bold", marginBottom: 6, marginTop: 14 },
   required: { color: UI.red },
   inputError: { borderColor: UI.red },
-  inputBox: { minHeight: 46, borderRadius: 10, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", paddingHorizontal: 14, justifyContent: "center" },
+  inputBox: { minHeight: 46, borderRadius: 10, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 14, justifyContent: "center" },
   inputBoxMultiline: { paddingVertical: 12, minHeight: 84 },
   inputBoxText: { color: UI.ink, fontSize: 13 },
   inputBoxTextMultiline: { minHeight: 60 },
-  phoneField: { height: 46, borderRadius: 10, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", flexDirection: "row", alignItems: "center" }, countryButton: { height: "100%", flexDirection: "row", alignItems: "center", gap: 0, paddingLeft: 12, paddingRight: 2 }, countryFlag: { fontSize: 17 }, countryDial: { color: UI.ink, fontSize: 13, fontWeight: "700", marginLeft: 5 }, countryChevron: { margin: 0 }, phoneDivider: { width: 1, height: 24, backgroundColor: UI.line }, phoneInput: { flex: 1, height: "100%", paddingHorizontal: 12, color: UI.ink, fontSize: 13 },
-  assignField: { height: 46, borderRadius: 10, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", paddingHorizontal: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  phoneField: { height: 46, borderRadius: 10, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", flexDirection: "row", alignItems: "center" }, countryButton: { height: "100%", flexDirection: "row", alignItems: "center", gap: 0, paddingLeft: 12, paddingRight: 2 }, countryFlag: { fontSize: 17 }, countryDial: { color: UI.ink, fontSize: 13, fontWeight: "700", marginLeft: 5 }, countryChevron: { margin: 0 }, phoneDivider: { width: 1, height: 24, backgroundColor: UI.line }, phoneInput: { flex: 1, height: "100%", paddingHorizontal: 12, color: UI.ink, fontSize: 13 },
+  assignField: { height: 46, borderRadius: 10, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   assignFieldText: { color: UI.ink, fontSize: 13, fontWeight: "600" },
   assignFieldPlaceholder: { color: UI.muted, fontSize: 13 },
   dropdownFieldActive: { borderColor: UI.teal, borderWidth: 2 },
   dropdownPanel: {
-    marginTop: 6, backgroundColor: "#ffffff", borderRadius: 10, borderWidth: 1, borderColor: UI.line,
+    marginTop: 6, backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 10, borderWidth: 1, borderColor: UI.line,
     paddingVertical: 4, elevation: 4, shadowColor: "#0F172A", shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 6 },
   },
   dropdownItem: { paddingHorizontal: 16, paddingVertical: 12 },
@@ -440,6 +441,6 @@ const styles = StyleSheet.create({
   dropdownItemSubtext: { color: colors.textMuted, fontSize: 11, marginTop: 2 },
   followupToggle: { marginTop: 8, paddingHorizontal: 0 }, followupToggleText: { color: UI.ink, fontSize: 13, fontWeight: "700" },
   followupPicker: { marginTop: 4, marginBottom: 8 },
-  bottomBar: { position: "absolute", left: 0, right: 0, bottom: 0, flexDirection: "row", gap: 10, paddingHorizontal: 16, paddingTop: 10, backgroundColor: UI.bg, borderTopWidth: 1, borderTopColor: UI.line }, cancelButton: { width: 110, borderColor: UI.line, borderRadius: 999, backgroundColor: "#ffffff" }, saveButton: { flex: 1, borderRadius: 999 }, bottomButtonContent: { height: 44 }, bottomButtonLabel: { fontWeight: "800" },
-  modalBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(22,22,22,0.45)" }, countrySheet: { maxHeight: "74%", backgroundColor: colors.background, borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingTop: 9 }, sheetHandle: { width: 38, height: 4, borderRadius: 2, backgroundColor: colors.border, alignSelf: "center", marginBottom: 13 }, sheetHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, paddingBottom: 13, borderBottomWidth: 1, borderBottomColor: UI.line }, sheetTitle: { color: UI.ink, fontSize: 16, fontFamily: "DMSans_700Bold" }, countryList: { paddingHorizontal: 8 },
+  bottomBar: { position: "absolute", left: 0, right: 0, bottom: 0, flexDirection: "row", gap: 10, paddingHorizontal: 16, paddingTop: 10, backgroundColor: UI.bg, borderTopWidth: 1, borderTopColor: UI.line }, cancelButton: { width: 110, borderColor: UI.line, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.72)" }, saveButton: { flex: 1, borderRadius: 999 }, bottomButtonContent: { height: 44 }, bottomButtonLabel: { fontWeight: "800" },
+  modalBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(22,22,22,0.45)" }, countrySheet: { maxHeight: "74%", backgroundColor: "rgba(255,255,255,0.72)", borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingTop: 9 }, sheetHandle: { width: 38, height: 4, borderRadius: 2, backgroundColor: colors.border, alignSelf: "center", marginBottom: 13 }, sheetHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, paddingBottom: 13, borderBottomWidth: 1, borderBottomColor: UI.line }, sheetTitle: { color: UI.ink, fontSize: 16, fontFamily: "DMSans_700Bold" }, countryList: { paddingHorizontal: 8 },
 });

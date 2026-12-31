@@ -8,7 +8,7 @@ import { fetchBrochures } from "@/api/brochures";
 import { fetchQuotations } from "@/api/quotations";
 
 // Pale blue page, white cards with soft blue borders; each section keeps its own tint.
-const UI = { bg: "#f3f6fc", line: "#d3def2", ink: "#0f1f3d", sub: "#5a6b85", blue: "#1d4fd8", blueSoft: "#e1ebfc" };
+const UI = { bg: "rgba(243,246,252,0.7)", line: "#d3def2", ink: "#0f1f3d", sub: "#5a6b85", blue: "#1d4fd8", blueSoft: "#e1ebfc" };
 
 const SECTIONS = [
   { title: "Templates", noun: "templates", description: "Reusable SMS, WhatsApp and email templates for your team.", icon: "grid-outline", color: "#9a4a0a", soft: "#fde9d6", action: "New", href: "/(app)/more/templates", actionHref: "/(app)/more/templates?action=new" },
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   statDivider: { borderLeftWidth: 1, borderLeftColor: UI.line },
   count: { color: UI.ink, fontSize: 20, fontFamily: "Inter_700Bold" },
   countLabel: { fontSize: 11, color: UI.sub, fontFamily: "Inter_500Medium", marginTop: 1 },
-  card: { backgroundColor: "#ffffff", borderRadius: 16, borderWidth: 1, borderColor: UI.line, marginBottom: 10, paddingHorizontal: 12 },
+  card: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: UI.line, marginBottom: 10, paddingHorizontal: 12 },
   cardTop: { flexDirection: "row", alignItems: "center", gap: 10, paddingTop: 12, paddingBottom: 10 },
   icon: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   cardTitle: { fontFamily: "Inter_700Bold", fontSize: 14, color: UI.ink },

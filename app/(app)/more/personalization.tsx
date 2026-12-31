@@ -126,14 +126,14 @@ export default function PersonalizationScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#f1f5fb" },
-  header: { backgroundColor: "#f1f5fb" },
+  screen: { flex: 1, backgroundColor: "rgba(241,245,251,0.7)" },
+  header: { backgroundColor: "rgba(241,245,251,0.62)" },
   headerTitle: { fontSize: 17, fontWeight: "700" },
   content: { padding: 16, gap: 14 },
-  card: { backgroundColor: colors.surface, borderRadius: 16, borderWidth: 1, borderColor: colors.borderSoft, padding: 14 },
+  card: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: colors.borderSoft, padding: 14 },
   label: { color: colors.text, fontSize: 12, fontWeight: "700", marginTop: 12, marginBottom: 8 },
   segmentRow: { flexDirection: "row", gap: 8 },
-  segment: { flex: 1, height: 42, borderRadius: 10, borderWidth: 1, borderColor: colors.borderSoft, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" },
+  segment: { flex: 1, height: 42, borderRadius: 10, borderWidth: 1, borderColor: colors.borderSoft, backgroundColor: "rgba(255,255,255,0.72)", alignItems: "center", justifyContent: "center" },
   segmentActive: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
   segmentText: { color: colors.text, fontSize: 13, fontWeight: "600" },
   segmentTextActive: { color: colors.primaryPressed, fontWeight: "700" },

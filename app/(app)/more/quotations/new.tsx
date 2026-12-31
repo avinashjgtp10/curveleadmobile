@@ -14,7 +14,7 @@ import { fetchLeads, LeadListItem } from "@/api/leads";
 
 
 // The add forms' palette: pale blue page, white cards with soft blue borders, deep teal-blue actions.
-const UI = { bg: "#f0f6fa", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7", red: "#d6334f", redSoft: "#fdecef", amber: "#c2710c", amberSoft: "#fde9c9", green: "#0f7b5f", greenSoft: "#d8f0e5", track: "#e4ecf3" };
+const UI = { bg: "rgba(240,246,250,0.7)", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7", red: "#d6334f", redSoft: "#fdecef", amber: "#c2710c", amberSoft: "#fde9c9", green: "#0f7b5f", greenSoft: "#d8f0e5", track: "#e4ecf3" };
 const VALID_UNTIL_OPTIONS = [
   { key: "none", label: "No expiry", days: null as number | null },
   { key: "3d", label: "3 days", days: 3 },
@@ -350,7 +350,7 @@ export default function NewQuotationScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: UI.bg },
-  header: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, paddingHorizontal: 16, paddingBottom: 8, backgroundColor: "#ffffff", borderBottomWidth: 1, borderBottomColor: UI.line },
+  header: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, paddingHorizontal: 16, paddingBottom: 8, backgroundColor: "rgba(255,255,255,0.72)", borderBottomWidth: 1, borderBottomColor: UI.line },
   headerButton: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
   headerTitle: { flex: 1, color: UI.ink, fontSize: 16, fontFamily: "DMSans_700Bold" },
   scroll: { flex: 1 },
@@ -360,14 +360,14 @@ const styles = StyleSheet.create({
 
   sectionLabel: { color: UI.ink, fontSize: 15, fontWeight: "800", marginTop: 14, marginBottom: 8 },
   fieldOutline: { borderRadius: 12, borderColor: UI.line },
-  plainField: { backgroundColor: "#ffffff", fontSize: 14 },
+  plainField: { backgroundColor: "rgba(255,255,255,0.72)", fontSize: 14 },
   multiline: { minHeight: 70 },
   miniLabel: { color: UI.sub, fontSize: 12, fontWeight: "700", marginTop: 12, marginBottom: 6 },
 
-  searchBox: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#ffffff", borderRadius: 14, borderWidth: 1, borderColor: UI.line, paddingLeft: 12, paddingRight: 10, minHeight: 50 },
+  searchBox: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 14, borderWidth: 1, borderColor: UI.line, paddingLeft: 12, paddingRight: 10, minHeight: 50 },
   searchField: { flex: 1, backgroundColor: "transparent", fontSize: 14 },
   suggestions: { marginTop: 8, borderRadius: 14, borderWidth: 1, borderColor: UI.line, overflow: "hidden" },
-  suggestionRow: { flexDirection: "row", alignItems: "center", gap: 10, padding: 10, backgroundColor: "#fff" },
+  suggestionRow: { flexDirection: "row", alignItems: "center", gap: 10, padding: 10, backgroundColor: "rgba(255,255,255,0.72)" },
   suggestionDivider: { borderBottomWidth: 1, borderBottomColor: "#eef4f9" },
   suggestionName: { color: UI.ink, fontSize: 14, fontWeight: "700" },
   suggestionPhone: { color: UI.muted, fontSize: 12, marginTop: 1 },
@@ -376,40 +376,40 @@ const styles = StyleSheet.create({
   selectedLead: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: UI.tealSoft, borderRadius: 14, padding: 10 },
   selectedLeadName: { color: UI.ink, fontSize: 15, fontWeight: "800" },
   selectedLeadPhone: { color: UI.sub, fontSize: 12, marginTop: 1 },
-  changeButton: { backgroundColor: "#ffffff", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  changeButton: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
   changeText: { color: UI.teal, fontSize: 12, fontWeight: "800" },
 
-  itemCard: { backgroundColor: "#ffffff", borderRadius: 16, borderWidth: 1, borderColor: UI.line, padding: 12, marginBottom: 10 },
+  itemCard: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: UI.line, padding: 12, marginBottom: 10 },
   itemTop: { flexDirection: "row", alignItems: "center", gap: 8 },
-  itemName: { flex: 1, backgroundColor: "#ffffff", fontSize: 14 },
+  itemName: { flex: 1, backgroundColor: "rgba(255,255,255,0.72)", fontSize: 14 },
   removeButton: { width: 34, height: 34, borderRadius: 17, backgroundColor: UI.redSoft, alignItems: "center", justifyContent: "center" },
   itemBottom: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10 },
-  priceField: { flex: 1, backgroundColor: "#ffffff", fontSize: 14 },
-  stepper: { flexDirection: "row", alignItems: "center", backgroundColor: "#ffffff", borderRadius: 12, borderWidth: 1, borderColor: UI.line },
+  priceField: { flex: 1, backgroundColor: "rgba(255,255,255,0.72)", fontSize: 14 },
+  stepper: { flexDirection: "row", alignItems: "center", backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 12, borderWidth: 1, borderColor: UI.line },
   stepperButton: { width: 32, height: 40, alignItems: "center", justifyContent: "center" },
   stepperValue: { minWidth: 24, textAlign: "center", color: UI.ink, fontSize: 14, fontWeight: "800" },
   lineTotal: { minWidth: 72, textAlign: "right", color: UI.ink, fontSize: 13, fontWeight: "800" },
-  addItemButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 13, borderRadius: 14, borderWidth: 1.5, borderStyle: "dashed", borderColor: UI.line, backgroundColor: "#ffffff" },
+  addItemButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 13, borderRadius: 14, borderWidth: 1.5, borderStyle: "dashed", borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)" },
   addItemText: { color: UI.teal, fontSize: 13, fontWeight: "800" },
 
-  moreHeader: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 18, padding: 14, borderRadius: 16, backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line },
+  moreHeader: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 18, padding: 14, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line },
   moreTitle: { color: UI.ink, fontSize: 14, fontWeight: "800" },
   moreSummary: { color: UI.muted, fontSize: 12, marginTop: 2 },
   moreBody: { paddingHorizontal: 2, paddingBottom: 8 },
 
   presetRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  presetChip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line },
+  presetChip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line },
   presetChipActive: { backgroundColor: UI.teal, borderColor: UI.teal },
   presetText: { color: UI.sub, fontSize: 13, fontWeight: "700" },
   presetTextActive: { color: "#ffffff" },
 
-  bottomBar: { paddingHorizontal: 16, paddingTop: 12, gap: 10, backgroundColor: "#ffffff", borderTopWidth: 1, borderTopColor: UI.line },
+  bottomBar: { paddingHorizontal: 16, paddingTop: 12, gap: 10, backgroundColor: "rgba(255,255,255,0.72)", borderTopWidth: 1, borderTopColor: UI.line },
   totalRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   totalLabel: { color: UI.sub, fontSize: 13, fontWeight: "700" },
   totalBreakdown: { color: UI.muted, fontSize: 11, marginTop: 1 },
   totalValue: { color: UI.ink, fontSize: 26, fontWeight: "900", letterSpacing: -0.5 },
   bottomBarRow: { flexDirection: "row", gap: 10 },
-  draftButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, height: 50, paddingHorizontal: 18, borderRadius: 999, borderWidth: 1.5, borderColor: UI.teal, backgroundColor: "#ffffff" },
+  draftButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, height: 50, paddingHorizontal: 18, borderRadius: 999, borderWidth: 1.5, borderColor: UI.teal, backgroundColor: "rgba(255,255,255,0.72)" },
   draftText: { color: UI.teal, fontSize: 14, fontWeight: "800" },
   sendWrap: { flex: 1 },
   sendButton: { height: 50, borderRadius: 999, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },

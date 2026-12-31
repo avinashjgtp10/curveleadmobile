@@ -16,7 +16,7 @@ import { APP_TOOLS, TOOL_TONES, ToolGroup, AppTool, toolVisible } from "@/naviga
 type IconName = keyof typeof Ionicons.glyphMap;
 
 // Palette of the redesigned More screen: lavender page, white cards, blue accents.
-const UI = { bg: "#eef1fa", line: "#e4e9f3", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", blue: "#2457e6", navy: "#1d4ed8", green: "#0f7b5f", red: "#d6334f" };
+const UI = { bg: "rgba(238,241,250,0.7)", line: "#e4e9f3", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", blue: "#2457e6", navy: "#1d4ed8", green: "#0f7b5f", red: "#d6334f" };
 
 interface Item {
   icon: keyof typeof Ionicons.glyphMap;
@@ -56,7 +56,7 @@ function RowList({ items, onOpen }: { items: Item[]; onOpen: (item: Item) => voi
     <View style={styles.list}>
       {items.map((item, index) => (
         <View key={`${item.href}-${item.label}`}>
-          <Pressable accessibilityRole="button" onPress={() => onOpen(item)} style={({ pressed }) => [styles.row, pressed && { backgroundColor: "#f5f7fd" }]}>
+          <Pressable accessibilityRole="button" onPress={() => onOpen(item)} style={({ pressed }) => [styles.row, pressed && { backgroundColor: "rgba(245,247,253,0.62)" }]}>
             <View style={[styles.rowIcon, { backgroundColor: item.tint.bg }]}><Ionicons name={item.icon} size={16} color={item.tint.fg} /></View>
             <Text style={styles.rowLabel}>{t(item.label)}</Text>
             <Ionicons name="chevron-forward" size={16} color={UI.muted} />
@@ -206,7 +206,7 @@ export default function MoreScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: UI.bg },
-  backButton: { width: 36, height: 36, borderRadius: 10, backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line, alignItems: "center", justifyContent: "center", marginBottom: 14 },
+  backButton: { width: 36, height: 36, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line, alignItems: "center", justifyContent: "center", marginBottom: 14 },
   eyebrow: { color: "#5b6a8c", fontSize: 10, fontFamily: "Inter_700Bold", letterSpacing: 1.4 },
   title: { fontSize: 28, fontFamily: "DMSans_700Bold", color: UI.ink, marginTop: 2, marginBottom: 14 },
 
@@ -215,13 +215,13 @@ const styles = StyleSheet.create({
   profileAvatarText: { color: "#ffffff", fontSize: 18, fontFamily: "Inter_700Bold" },
   profileName: { color: UI.ink, fontSize: 15, fontFamily: "Inter_700Bold" },
   profileSub: { color: UI.sub, fontSize: 11, marginTop: 2 },
-  rolePill: { backgroundColor: "#ffffff", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  rolePill: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
   rolePillText: { color: UI.navy, fontSize: 11, fontFamily: "Inter_700Bold" },
 
   section: { color: "#5b6a8c", fontSize: 10, fontFamily: "Inter_700Bold", letterSpacing: 1.2, marginTop: 20, marginBottom: 8, marginLeft: 2 },
 
-  planCard: { flexDirection: "row", alignItems: "center", padding: 14, borderRadius: 16, backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line, marginBottom: 10 },
-  seatsCard: { padding: 14, borderRadius: 16, backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line },
+  planCard: { flexDirection: "row", alignItems: "center", padding: 14, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line, marginBottom: 10 },
+  seatsCard: { padding: 14, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line },
   cardLabel: { color: UI.sub, fontSize: 11, fontFamily: "Inter_500Medium" },
   planName: { color: UI.ink, fontSize: 17, fontFamily: "DMSans_700Bold", marginTop: 2 },
   cardSub: { color: UI.sub, fontSize: 11, marginTop: 2 },
@@ -237,11 +237,11 @@ const styles = StyleSheet.create({
   agentSub: { color: "rgba(255,255,255,0.85)", fontSize: 11, marginTop: 2 },
 
   toolGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  toolTile: { width: "31.6%", alignItems: "center", paddingVertical: 14, paddingHorizontal: 6, borderRadius: 16, backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line },
+  toolTile: { width: "31.6%", alignItems: "center", paddingVertical: 14, paddingHorizontal: 6, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line },
   toolIcon: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center", marginBottom: 8 },
   toolLabel: { color: UI.ink, fontSize: 11, fontFamily: "Inter_700Bold", textAlign: "center", minHeight: 28 },
 
-  list: { backgroundColor: "#ffffff", borderRadius: 16, borderWidth: 1, borderColor: UI.line, overflow: "hidden" },
+  list: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: UI.line, overflow: "hidden" },
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, paddingHorizontal: 14 },
   rowIcon: { width: 30, height: 30, borderRadius: 9, alignItems: "center", justifyContent: "center" },
   rowLabel: { flex: 1, color: UI.ink, fontSize: 13, fontFamily: "Inter_600SemiBold" },

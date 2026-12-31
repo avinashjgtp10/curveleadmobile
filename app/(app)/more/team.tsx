@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { LightGlassModal as Modal } from "@/components/LightGlass";
 import { ActivityIndicator, Button, Checkbox, Text, TextInput } from "react-native-paper";
 import { router, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -10,7 +11,7 @@ import { colors, radii, spacing } from "@/theme";
 import { KeyboardSafe } from "@/components/KeyboardSafe";
 
 // Palette of the redesigned screen: pale blue page, white cards, deep teal-blue actions.
-const UI = { bg: "#eef4f8", line: "#d6e6f0", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7", green: "#0f7b5f", greenSoft: "#d8f0e5", red: "#d6334f" };
+const UI = { bg: "rgba(238,244,248,0.7)", line: "#d6e6f0", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7", green: "#0f7b5f", greenSoft: "#d8f0e5", red: "#d6334f" };
 
 export default function TeamScreen() {
   const insets = useSafeAreaInsets();
@@ -408,11 +409,11 @@ const styles = StyleSheet.create({
   addButton: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: UI.teal, borderRadius: 999, paddingHorizontal: 16, height: 42 },
   addButtonText: { color: "#ffffff", fontSize: 13, fontFamily: "Inter_700Bold" },
   statsRow: { flexDirection: "row", gap: 10 },
-  statCard: { flex: 1, alignItems: "center", gap: 6, paddingVertical: 14, backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line, borderRadius: 16 },
+  statCard: { flex: 1, alignItems: "center", gap: 6, paddingVertical: 14, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line, borderRadius: 16 },
   statIcon: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   statValue: { color: UI.ink, fontSize: 20, fontFamily: "DMSans_700Bold" },
   statLabel: { color: UI.sub, fontSize: 11 },
-  card: { backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line, borderRadius: 16, padding: 14 },
+  card: { backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line, borderRadius: 16, padding: 14 },
   sectionTopRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 6 },
   sectionTitle: { color: UI.ink, fontSize: 14, fontFamily: "DMSans_700Bold" },
   newTeam: { color: UI.teal, fontSize: 12, fontFamily: "Inter_700Bold" },
@@ -425,12 +426,12 @@ const styles = StyleSheet.create({
   memberName: { color: UI.ink, fontSize: 14, fontFamily: "Inter_700Bold" },
   memberMeta: { color: UI.sub, fontSize: 11, marginTop: 2 },
   memberBadges: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 6 },
-  roleBadge: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, backgroundColor: "#e9eef4" },
+  roleBadge: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, backgroundColor: "rgba(233,238,244,0.62)" },
   roleBadgeAdmin: { backgroundColor: "#dfe4fb" },
   roleBadgeText: { fontSize: 10, fontFamily: "Inter_600SemiBold", color: "#475569" },
   status: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
   activeStatus: { backgroundColor: UI.greenSoft },
-  inactiveStatus: { backgroundColor: "#e9eef4" },
+  inactiveStatus: { backgroundColor: "rgba(233,238,244,0.62)" },
   statusText: { fontSize: 10, fontFamily: "Inter_700Bold" },
   activeStatusText: { color: UI.green },
   inactiveStatusText: { color: "#475569" },
@@ -451,11 +452,11 @@ const styles = StyleSheet.create({
   modalHeader: { minHeight: 62, paddingHorizontal: spacing.lg, borderBottomWidth: 1, borderBottomColor: UI.line, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   modalTitle: { color: UI.ink, fontSize: 16, fontFamily: "DMSans_700Bold" },
   modalActions: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.md },
-  cancelButton: { flex: 1, borderColor: UI.line, borderRadius: 999, backgroundColor: "#ffffff" },
+  cancelButton: { flex: 1, borderColor: UI.line, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.72)" },
   sendButton: { flex: 1, borderRadius: 999 },
   teamModal: { width: "100%", maxWidth: 385, alignSelf: "center", backgroundColor: "#ffffff", borderRadius: 20, overflow: "hidden" },
   teamModalBody: { padding: spacing.lg, paddingTop: spacing.md },
   fieldLabel: { color: UI.ink, fontSize: 12, fontFamily: "Inter_700Bold", marginBottom: 7 },
   waWarning: { color: UI.red, fontSize: 12, marginBottom: spacing.sm },
-  teamNameInput: { height: 43, backgroundColor: colors.surface },
+  teamNameInput: { height: 43, backgroundColor: "rgba(255,255,255,0.72)" },
 });

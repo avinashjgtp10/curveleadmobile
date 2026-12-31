@@ -198,8 +198,8 @@ export default function SalesCoachingScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  header: { backgroundColor: colors.surface },
+  screen: { flex: 1, backgroundColor: "rgba(255,255,255,0.7)" },
+  header: { backgroundColor: "rgba(255,255,255,0.72)" },
   headerTitle: { fontSize: 16, fontWeight: "700" },
   state: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 30 },
   errorText: { color: colors.danger, fontSize: 13, textAlign: "center" },

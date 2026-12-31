@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Keyboard, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Keyboard, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { LightGlassModal as Modal } from "@/components/LightGlass";
 import { ActivityIndicator, Button, Text, TextInput } from "react-native-paper";
 import axios from "axios";
 import { Ionicons } from "@expo/vector-icons";
@@ -235,8 +236,8 @@ export function LeadActivitySheet({ type, leadId, leadName, onClose, onSaved }: 
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#f0f6fa" },
-  header: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, paddingHorizontal: 16, paddingBottom: 8, backgroundColor: "#ffffff", borderBottomWidth: 1, borderBottomColor: LINE },
+  screen: { flex: 1, backgroundColor: "rgba(240,246,250,0.7)" },
+  header: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, paddingHorizontal: 16, paddingBottom: 8, backgroundColor: "rgba(255,255,255,0.72)", borderBottomWidth: 1, borderBottomColor: LINE },
   headerButton: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
   headerIcon: { width: 34, height: 34, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   title: { color: "#0f172a", fontSize: 16, fontFamily: "DMSans_700Bold" },
@@ -246,19 +247,19 @@ const styles = StyleSheet.create({
   label: { color: "#0f172a", fontSize: 12, fontFamily: "Inter_700Bold", marginTop: 14, marginBottom: 6 },
   required: { color: "#d6334f" },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 13, paddingVertical: 9, borderRadius: 999, borderWidth: 1, borderColor: LINE, backgroundColor: "#ffffff" },
+  chip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 13, paddingVertical: 9, borderRadius: 999, borderWidth: 1, borderColor: LINE, backgroundColor: "rgba(255,255,255,0.72)" },
   chipActive: { backgroundColor: TEAL, borderColor: TEAL },
   chipText: { color: "#0f172a", fontSize: 13, fontWeight: "700" },
   chipTextActive: { color: "#ffffff" },
-  field: { marginTop: 14, backgroundColor: "#ffffff" },
+  field: { marginTop: 14, backgroundColor: "rgba(255,255,255,0.72)" },
   outline: { borderRadius: 10 },
   multiline: { minHeight: 90 },
   toggleRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 16, marginBottom: 10 },
   toggleText: { color: "#0f172a", fontSize: 13, fontWeight: "700" },
   errorBox: { flexDirection: "row", alignItems: "center", gap: 8, padding: 10, marginTop: 10, borderRadius: 10, backgroundColor: colors.dangerSoft },
   errorText: { flex: 1, color: colors.danger, fontSize: 12, fontWeight: "700" },
-  bottomBar: { flexDirection: "row", gap: 10, paddingHorizontal: 16, paddingTop: 10, backgroundColor: "#f0f6fa", borderTopWidth: 1, borderTopColor: LINE },
-  cancel: { width: 110, borderColor: LINE, borderRadius: 999, backgroundColor: "#ffffff" },
+  bottomBar: { flexDirection: "row", gap: 10, paddingHorizontal: 16, paddingTop: 10, backgroundColor: "rgba(240,246,250,0.62)", borderTopWidth: 1, borderTopColor: LINE },
+  cancel: { width: 110, borderColor: LINE, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.72)" },
   save: { flex: 1, borderRadius: 999 },
   buttonContent: { height: 44 },
 });

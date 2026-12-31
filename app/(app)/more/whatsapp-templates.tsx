@@ -11,7 +11,7 @@ import {
 } from "@/api/whatsappTemplates";
 
 // Pale lavender page, white cards with soft borders, indigo actions.
-const UI = { bg: "#f4f5fb", line: "#dfe2f0", ink: "#14172e", sub: "#5b6280", muted: "#8b91ab", accent: "#4b45e0", accentSoft: "#e8e9fb", track: "#e8eaf4", chip: "#eceef6" };
+const UI = { bg: "rgba(244,245,251,0.7)", line: "#dfe2f0", ink: "#14172e", sub: "#5b6280", muted: "#8b91ab", accent: "#4b45e0", accentSoft: "#e8e9fb", track: "#e8eaf4", chip: "#eceef6" };
 
 // Shows {{1}}-style variables as small highlighted tokens inside the template text.
 function BodyText({ text }: { text: string }) {
@@ -328,22 +328,22 @@ export default function WhatsAppTemplatesScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: UI.bg },
   header: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, paddingBottom: 8, backgroundColor: UI.bg },
-  headerButton: { width: 36, height: 36, borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center" },
+  headerButton: { width: 36, height: 36, borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", alignItems: "center", justifyContent: "center" },
   headerAdd: { backgroundColor: UI.accent, borderColor: UI.accent },
   headerTitle: { flex: 1, color: UI.ink, fontSize: 16, fontWeight: "800" },
   filterRow: { paddingHorizontal: 14, paddingTop: 2, paddingBottom: 8, gap: 8 },
   segmented: { flexDirection: "row", backgroundColor: UI.track, borderRadius: 12, padding: 3 },
   segOption: { flex: 1, height: 30, alignItems: "center", justifyContent: "center", borderRadius: 9, paddingHorizontal: 2 },
-  segOptionActive: { backgroundColor: "#ffffff" },
+  segOptionActive: { backgroundColor: "rgba(255,255,255,0.72)" },
   segText: { color: UI.sub, fontSize: 12, fontWeight: "600" },
   segTextActive: { color: UI.ink, fontWeight: "800" },
-  searchBox: { flexDirection: "row", alignItems: "center", gap: 8, height: 38, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff" },
+  searchBox: { flexDirection: "row", alignItems: "center", gap: 8, height: 38, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)" },
   searchInput: { flex: 1, color: UI.ink, fontSize: 13, paddingVertical: 0 },
   state: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 30 },
   errorText: { color: colors.danger, fontSize: 13, textAlign: "center" },
   content: { paddingHorizontal: 14, paddingTop: 4 },
 
-  card: { backgroundColor: "#ffffff", borderRadius: 16, borderWidth: 1, borderColor: UI.line, padding: 12, marginBottom: 10 },
+  card: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: UI.line, padding: 12, marginBottom: 10 },
   cardTopRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   cardName: { flex: 1, color: UI.ink, fontSize: 14, fontWeight: "800" },
   statusPill: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
   emptyTitle: { color: colors.text, fontSize: 15, fontWeight: "800", marginTop: 14 },
   emptyText: { color: colors.textMuted, fontSize: 12, marginTop: 4, textAlign: "center" },
 
-  field: { marginBottom: 8, backgroundColor: "#fff", fontSize: 13 },
+  field: { marginBottom: 8, backgroundColor: "rgba(255,255,255,0.72)", fontSize: 13 },
   textarea: { minHeight: 80 },
   label: { color: colors.text, fontSize: 11, fontWeight: "700", marginTop: 2, marginBottom: 6 },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 10 },

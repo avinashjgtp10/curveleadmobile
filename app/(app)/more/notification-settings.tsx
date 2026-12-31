@@ -25,13 +25,13 @@ const PUSH_STATE_LABEL: Record<PushStatus["state"], string> = {
 };
 
 // Same palette as Reports: pale blue page, white cards with soft blue borders, deep teal-blue actions.
-const UI = { bg: "#f0f6fa", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7" };
+const UI = { bg: "rgba(240,246,250,0.7)", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7" };
 
 const PHONE_STATUS: Record<NotificationPermission, { icon: keyof typeof Ionicons.glyphMap; title: string; hint: string; tone: string; bg: string }> = {
   granted: { icon: "notifications", title: "Phone notifications are on", hint: "Alerts will pop up on this phone.", tone: colors.success, bg: colors.successSoft },
   denied: { icon: "notifications-off", title: "Phone notifications are off", hint: "Turn them on in your phone settings to get alerts here.", tone: colors.danger, bg: colors.dangerSoft },
   undetermined: { icon: "notifications-outline", title: "Phone notifications not set up", hint: "Allow notifications to get alerts on this phone.", tone: UI.teal, bg: UI.tealSoft },
-  unsupported: { icon: "phone-portrait-outline", title: "Phone alerts unavailable here", hint: "They need the installed CurveLead app on a real phone, not Expo Go or the web.", tone: colors.textMuted, bg: "#f1f5f9" },
+  unsupported: { icon: "phone-portrait-outline", title: "Phone alerts unavailable here", hint: "They need the installed CurveLead app on a real phone, not Expo Go or the web.", tone: colors.textMuted, bg: "rgba(241,245,249,0.7)" },
 };
 
 // push.ts reads this copy to decide whether to show on-device alerts, so the switches must be mirrored here.
@@ -345,14 +345,14 @@ const styles = StyleSheet.create({
   content: { padding: 16, gap: 12 },
   loading: { paddingVertical: 40, alignItems: "center" },
   phoneCard: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 16, borderWidth: 1, borderColor: UI.line, padding: 14 },
-  pushCard: { backgroundColor: "#ffffff", borderRadius: 16, borderWidth: 1, borderColor: UI.line, padding: 12 },
-  phoneIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center" },
+  pushCard: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: UI.line, padding: 12 },
+  phoneIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.72)", alignItems: "center", justifyContent: "center" },
   phoneTitle: { fontSize: 14, fontWeight: "800" },
   phoneHint: { color: UI.sub, fontSize: 12, lineHeight: 17, marginTop: 2 },
   phoneAction: { color: UI.teal, fontSize: 12, fontWeight: "800", marginTop: 6 },
   sectionTitle: { color: UI.muted, fontSize: 11, fontWeight: "800", letterSpacing: 0.6, marginTop: 4 },
   list: { gap: 10 },
-  item: { backgroundColor: "#ffffff", borderRadius: 16, borderWidth: 1, borderColor: UI.line, paddingHorizontal: 14, paddingVertical: 4 },
+  item: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: UI.line, paddingHorizontal: 14, paddingVertical: 4 },
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 },
   rowTitle: { color: UI.ink, fontSize: 14, fontWeight: "700" },
   rowDesc: { color: UI.sub, fontSize: 12, lineHeight: 16, marginTop: 2 },
@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
   note: { flexDirection: "row", alignItems: "flex-start", gap: 6, paddingHorizontal: 2, marginTop: 4 },
   noteText: { flex: 1, color: UI.muted, fontSize: 11, lineHeight: 15 },
   footer: { flexDirection: "row", gap: 10, paddingHorizontal: 16, paddingTop: 12, backgroundColor: UI.bg, borderTopWidth: 1, borderTopColor: UI.line },
-  cancelButton: { flex: 1, borderRadius: 14, borderWidth: 1, borderColor: UI.line, paddingVertical: 13, alignItems: "center", backgroundColor: "#ffffff" },
+  cancelButton: { flex: 1, borderRadius: 14, borderWidth: 1, borderColor: UI.line, paddingVertical: 13, alignItems: "center", backgroundColor: "rgba(255,255,255,0.72)" },
   cancelText: { color: UI.ink, fontSize: 14, fontWeight: "700" },
   saveButton: { flex: 1, backgroundColor: UI.teal, borderRadius: 14, paddingVertical: 13, alignItems: "center" },
   saveDisabled: { opacity: 0.45 },

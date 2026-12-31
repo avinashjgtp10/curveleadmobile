@@ -1,8 +1,9 @@
 import { IconBell } from "@/components/ReferenceIcons";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
-  Alert, Keyboard, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions,
+  Alert, Keyboard, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions,
 } from "react-native";
+import { LightGlassModal as Modal } from "@/components/LightGlass";
 import { ActivityIndicator, Button } from "react-native-paper";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
@@ -63,7 +64,7 @@ const SOURCE_LOOK: Record<string, SourceLook> = {
   import: { icon: "cloud-upload", color: "#0369a1", bg: "#e0f2fe", label: "Imported" },
   api: { icon: "code-slash", color: "#475569", bg: "#e2e8f0", label: "API" },
 };
-const DEFAULT_SOURCE_LOOK: SourceLook = { icon: "help-circle", color: "#64748b", bg: "#eef2f6" };
+const DEFAULT_SOURCE_LOOK: SourceLook = { icon: "help-circle", color: "#64748b", bg: "rgba(238,242,246,0.7)" };
 
 // Sources are stored in different spellings ("WhatsApp", "whatsapp_inbound", "Meta Lead Ads"...),
 // so match on what the name contains instead of needing an exact key.
@@ -88,7 +89,7 @@ interface LeadSourceRow { source: string; leads: number; won: number; conversion
 
 // The dashboard's palette: soft grey-green page, white cards, dark green revenue card, blue actions.
 const UI = {
-  bg: "#f1f4f2", line: "#e4e9e6", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8",
+  bg: "rgba(241,244,242,0.7)", line: "#e4e9e6", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8",
   green: "#0f7b5f", greenDark: "#0f4d3f", greenMid: "#1b6b58", blue: "#2457e6", red: "#d6334f",
 };
 
@@ -844,7 +845,7 @@ export default function DashboardScreen() {
   );
 }
 
-const CARD = { backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line, borderRadius: 16 } as const;
+const CARD = { backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line, borderRadius: 16 } as const;
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: UI.bg },
@@ -873,9 +874,9 @@ const styles = StyleSheet.create({
   searchRow: { ...CARD, flexDirection: "row", alignItems: "center", gap: 10, marginHorizontal: 16, marginBottom: 12, paddingHorizontal: 14, height: 44, borderRadius: 12 },
   searchPlaceholder: { color: UI.muted, fontSize: 13, fontFamily: "Inter_400Regular" },
 
-  searchScreen: { flex: 1, backgroundColor: colors.background },
+  searchScreen: { flex: 1, backgroundColor: "rgba(255,255,255,0.7)" },
   searchModalRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 12 },
-  searchModalInputWrap: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: colors.surface, borderRadius: 12, borderWidth: 1, borderColor: UI.line, paddingHorizontal: 12 },
+  searchModalInputWrap: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 12, borderWidth: 1, borderColor: UI.line, paddingHorizontal: 12 },
   searchModalInput: { flex: 1, color: colors.text, fontSize: 14, paddingVertical: 0, height: 46 },
   searchModalCancel: { color: UI.blue, fontSize: 14, fontFamily: "Inter_700Bold" },
   searchResults: { paddingHorizontal: 16, paddingBottom: 24, gap: 4 },
@@ -958,7 +959,7 @@ const styles = StyleSheet.create({
   memberStatValue: { fontSize: 11, fontFamily: "Inter_700Bold", marginTop: 1 },
 
   attentionCard: { flexDirection: "row", alignItems: "center", gap: 10, marginHorizontal: 16, marginBottom: 16, padding: 12, borderRadius: 14, backgroundColor: "#fdecef", borderWidth: 1, borderColor: "#f6c8d0" },
-  attentionCalm: { backgroundColor: "#e8f6ef", borderColor: "#bfe3d2" },
+  attentionCalm: { backgroundColor: "rgba(232,246,239,0.62)", borderColor: "#bfe3d2" },
   attentionIcon: { width: 30, height: 30, borderRadius: 9, alignItems: "center", justifyContent: "center", backgroundColor: colors.danger },
   attentionCopy: { flex: 1 },
   attentionTitle: { color: "#b4233f", fontSize: 12, fontFamily: "Inter_700Bold" },

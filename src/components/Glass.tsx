@@ -20,7 +20,7 @@ export function GradientNumber({ value, tone = "sky" }: { value: string; tone?: 
 }
 
 export function GlassBackground({ login = false }: { login?: boolean }) {
-  return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#FFFFFF" }]} />;
+  return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(255,255,255,0.72)" }]} />;
 }
 
 export function GradientIcon({ children, tone = "sky", size = 40, style }: ViewProps & { tone?: GradientName; size?: number }) {
@@ -34,7 +34,7 @@ export function CurveLeadLogo() {
 }
 
 export const glass = {
-  backgroundColor: "#FFFFFF", borderWidth: 1,
+  backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1,
   borderColor: "#bae6fd", borderRadius: 16,
   boxShadow: "0 10px 15px -3px rgba(186,230,253,0.25), 0 4px 6px -4px rgba(186,230,253,0.25)",
 } as const;

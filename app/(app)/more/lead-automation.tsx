@@ -14,7 +14,7 @@ import {
 
 
 // The add forms' palette: pale blue page, white cards with soft blue borders, deep teal-blue actions.
-const UI = { bg: "#f3f6fc", line: "#d3def2", ink: "#0f1f3d", sub: "#5a6b85", muted: "#8b97ad", teal: "#1d4fd8", tealSoft: "#e1ebfc", red: "#d6334f", redSoft: "#fdecef", amber: "#c2710c", amberSoft: "#fde9c9", green: "#0f7b5f", greenSoft: "#d8f0e5", track: "#e4ecf3" };
+const UI = { bg: "rgba(243,246,252,0.7)", line: "#d3def2", ink: "#0f1f3d", sub: "#5a6b85", muted: "#8b97ad", teal: "#1d4fd8", tealSoft: "#e1ebfc", red: "#d6334f", redSoft: "#fdecef", amber: "#c2710c", amberSoft: "#fde9c9", green: "#0f7b5f", greenSoft: "#d8f0e5", track: "#e4ecf3" };
 const PAGE_SIZE = 25;
 
 type StatusKey = "" | "In Progress" | "Converted" | "Lost" | "Cancelled" | "Not Enrolled";
@@ -33,7 +33,7 @@ const STATUS_STYLE: Record<AutomationStatus, { color: string; bg: string }> = {
   "Not Enrolled": { color: "#4a5a75", bg: "#e6eaf2" },
   "In Progress": { color: "#1d4fd8", bg: "#e1ebfc" },
   Completed: { color: "#0f766e", bg: "#ccfbf1" },
-  Cancelled: { color: "#6b7280", bg: "#f3f4f6" },
+  Cancelled: { color: "#6b7280", bg: "rgba(243,244,246,0.7)" },
   Converted: { color: "#0f6b57", bg: "#d9efe8" },
   Lost: { color: "#b3173a", bg: "#fde3e8" },
 };
@@ -409,17 +409,17 @@ const styles = StyleSheet.create({
 
   segment: { flexDirection: "row", backgroundColor: "#e3e9f5", borderRadius: 16, padding: 4, marginTop: 16 },
   segmentButton: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, height: 40, borderRadius: 11 },
-  segmentActive: { backgroundColor: "#ffffff", shadowColor: "#0f172a", shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+  segmentActive: { backgroundColor: "rgba(255,255,255,0.72)", shadowColor: "#0f172a", shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
   segmentText: { color: UI.sub, fontSize: 14, fontWeight: "700" },
   segmentTextActive: { color: UI.teal, fontWeight: "800" },
 
   statsRow: { flexDirection: "row", gap: 8, marginTop: 14 },
-  statTile: { flex: 1, borderRadius: 18, borderWidth: 1.5, borderColor: UI.line, backgroundColor: "#ffffff", paddingVertical: 12, paddingHorizontal: 6, alignItems: "center" },
+  statTile: { flex: 1, borderRadius: 18, borderWidth: 1.5, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", paddingVertical: 12, paddingHorizontal: 6, alignItems: "center" },
   statIcon: { width: 34, height: 34, borderRadius: 11, alignItems: "center", justifyContent: "center" },
   statValue: { color: UI.ink, fontSize: 18, fontWeight: "900", marginTop: 8 },
   statLabel: { color: UI.sub, fontSize: 12, fontWeight: "600", marginTop: 1 },
 
-  searchBox: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#ffffff", borderRadius: 18, borderWidth: 1, borderColor: UI.line, paddingLeft: 14, paddingRight: 12, minHeight: 48, marginTop: 14 },
+  searchBox: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 18, borderWidth: 1, borderColor: UI.line, paddingLeft: 14, paddingRight: 12, minHeight: 48, marginTop: 14 },
   searchField: { flex: 1, backgroundColor: "transparent", fontSize: 14 },
 
   statusSegment: { flexDirection: "row", backgroundColor: "#e3e9f5", borderRadius: 16, padding: 4, marginTop: 14 },
@@ -431,7 +431,7 @@ const styles = StyleSheet.create({
   stepPanelLabel: { color: UI.sub, fontSize: 12, fontWeight: "800", letterSpacing: 0.8, marginBottom: 8 },
   stepPanelRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   stepChip: { flexGrow: 1, flexBasis: "45%", minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingHorizontal: 12, borderRadius: 14, backgroundColor: UI.tealSoft, borderWidth: 1, borderColor: UI.line },
-  stepChipActive: { backgroundColor: "#ffffff", borderColor: "#ffffff" },
+  stepChipActive: { backgroundColor: "rgba(255,255,255,0.72)", borderColor: "#ffffff" },
   stepChipText: { color: UI.sub, fontSize: 14, fontWeight: "700" },
   stepChipTextActive: { color: UI.teal, fontWeight: "800" },
 
@@ -445,8 +445,8 @@ const styles = StyleSheet.create({
   errorBanner: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#fee2e2", borderRadius: 12, padding: 10 },
   errorBannerText: { flex: 1, color: "#b91c1c", fontSize: 12 },
   errorBannerRetry: { color: "#b91c1c", fontSize: 12, fontWeight: "800" },
-  leadCard: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#ffffff", borderRadius: 20, borderWidth: 1, borderColor: UI.line, padding: 14 },
-  pressed: { backgroundColor: "#ffffff" },
+  leadCard: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 20, borderWidth: 1, borderColor: UI.line, padding: 14 },
+  pressed: { backgroundColor: "rgba(255,255,255,0.72)" },
   leadAvatar: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center" },
   leadAvatarText: { fontSize: 18, fontWeight: "900" },
   leadBody: { flex: 1, minWidth: 0 },
@@ -459,7 +459,7 @@ const styles = StyleSheet.create({
   optOutText: { color: "#b91c1c", fontSize: 10, fontWeight: "800" },
   statusPill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
   statusText: { fontSize: 11, fontWeight: "800" },
-  loadMore: { alignItems: "center", justifyContent: "center", height: 46, borderRadius: 14, borderWidth: 1.5, borderColor: UI.line, backgroundColor: "#ffffff" },
+  loadMore: { alignItems: "center", justifyContent: "center", height: 46, borderRadius: 14, borderWidth: 1.5, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)" },
   loadMoreText: { color: UI.teal, fontSize: 14, fontWeight: "800" },
 
   center: { minHeight: 200, alignItems: "center", justifyContent: "center", paddingHorizontal: 24, gap: 6 },
@@ -472,8 +472,8 @@ const styles = StyleSheet.create({
   settingsHint: { color: UI.sub, fontSize: 12, backgroundColor: "#fff7ed", borderRadius: 12, padding: 10 },
   groupTitle: { color: UI.ink, fontSize: 20, fontWeight: "800" },
   groupHint: { color: UI.sub, fontSize: 14, marginTop: -6 },
-  noneText: { color: UI.muted, fontSize: 13, textAlign: "center", paddingVertical: 14, backgroundColor: "#ffffff", borderRadius: 14 },
-  settingCard: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#ffffff", borderRadius: 20, borderWidth: 1, borderColor: UI.line, padding: 14 },
+  noneText: { color: UI.muted, fontSize: 13, textAlign: "center", paddingVertical: 14, backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 14 },
+  settingCard: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 20, borderWidth: 1, borderColor: UI.line, padding: 14 },
   settingIcon: { width: 42, height: 42, borderRadius: 13, alignItems: "center", justifyContent: "center" },
   settingTitle: { color: UI.ink, fontSize: 14, fontWeight: "800" },
   settingDescription: { color: UI.sub, fontSize: 12, lineHeight: 17, marginTop: 2 },

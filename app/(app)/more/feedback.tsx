@@ -11,7 +11,7 @@ import { FeedbackType, sendFeedback } from "@/api/feedback";
 import { useKeyboardHeight } from "@/hooks/useKeyboardHeight";
 
 // Pale lavender page, white cards with soft borders, indigo actions.
-const UI = { bg: "#f4f5fb", line: "#dfe2f0", ink: "#14172e", sub: "#5b6280", muted: "#8b91ab", accent: "#4b45e0", accentSoft: "#e8e9fb", red: "#b3173a" };
+const UI = { bg: "rgba(244,245,251,0.7)", line: "#dfe2f0", ink: "#14172e", sub: "#5b6280", muted: "#8b91ab", accent: "#4b45e0", accentSoft: "#e8e9fb", red: "#b3173a" };
 
 const MAX_MESSAGE = 1000;
 
@@ -104,7 +104,7 @@ ${user?.name || ""} ${user?.email || ""}`.trim();
               const active = type === item.key;
               return (
                 <Pressable key={item.key} style={[styles.typeTile, active && { borderColor: item.color, backgroundColor: item.bg }]} onPress={() => setType(item.key)}>
-                  <View style={[styles.typeIcon, { backgroundColor: active ? "#ffffff" : item.bg }]}><Ionicons name={item.icon} size={18} color={item.color} /></View>
+                  <View style={[styles.typeIcon, { backgroundColor: active ? "rgba(255,255,255,0.72)" : item.bg }]}><Ionicons name={item.icon} size={18} color={item.color} /></View>
                   <Text style={[styles.typeLabel, active && { color: item.color }]}>{item.label}</Text>
                 </Pressable>
               );
@@ -149,7 +149,7 @@ ${user?.name || ""} ${user?.email || ""}`.trim();
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: UI.bg },
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingBottom: 8, backgroundColor: UI.bg },
-  headerButton: { width: 36, height: 36, borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center" },
+  headerButton: { width: 36, height: 36, borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", alignItems: "center", justifyContent: "center" },
   headerTitle: { flex: 1, color: UI.ink, fontSize: 24, fontWeight: "800" },
   content: { paddingHorizontal: 14, paddingTop: 2, gap: 2 },
   intro: { color: UI.sub, fontSize: 13, lineHeight: 19, marginBottom: 2 },
@@ -158,15 +158,15 @@ const styles = StyleSheet.create({
   optional: { color: UI.sub, fontSize: 12, fontWeight: "600" },
 
   typeRow: { flexDirection: "row", gap: 10 },
-  typeTile: { flex: 1, alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 12, paddingHorizontal: 6, borderRadius: 16, borderWidth: 2, borderColor: UI.line, backgroundColor: "#ffffff" },
+  typeTile: { flex: 1, alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 12, paddingHorizontal: 6, borderRadius: 16, borderWidth: 2, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)" },
   typeIcon: { width: 34, height: 34, borderRadius: 11, alignItems: "center", justifyContent: "center" },
   typeLabel: { color: UI.ink, fontSize: 14, fontWeight: "800" },
 
-  ratingCard: { backgroundColor: "#ffffff", borderRadius: 16, borderWidth: 1, borderColor: UI.line, paddingVertical: 10, paddingHorizontal: 14, flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12 },
+  ratingCard: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: UI.line, paddingVertical: 10, paddingHorizontal: 14, flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12 },
   starRow: { flexDirection: "row", gap: 8 },
   ratingText: { color: UI.sub, fontSize: 13, fontWeight: "700" },
 
-  inputBox: { minHeight: 120, borderRadius: 16, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", paddingHorizontal: 14, paddingVertical: 6 },
+  inputBox: { minHeight: 120, borderRadius: 16, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 14, paddingVertical: 6 },
   inputError: { borderColor: UI.red },
   inputText: { color: UI.ink, fontSize: 14, minHeight: 106, paddingVertical: 8 },
   counterRow: { flexDirection: "row", justifyContent: "space-between", marginTop: 6 },

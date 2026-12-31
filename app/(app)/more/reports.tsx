@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, TextInput as RNTextInput, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, TextInput as RNTextInput, View } from "react-native";
+import { LightGlassModal as Modal } from "@/components/LightGlass";
 import { ActivityIndicator, Button, Text } from "react-native-paper";
 import axios from "axios";
 import { router } from "expo-router";
@@ -17,7 +18,7 @@ import {
 
 
 // The add forms' palette: pale blue page, white cards with soft blue borders, deep teal-blue actions.
-const UI = { bg: "#f0f6fa", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7", track: "#e1eef7", won: "#0f7b5f", red: "#d6334f", redSoft: "#fdecef" };
+const UI = { bg: "rgba(240,246,250,0.7)", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7", track: "#e1eef7", won: "#0f7b5f", red: "#d6334f", redSoft: "#fdecef" };
 const TABS = [
   { id: "overview", label: "Overview" },
   { id: "funnel", label: "Funnel" },
@@ -657,10 +658,10 @@ const styles = StyleSheet.create({
   errorText: { color: UI.sub, textAlign: "center" },
 
   periodWrap: { minWidth: 130, alignItems: "flex-end" },
-  periodField: { flexDirection: "row", alignItems: "center", gap: 6, height: 36, borderWidth: 1, borderColor: UI.line, borderRadius: 999, paddingHorizontal: 12, backgroundColor: "#ffffff" },
+  periodField: { flexDirection: "row", alignItems: "center", gap: 6, height: 36, borderWidth: 1, borderColor: UI.line, borderRadius: 999, paddingHorizontal: 12, backgroundColor: "rgba(255,255,255,0.72)" },
   periodFieldText: { color: UI.ink, fontSize: 12, fontWeight: "700" },
   periodBackdrop: { flex: 1, backgroundColor: "rgba(15, 23, 42, 0.35)", justifyContent: "center", alignItems: "center", padding: 16 },
-  periodPanel: { backgroundColor: "#ffffff", borderRadius: 14, minWidth: 200, paddingVertical: 4, overflow: "hidden" },
+  periodPanel: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 14, minWidth: 200, paddingVertical: 4, overflow: "hidden" },
   periodItem: { paddingHorizontal: 14, paddingVertical: 10 },
   periodItemText: { color: UI.ink, fontSize: 13 },
   periodItemTextSelected: { color: UI.teal, fontWeight: "700" },
@@ -672,12 +673,12 @@ const styles = StyleSheet.create({
   tabChipTextActive: { color: "#fff" },
 
   statsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 14 },
-  statCard: { width: "47%", backgroundColor: "#ffffff", borderRadius: 16, borderWidth: 1, borderColor: UI.line, padding: 14 },
+  statCard: { width: "47%", backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: UI.line, padding: 14 },
   statIcon: { width: 36, height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center", marginBottom: 10 },
   statLabel: { color: UI.sub, fontSize: 11 },
   statValue: { color: UI.ink, fontSize: 17, fontWeight: "800", marginTop: 2 },
 
-  card: { backgroundColor: "#ffffff", borderRadius: 16, borderWidth: 1, borderColor: UI.line, padding: 16, marginBottom: 14 },
+  card: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: UI.line, padding: 16, marginBottom: 14 },
   cardTitle: { color: UI.ink, fontSize: 14, fontWeight: "700", marginBottom: 12 },
   emptyText: { color: UI.muted, textAlign: "center", paddingVertical: 20, fontSize: 12 },
 

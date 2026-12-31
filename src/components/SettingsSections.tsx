@@ -572,7 +572,7 @@ export function DeveloperSection() {
           <View key={hook.id} style={styles.ruleCard}>
             <Text style={styles.ruleName} numberOfLines={2}>{hook.url}</Text>
             <View style={styles.ruleActions}>
-              <View style={[styles.statusPill, { backgroundColor: hook.active ? "#dcfce7" : "#eef2f6" }]}><Text style={[styles.statusText, { color: hook.active ? "#15803d" : "#64748b" }]}>{hook.active ? "Active" : "Disabled"}</Text></View>
+              <View style={[styles.statusPill, { backgroundColor: hook.active ? "#dcfce7" : "rgba(238,242,246,0.62)" }]}><Text style={[styles.statusText, { color: hook.active ? "#15803d" : "#64748b" }]}>{hook.active ? "Active" : "Disabled"}</Text></View>
               <View style={{ flex: 1 }} />
               {hook.active && isAdmin ? <Pressable onPress={() => disable(hook)}><Text style={styles.removeText}>Disable</Text></Pressable> : null}
             </View>
@@ -596,24 +596,24 @@ const styles = StyleSheet.create({
   noteBox: { color: colors.textSecondary, fontSize: 12, backgroundColor: "#fff7ed", borderRadius: 12, padding: 10, marginTop: 8 },
   savedText: { color: "#15803d", fontSize: 13, fontWeight: "800", textAlign: "center" },
 
-  box: { backgroundColor: "#ffffff", borderRadius: 20, borderWidth: 1, borderColor: UI.line, padding: 14 },
+  box: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 20, borderWidth: 1, borderColor: UI.line, padding: 14 },
   cardTitle: { color: colors.text, fontSize: 16, fontWeight: "900" },
   label: { color: UI.ink, fontSize: 12, fontWeight: "700" },
   hint: { color: colors.textMuted, fontSize: 12, lineHeight: 17, marginTop: 2 },
   headRow: { flexDirection: "row", alignItems: "center", gap: 10 },
 
-  input: { minHeight: 46, borderRadius: 10, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", paddingHorizontal: 14, justifyContent: "center" },
+  input: { minHeight: 46, borderRadius: 10, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 14, justifyContent: "center" },
   inputText: { color: colors.text, fontSize: 14, paddingVertical: 8 },
 
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { paddingHorizontal: 13, paddingVertical: 8, borderRadius: 999, backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line, maxWidth: "100%" },
+  chip: { paddingHorizontal: 13, paddingVertical: 8, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line, maxWidth: "100%" },
   chipActive: { backgroundColor: UI.teal, borderColor: UI.teal },
   chipText: { color: colors.textSecondary, fontSize: 13, fontWeight: "700", textTransform: "capitalize" },
   chipTextActive: { color: "#fff" },
 
   segment: { flexDirection: "row", backgroundColor: UI.tealSoft, borderRadius: 12, padding: 3 },
   segmentButton: { flex: 1, alignItems: "center", justifyContent: "center", height: 36, borderRadius: 10 },
-  segmentActive: { backgroundColor: "#fff" },
+  segmentActive: { backgroundColor: "rgba(255,255,255,0.72)" },
   segmentText: { color: colors.textSecondary, fontSize: 13, fontWeight: "700" },
   segmentTextActive: { color: UI.teal },
 
@@ -624,7 +624,7 @@ const styles = StyleSheet.create({
 
   addButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, alignSelf: "flex-start", marginTop: 12, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, backgroundColor: UI.tealSoft },
   addText: { color: UI.teal, fontSize: 13, fontWeight: "800" },
-  ruleCard: { marginTop: 12, padding: 12, borderRadius: 16, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff" },
+  ruleCard: { marginTop: 12, padding: 12, borderRadius: 16, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)" },
   ruleTop: { flexDirection: "row", alignItems: "center", gap: 10 },
   ruleName: { color: colors.text, fontSize: 14, fontWeight: "800" },
   ruleActions: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 },
@@ -633,7 +633,7 @@ const styles = StyleSheet.create({
   noneText: { color: colors.textMuted, fontSize: 13, textAlign: "center", paddingVertical: 16 },
   switchRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 14 },
 
-  code: { color: colors.text, fontSize: 12, backgroundColor: "#ffffff", borderRadius: 10, padding: 10, marginTop: 8, overflow: "hidden" },
+  code: { color: colors.text, fontSize: 12, backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 10, padding: 10, marginTop: 8, overflow: "hidden" },
   statusPill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   statusText: { fontSize: 11, fontWeight: "800" },
 

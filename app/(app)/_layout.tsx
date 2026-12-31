@@ -9,6 +9,7 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "
 import { MOTION, usePulse, useReduceMotion } from "@/components/motion";
 import { Ionicons } from "@expo/vector-icons";
 import { colors, tabBarStyleFor } from "@/theme";
+import { lightGlassScreenLayout } from "@/components/LightGlass";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useT } from "@/i18n/LanguageContext";
 import { homeOrigin } from "@/navigation/homeOrigin";
@@ -107,6 +108,8 @@ export default function AppLayout() {
     {
       // Back from a tab's first screen returns to the tab the user came from (e.g. Home), not the first tab by default.
       backBehavior: "history",
+      // Light glass: each tab screen sits on a white base with soft sky-blue glows behind its see-through cards.
+      screenLayout: lightGlassScreenLayout,
       screenOptions: () => ({
         headerShown: false,
         // Tabs you aren't looking at stop redrawing (they catch up when shown), so Home, Leads and Tasks don't slow each other down.

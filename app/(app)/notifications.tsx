@@ -214,7 +214,7 @@ export default function NotificationsScreen() {
 }
 
 // Same palette as Reports: pale blue page, white cards with soft blue borders, deep teal-blue actions.
-const UI = { bg: "#f0f6fa", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7" };
+const UI = { bg: "rgba(240,246,250,0.7)", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7" };
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: UI.bg },
@@ -224,11 +224,11 @@ const styles = StyleSheet.create({
   content: { padding: 16, flexGrow: 1 },
   topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 12 },
   subtitle: { flex: 1, color: UI.sub, fontSize: 13 },
-  markReadButton: { flexDirection: "row", alignItems: "center", gap: 5, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff" },
+  markReadButton: { flexDirection: "row", alignItems: "center", gap: 5, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)" },
   markReadText: { color: UI.teal, fontSize: 12, fontWeight: "700" },
   disabledText: { color: UI.muted },
-  card: { flexDirection: "row", alignItems: "flex-start", gap: 12, padding: 14, marginBottom: 10, backgroundColor: "#ffffff", borderRadius: 16, borderWidth: 1, borderColor: UI.line },
-  cardUnread: { borderColor: UI.teal, backgroundColor: "#f7fbfe" },
+  card: { flexDirection: "row", alignItems: "flex-start", gap: 12, padding: 14, marginBottom: 10, backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: UI.line },
+  cardUnread: { borderColor: UI.teal, backgroundColor: "rgba(247,251,254,0.62)" },
   iconWrap: { width: 36, height: 36, borderRadius: 10, backgroundColor: "#fff4e0", alignItems: "center", justifyContent: "center" },
   chatIcon: { backgroundColor: "#25d366" },
   chatPreview: { color: UI.sub, fontSize: 13, lineHeight: 18, marginTop: 2 },
