@@ -37,7 +37,7 @@ function errorMessage(error: unknown, fallback: string) {
 }
 
 // The list screen: pale lavender page, white cards with soft borders, indigo actions.
-const LIST = { bg: "#f4f5fb", line: "#dfe2f0", ink: "#14172e", sub: "#5b6280", muted: "#8b91ab", accent: "#4b45e0", accentSoft: "#e8e9fb", track: "#e8eaf4", chip: "#eceef6", red: "#b3173a", redSoft: "#fde3e8" };
+const LIST = { bg: "rgba(244,245,251,0.7)", line: "#dfe2f0", ink: "#14172e", sub: "#5b6280", muted: "#8b91ab", accent: "#4b45e0", accentSoft: "#e8e9fb", track: "#e8eaf4", chip: "#eceef6", red: "#b3173a", redSoft: "#fde3e8" };
 
 // Shows {name}-style variables as small highlighted tokens inside the message preview.
 function MessagePreview({ text }: { text: string }) {
@@ -52,7 +52,7 @@ function MessagePreview({ text }: { text: string }) {
 }
 
 // The add-lead form palette: pale blue page, white fields with soft blue borders, deep teal-blue actions.
-const UI = { bg: "#f0f6fa", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7", red: "#d6334f" };
+const UI = { bg: "rgba(240,246,250,0.7)", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7", red: "#d6334f" };
 
 function LabeledInput({ label, required, value, onChangeText, placeholder, error, helperText, multiline, numberOfLines, ...inputProps }: {
   label: string; required?: boolean; value: string; onChangeText: (value: string) => void; placeholder?: string;
@@ -413,7 +413,7 @@ export default function TemplatesScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: LIST.bg },
   header: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, paddingBottom: 8, backgroundColor: LIST.bg },
-  headerButton: { width: 36, height: 36, borderRadius: 12, borderWidth: 1, borderColor: LIST.line, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center" },
+  headerButton: { width: 36, height: 36, borderRadius: 12, borderWidth: 1, borderColor: LIST.line, backgroundColor: "rgba(255,255,255,0.72)", alignItems: "center", justifyContent: "center" },
   headerAdd: { backgroundColor: LIST.accent, borderColor: LIST.accent },
   headerTitle: { flex: 1, color: LIST.ink, fontSize: 24, fontWeight: "800" },
   state: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 30 },
@@ -422,13 +422,13 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 14, paddingTop: 2, gap: 10 },
   segmented: { flexDirection: "row", backgroundColor: LIST.track, borderRadius: 12, padding: 3 },
   segOption: { flex: 1, height: 30, alignItems: "center", justifyContent: "center", borderRadius: 9 },
-  segOptionActive: { backgroundColor: "#ffffff" },
+  segOptionActive: { backgroundColor: "rgba(255,255,255,0.72)" },
   segText: { color: LIST.sub, fontSize: 12, fontWeight: "600" },
   segTextActive: { color: LIST.ink, fontWeight: "800" },
-  searchBox: { flexDirection: "row", alignItems: "center", gap: 8, height: 38, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: LIST.line, backgroundColor: "#ffffff" },
+  searchBox: { flexDirection: "row", alignItems: "center", gap: 8, height: 38, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: LIST.line, backgroundColor: "rgba(255,255,255,0.72)" },
   listSearchInput: { flex: 1, color: LIST.ink, fontSize: 13, paddingVertical: 0 },
 
-  card: { backgroundColor: "#ffffff", borderRadius: 16, borderWidth: 1, borderColor: LIST.line, padding: 12 },
+  card: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: LIST.line, padding: 12 },
   cardTags: { flexDirection: "row", alignItems: "center", gap: 8 },
   channelTag: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
   channelTagText: { fontSize: 11, fontWeight: "800" },
@@ -459,20 +459,20 @@ const styles = StyleSheet.create({
   sheetErrorText: { flex: 1, color: colors.danger, fontSize: 12, fontWeight: "700" },
   fieldLabel: { color: UI.ink, fontSize: 13, fontWeight: "800", marginBottom: 7, marginTop: 14 },
   required: { color: UI.red },
-  inputBox: { minHeight: 48, borderRadius: 10, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", paddingHorizontal: 14, justifyContent: "center" },
+  inputBox: { minHeight: 48, borderRadius: 10, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 14, justifyContent: "center" },
   inputBoxMultiline: { paddingVertical: 12, minHeight: 110 },
   inputBoxText: { color: UI.ink, fontSize: 14 },
   inputBoxTextMultiline: { minHeight: 90 },
   inputError: { borderColor: UI.red },
   hint: { color: UI.muted, fontSize: 11, marginTop: 6, lineHeight: 16 },
   chipRow: { flexDirection: "row", gap: 8, marginTop: 4, marginBottom: 12 },
-  channelChip: { backgroundColor: "#ffffff", borderColor: UI.line, borderWidth: 1.5 },
+  channelChip: { backgroundColor: "rgba(255,255,255,0.72)", borderColor: UI.line, borderWidth: 1.5 },
   channelChipActive: { backgroundColor: UI.tealSoft, borderColor: UI.teal },
   sheetPrimaryButton: { marginTop: 20, borderRadius: 12 },
   sheetPrimaryButtonContent: { height: 48 },
 
-  searchInput: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 8 },
+  searchInput: { backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: colors.border, borderRadius: 8 },
   searchMessage: { color: colors.textMuted, fontSize: 13, textAlign: "center", marginTop: 16 },
   searchMessageError: { color: colors.danger, fontSize: 13, textAlign: "center", marginTop: 16 },
-  suggestions: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 8, marginTop: 10, overflow: "hidden" },
+  suggestions: { backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: colors.border, borderRadius: 8, marginTop: 10, overflow: "hidden" },
 });

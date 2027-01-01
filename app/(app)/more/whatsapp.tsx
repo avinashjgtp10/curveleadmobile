@@ -1,5 +1,6 @@
 ﻿import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Alert, AppState, BackHandler, Dimensions, Image, Keyboard, LayoutAnimation, Linking, Modal, NativeScrollEvent, NativeSyntheticEvent, Platform, Pressable, ScrollView, StyleSheet, TextInput as RNTextInput, useWindowDimensions, View } from "react-native";
+import { Alert, AppState, BackHandler, Dimensions, Image, Keyboard, LayoutAnimation, Linking, NativeScrollEvent, NativeSyntheticEvent, Platform, Pressable, ScrollView, StyleSheet, TextInput as RNTextInput, useWindowDimensions, View } from "react-native";
+import { LightGlassModal as Modal } from "@/components/LightGlass";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
 import { ActivityIndicator, Searchbar, Text } from "react-native-paper";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -23,7 +24,7 @@ import {
 
 // WhatsApp-style light palette: white lists, beige chat wallpaper, green accents, pale-green outgoing bubbles.
 const UI = {
-  bg: "#ffffff", line: "#e9edef", ink: "#111b21", sub: "#667781", muted: "#8696a0",
+  bg: "rgba(255,255,255,0.7)", line: "#e9edef", ink: "#111b21", sub: "#667781", muted: "#8696a0",
   teal: "#008069", tealSoft: "#d8fdd2", tealInk: "#15603e", green: "#25d366", greenSoft: "#d8fdd2",
   field: "#f0f2f5", chatBg: "#efeae2", bubbleOut: "#d9fdd3", bubbleIn: "#ffffff", tick: "#53bdeb", system: "#ffeecd",
 };
@@ -1299,7 +1300,7 @@ const styles = StyleSheet.create({
   filterTextActive: { color: UI.tealInk },
 
   conversationRow: { flexDirection: "row", alignItems: "center", gap: 14, paddingLeft: 16, paddingRight: 16, minHeight: 72 },
-  conversationRowActive: { backgroundColor: "#f5f6f6" },
+  conversationRowActive: { backgroundColor: "rgba(245,246,246,0.62)" },
   avatar: { width: 50, height: 50, borderRadius: 25, alignItems: "center", justifyContent: "center" },
   avatarText: { color: "#ffffff", fontSize: 19, fontFamily: "Inter_600SemiBold" },
   rowBody: { flex: 1, minHeight: 72, justifyContent: "center", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: UI.line },
@@ -1337,7 +1338,7 @@ const styles = StyleSheet.create({
   chatContent: { paddingHorizontal: 14, paddingTop: 8, paddingBottom: 12 },
   emptyChat: { alignSelf: "center", alignItems: "center", marginTop: 30, gap: 8, backgroundColor: UI.system, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 12, maxWidth: "85%" },
   emptyChatText: { color: "#54656f", fontSize: 12.5, textAlign: "center", lineHeight: 18 },
-  dayPill: { alignSelf: "center", backgroundColor: "#ffffff", borderRadius: 8, paddingHorizontal: 12, paddingVertical: 5, marginTop: 10, marginBottom: 8, shadowColor: "#0b141a", shadowOpacity: 0.08, shadowRadius: 1, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
+  dayPill: { alignSelf: "center", backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 8, paddingHorizontal: 12, paddingVertical: 5, marginTop: 10, marginBottom: 8, shadowColor: "#0b141a", shadowOpacity: 0.08, shadowRadius: 1, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
   dayPillText: { color: "#54656f", fontSize: 12.5, fontFamily: "Inter_600SemiBold" },
 
   messageBubbleIn: { alignSelf: "flex-start", maxWidth: "80%", backgroundColor: UI.bubbleIn, borderRadius: 8, paddingHorizontal: 9, paddingTop: 6, paddingBottom: 7, shadowColor: "#0b141a", shadowOpacity: 0.1, shadowRadius: 0.5, shadowOffset: { width: 0, height: 1 } },
@@ -1363,13 +1364,13 @@ const styles = StyleSheet.create({
   docRow: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "rgba(0,0,0,0.05)", borderRadius: 6, padding: 10, minWidth: 200, marginBottom: 4 },
   docIcon: { width: 34, height: 34, borderRadius: 6, backgroundColor: "#7f66ff", alignItems: "center", justifyContent: "center" },
   docText: { flex: 1, color: UI.ink, fontSize: 14, fontFamily: "Inter_600SemiBold" },
-  jumpButton: { position: "absolute", right: 14, bottom: 84, width: 40, height: 40, borderRadius: 20, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 4, zIndex: 5 },
+  jumpButton: { position: "absolute", right: 14, bottom: 84, width: 40, height: 40, borderRadius: 20, backgroundColor: "rgba(255,255,255,0.72)", alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 4, zIndex: 5 },
 
   // Composer
   composer: { gap: 6, paddingHorizontal: 6, paddingTop: 4 },
   composerRow: { flexDirection: "row", alignItems: "flex-end", gap: 6 },
-  inputPill: { flex: 1, minHeight: 48, flexDirection: "row", alignItems: "flex-end", backgroundColor: "#ffffff", borderRadius: 24, paddingHorizontal: 6, shadowColor: "#0b141a", shadowOpacity: 0.08, shadowRadius: 1, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
-  inputPillDisabled: { backgroundColor: "#f7f8fa" },
+  inputPill: { flex: 1, minHeight: 48, flexDirection: "row", alignItems: "flex-end", backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 24, paddingHorizontal: 6, shadowColor: "#0b141a", shadowOpacity: 0.08, shadowRadius: 1, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
+  inputPillDisabled: { backgroundColor: "rgba(247,248,250,0.62)" },
   pillIcon: { width: 38, height: 48, alignItems: "center", justifyContent: "center" },
   composerInput: { flex: 1, color: UI.ink, fontSize: 16, lineHeight: 21, minHeight: 48, maxHeight: 130, paddingTop: Platform.OS === "ios" ? 14 : 12, paddingBottom: 12, paddingHorizontal: 4, textAlignVertical: "center" },
   sendButton: { width: 48, height: 48, borderRadius: 24, backgroundColor: UI.teal, alignItems: "center", justifyContent: "center", elevation: 2 },
@@ -1377,7 +1378,7 @@ const styles = StyleSheet.create({
   windowPill: { alignSelf: "center", backgroundColor: "rgba(255,255,255,0.9)", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 3 },
   windowText: { color: UI.sub, fontSize: 11.5, textAlign: "center" },
   quickReplies: { gap: 8, paddingHorizontal: 4 },
-  quickChip: { flexDirection: "row", alignItems: "center", gap: 5, maxWidth: 190, backgroundColor: "#ffffff", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8, elevation: 1 },
+  quickChip: { flexDirection: "row", alignItems: "center", gap: 5, maxWidth: 190, backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8, elevation: 1 },
   quickChipText: { color: UI.ink, fontSize: 13, fontFamily: "Inter_600SemiBold" },
   attachPopup: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-around", marginHorizontal: 4, marginBottom: 4, paddingVertical: 18, paddingHorizontal: 8, borderRadius: 18, backgroundColor: "#ffffff", shadowColor: "#0b141a", shadowOpacity: 0.16, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 8 },
   attachOption: { alignItems: "center", gap: 6, width: 72 },
@@ -1416,7 +1417,7 @@ const styles = StyleSheet.create({
   sheetCardCategory: { color: UI.sub, fontSize: 12 },
 
   // Saved replies
-  replyCard: { backgroundColor: "#ffffff", borderWidth: StyleSheet.hairlineWidth, borderColor: "#d1d7db", borderRadius: 12, padding: 14, marginBottom: 10 },
+  replyCard: { backgroundColor: "rgba(255,255,255,0.72)", borderWidth: StyleSheet.hairlineWidth, borderColor: "#d1d7db", borderRadius: 12, padding: 14, marginBottom: 10 },
   pickingHint: { color: UI.sub, fontSize: 13, marginBottom: 12 },
   replyPill: { backgroundColor: UI.tealSoft, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
   replyPillText: { color: UI.tealInk, fontSize: 11, fontFamily: "Inter_700Bold" },

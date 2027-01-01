@@ -63,13 +63,13 @@ export default function LocationsScreen() {
 }
 
 const styles = StyleSheet.create({
-  list: { backgroundColor: colors.surface, borderRadius: 16, borderWidth: 1, borderColor: colors.borderSoft, overflow: "hidden" },
+  list: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: colors.borderSoft, overflow: "hidden" },
   row: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12 },
   divider: { borderTopWidth: 1, borderTopColor: colors.borderSoft },
   icon: { width: 30, height: 30, borderRadius: 8, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" },
   name: { color: colors.text, fontSize: 12, fontWeight: "800" },
   address: { color: colors.textSecondary, fontSize: 10, marginTop: 2 },
-  addBtn: { height: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.borderSoft, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" },
+  addBtn: { height: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.borderSoft, backgroundColor: "rgba(255,255,255,0.72)", alignItems: "center", justifyContent: "center" },
   addText: { color: "#0369a1", fontSize: 13, fontWeight: "700" },
   error: { color: colors.danger, fontSize: 12, textAlign: "center" },
 });

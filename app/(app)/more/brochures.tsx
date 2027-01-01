@@ -14,7 +14,7 @@ import { useKeyboardHeight } from "@/hooks/useKeyboardHeight";
 import { Brochure, deleteBrochure, fetchBrochures, uploadBrochure } from "@/api/brochures";
 
 // Same palette as the Add lead form: pale blue page, white cards, blue accents, green share.
-const UI = { bg: "#f0f6fa", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", blue: "#0b6b97", green: "#0f7b5f", red: "#d6334f" };
+const UI = { bg: "rgba(240,246,250,0.7)", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", blue: "#0b6b97", green: "#0f7b5f", red: "#d6334f" };
 
 const FILE_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
 const CATEGORIES = ["Products", "Services", "Pricing", "Company", "General"];
@@ -370,33 +370,33 @@ export default function BrochuresScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: UI.bg },
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 10 },
-  headerButton: { width: 36, height: 36, borderRadius: 10, backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line, alignItems: "center", justifyContent: "center" },
+  headerButton: { width: 36, height: 36, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line, alignItems: "center", justifyContent: "center" },
   headerTitle: { fontSize: 18, fontFamily: "DMSans_700Bold", color: UI.ink },
   state: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 30, gap: 8 },
   errorText: { color: colors.danger, fontSize: 13, textAlign: "center" },
   content: { padding: 14, gap: 12 },
 
-  summary: { flexDirection: "row", alignItems: "center", borderRadius: 16, paddingVertical: 14, backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line },
+  summary: { flexDirection: "row", alignItems: "center", borderRadius: 16, paddingVertical: 14, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line },
   summaryItem: { flex: 1, alignItems: "center" },
   summaryValue: { color: UI.ink, fontSize: 24, fontFamily: "DMSans_700Bold" },
   summaryLabel: { color: UI.sub, fontSize: 12, fontFamily: "Inter_600SemiBold", marginTop: 1 },
   summaryDivider: { width: 1, height: 34, backgroundColor: UI.line },
 
-  searchBox: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#ffffff", borderRadius: 12, borderWidth: 1, borderColor: UI.line, paddingHorizontal: 12, minHeight: 44 },
+  searchBox: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 12, borderWidth: 1, borderColor: UI.line, paddingHorizontal: 12, minHeight: 44 },
   searchField: { flex: 1, color: UI.ink, fontSize: 13, paddingVertical: 8 },
 
   chipScroll: { flexGrow: 0, flexShrink: 0 },
   chipRow: { gap: 8, paddingVertical: 2, alignItems: "center" },
-  chip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line },
+  chip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line },
   chipActive: { backgroundColor: UI.blue, borderColor: UI.blue },
   chipText: { color: UI.ink, fontSize: 13, fontFamily: "Inter_700Bold" },
   chipTextActive: { color: "#ffffff" },
-  chipCount: { minWidth: 20, height: 20, borderRadius: 10, backgroundColor: "#e9edf7", alignItems: "center", justifyContent: "center", paddingHorizontal: 5 },
+  chipCount: { minWidth: 20, height: 20, borderRadius: 10, backgroundColor: "rgba(233,237,247,0.62)", alignItems: "center", justifyContent: "center", paddingHorizontal: 5 },
   chipCountActive: { backgroundColor: "rgba(255,255,255,0.28)" },
   chipCountText: { color: UI.sub, fontSize: 11, fontWeight: "800" },
   chipCountTextActive: { color: "#ffffff" },
 
-  card: { backgroundColor: "#ffffff", borderRadius: 16, borderWidth: 1, borderColor: UI.line, padding: 14, gap: 12 },
+  card: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: UI.line, padding: 14, gap: 12 },
   cardTop: { flexDirection: "row", alignItems: "center", gap: 12 },
   fileIcon: { width: 44, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   cardName: { color: UI.ink, fontSize: 14, fontFamily: "Inter_700Bold" },
@@ -437,7 +437,7 @@ const styles = StyleSheet.create({
   pickerEmpty: { flex: 1, alignItems: "center", gap: 4 },
   pickerTitle: { color: UI.blue, fontSize: 13, fontFamily: "Inter_700Bold" },
   pickerHint: { color: UI.sub, fontSize: 11 },
-  input: { minHeight: 46, borderRadius: 10, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", paddingHorizontal: 14, justifyContent: "center" },
+  input: { minHeight: 46, borderRadius: 10, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 14, justifyContent: "center" },
   inputText: { color: UI.ink, fontSize: 13 },
   categoryRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   formFooter: { paddingHorizontal: 16, paddingTop: 12, backgroundColor: UI.bg },

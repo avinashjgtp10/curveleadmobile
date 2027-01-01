@@ -10,8 +10,8 @@ import { apiClient } from "@/api/client";
 
 
 // The add forms' palette: pale blue page, white cards with soft blue borders, deep teal-blue actions.
-const CARD = { backgroundColor: "#ffffff", borderWidth: 1, borderColor: "#cfe3f1", borderRadius: 16 } as const;
-const UI = { bg: "#f0f6fa", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7", red: "#d6334f", redSoft: "#fdecef", amber: "#c2710c", amberSoft: "#fde9c9", green: "#0f7b5f", greenSoft: "#d8f0e5", track: "#e4ecf3" };
+const CARD = { backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: "#cfe3f1", borderRadius: 16 } as const;
+const UI = { bg: "rgba(240,246,250,0.7)", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7", red: "#d6334f", redSoft: "#fdecef", amber: "#c2710c", amberSoft: "#fde9c9", green: "#0f7b5f", greenSoft: "#d8f0e5", track: "#e4ecf3" };
 const INDUSTRIES = ["CRM & Sales Software", "Real Estate", "EdTech", "FinTech", "HealthTech", "E-Commerce", "Salon & Spa", "Retail", "SaaS", "Other"];
 const GEOGRAPHIES = ["India", "United States", "United Kingdom", "UAE", "Singapore", "Global"];
 const CUSTOMERS = ["SMBs", "Enterprises", "Startups", "Local customers", "Students", "Consumers"];
@@ -224,7 +224,7 @@ export default function MarketAiScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: UI.bg },
-  header: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, paddingHorizontal: 16, paddingBottom: 8, backgroundColor: "#ffffff", borderBottomWidth: 1, borderBottomColor: UI.line },
+  header: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, paddingHorizontal: 16, paddingBottom: 8, backgroundColor: "rgba(255,255,255,0.72)", borderBottomWidth: 1, borderBottomColor: UI.line },
   headerButton: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
   headerTitle: { flex: 1, color: UI.ink, fontSize: 16, fontFamily: "DMSans_700Bold" },
   content: { paddingHorizontal: 16 },
@@ -232,17 +232,17 @@ const styles = StyleSheet.create({
   heroIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: "#e0e7ff", alignItems: "center", justifyContent: "center" },
   title: { color: UI.ink, fontSize: 20, fontFamily: "DMSans_700Bold" },
   subtitle: { color: UI.sub, fontSize: 12, marginTop: 2, lineHeight: 17 },
-  card: { ...CARD, backgroundColor: "#ffffff", borderColor: UI.line, padding: 16, marginBottom: 16 },
+  card: { ...CARD, backgroundColor: "rgba(255,255,255,0.72)", borderColor: UI.line, padding: 16, marginBottom: 16 },
   cardHeader: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 16 },
   cardTitle: { color: UI.ink, fontSize: 15, fontFamily: "Inter_700Bold" },
   fieldBlock: { marginBottom: 12 },
   label: { color: UI.sub, fontSize: 12, fontFamily: "Inter_600SemiBold", marginBottom: 7, marginTop: 2 },
   required: { color: UI.red },
-  textBox: { minHeight: 48, borderWidth: 1, borderColor: UI.line, borderRadius: 10, backgroundColor: "#ffffff", paddingHorizontal: 13, justifyContent: "center", marginBottom: 12 },
+  textBox: { minHeight: 48, borderWidth: 1, borderColor: UI.line, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 13, justifyContent: "center", marginBottom: 12 },
   textBoxMulti: { minHeight: 100, paddingVertical: 8, justifyContent: "flex-start" },
   textBoxInput: { color: UI.ink, fontSize: 14, paddingVertical: 12 },
   textBoxInputMulti: { minHeight: 80, paddingVertical: 4 },
-  selectBox: { height: 48, borderWidth: 1, borderColor: UI.line, borderRadius: 10, backgroundColor: "#ffffff", paddingHorizontal: 13, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
+  selectBox: { height: 48, borderWidth: 1, borderColor: UI.line, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 13, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
   selectBoxOpen: { borderColor: UI.teal, borderWidth: 2 },
   fieldErrorBorder: { borderColor: UI.red },
   selectText: { flex: 1, color: UI.ink, fontSize: 14, fontFamily: "Inter_500Medium" },
@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
   generateButtonDisabled: { opacity: 0.72 },
   generateText: { color: "#fff", fontSize: 14, fontFamily: "Inter_700Bold" },
   poweredText: { color: UI.muted, fontSize: 10, textAlign: "center", marginTop: 12 },
-  resultCard: { ...CARD, backgroundColor: "#ffffff", borderColor: UI.line, padding: 16, marginBottom: 16 },
+  resultCard: { ...CARD, backgroundColor: "rgba(255,255,255,0.72)", borderColor: UI.line, padding: 16, marginBottom: 16 },
   resultTitle: { color: UI.ink, fontSize: 16, fontFamily: "Inter_700Bold", marginBottom: 8 },
   resultSummary: { color: UI.sub, fontSize: 13, lineHeight: 19 },
   resultSection: { marginTop: 14 },

@@ -3,9 +3,10 @@ import { emitLeadChanged, markFollowupsChanged } from "@/lib/leadCreation";
 import { cancelFollowupReminder, scheduleFollowupReminder } from "@/notifications/followupReminders";
 import { notifyFollowupScheduled } from "@/api/notifications";
 import {
-  Alert, Keyboard, Linking, Modal, Platform, Pressable,
+  Alert, Keyboard, Linking, Platform, Pressable,
   RefreshControl, ScrollView, StyleSheet, TextInput as RNTextInput, ToastAndroid, View,
 } from "react-native";
+import { LightGlassModal as Modal } from "@/components/LightGlass";
 import {
   ActivityIndicator, Button, IconButton, List, RadioButton, Text, TextInput,
 } from "react-native-paper";
@@ -37,7 +38,7 @@ type Tab = "overview" | "details" | "activities";
 // Palette in the style of a WhatsApp contact page: light grey page, white cards, deep green accent, WhatsApp green.
 // (`blue` is the screen's accent colour; the name is kept so every control picks the new colour up.)
 const UI = {
-  bg: "#f0f2f5", line: "#e9edef", field: "#dfe5e7", ink: "#111b21", sub: "#667781", muted: "#8696a0",
+  bg: "rgba(240,242,245,0.7)", line: "#e9edef", field: "#dfe5e7", ink: "#111b21", sub: "#667781", muted: "#8696a0",
   blue: "#008069", green: "#25d366", soft: "#e7f6f1", white: "#ffffff",
 };
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -268,7 +269,7 @@ const profile = StyleSheet.create({
   badgeText: { fontSize: 10, fontFamily: "Inter_700Bold" },
   actions: { flexDirection: "row", gap: 8 },
   actionBtn: { width: 36, height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center" },
-  actionSave: { backgroundColor: "#eef1fa" },
+  actionSave: { backgroundColor: "rgba(238,241,250,0.62)" },
   error: { color: colors.danger, fontSize: 12, marginTop: 8 },
   row: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 9 },
   rowValue: { flex: 1, color: UI.ink, fontSize: 14 },
@@ -277,7 +278,7 @@ const profile = StyleSheet.create({
   pair: { flexDirection: "row", gap: 12 },
   cell: { flex: 1, marginBottom: 12 },
   label: { color: UI.sub, fontSize: 12, marginBottom: 6 },
-  input: { minHeight: 42, borderWidth: 1, borderColor: UI.field, borderRadius: 10, paddingHorizontal: 12, color: UI.ink, fontSize: 14, backgroundColor: "#ffffff" },
+  input: { minHeight: 42, borderWidth: 1, borderColor: UI.field, borderRadius: 10, paddingHorizontal: 12, color: UI.ink, fontSize: 14, backgroundColor: "rgba(255,255,255,0.72)" },
   inputMulti: { minHeight: 70, paddingTop: 10 },
 });
 
@@ -412,13 +413,13 @@ const fu = {
   teal: "#0b6b97",
   label: { color: "#0f172a", fontSize: 12, fontFamily: "Inter_700Bold", marginBottom: 6 } as const,
   labelGap: { marginTop: 14 } as const,
-  field: { minHeight: 46, borderRadius: 10, borderWidth: 1, borderColor: "#cfe3f1", backgroundColor: "#ffffff", paddingHorizontal: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between", color: "#0f172a", fontSize: 13 } as const,
+  field: { minHeight: 46, borderRadius: 10, borderWidth: 1, borderColor: "#cfe3f1", backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between", color: "#0f172a", fontSize: 13 } as const,
   fieldActive: { borderColor: "#0b6b97", borderWidth: 2 } as const,
-  list: { marginTop: 6, backgroundColor: "#ffffff", borderRadius: 10, borderWidth: 1, borderColor: "#cfe3f1", overflow: "hidden" } as const,
+  list: { marginTop: 6, backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 10, borderWidth: 1, borderColor: "#cfe3f1", overflow: "hidden" } as const,
   itemSelected: { backgroundColor: "#e1eef7" } as const,
   primary: { height: 44, borderRadius: 999, backgroundColor: "#0b6b97", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 16 } as const,
   primaryText: { color: "#ffffff", fontSize: 14, fontWeight: "800" } as const,
-  cancel: { marginTop: 10, borderRadius: 999, borderColor: "#cfe3f1", backgroundColor: "#ffffff" } as const,
+  cancel: { marginTop: 10, borderRadius: 999, borderColor: "#cfe3f1", backgroundColor: "rgba(255,255,255,0.72)" } as const,
 };
 
 // It owns whether it is open, so opening and closing it never redraws the lead page behind it.
@@ -1277,7 +1278,7 @@ export default function LeadDetailScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: UI.bg },
-  center: { flex: 1, backgroundColor: colors.background, alignItems: "center", justifyContent: "center", paddingHorizontal: 30 },
+  center: { flex: 1, backgroundColor: "rgba(255,255,255,0.72)", alignItems: "center", justifyContent: "center", paddingHorizontal: 30 },
   loadingText: { color: colors.textSecondary, fontSize: 13, marginTop: 10 },
   errorTitle: { color: colors.text, fontSize: 20, fontWeight: "900" },
   errorMessage: { color: colors.textSecondary, fontSize: 13, lineHeight: 19, textAlign: "center", marginTop: 8 },
@@ -1306,12 +1307,12 @@ const styles = StyleSheet.create({
   cardTitle: { color: UI.ink, fontSize: 15, fontFamily: "Inter_700Bold" },
   cardHint: { color: UI.sub, fontSize: 11, marginTop: -6, marginBottom: 12 },
   fieldLabelGap: { marginTop: 12 },
-  selectField: { height: 42, borderRadius: 10, borderWidth: 1, borderColor: UI.field, backgroundColor: "#ffffff", paddingHorizontal: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  selectField: { height: 42, borderRadius: 10, borderWidth: 1, borderColor: UI.field, backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   selectText: { color: UI.ink, fontSize: 13, fontWeight: "600" },
-  textField: { height: 42, borderRadius: 10, borderWidth: 1, borderColor: UI.field, backgroundColor: "#ffffff", paddingHorizontal: 12, color: UI.ink, fontSize: 13 },
+  textField: { height: 42, borderRadius: 10, borderWidth: 1, borderColor: UI.field, backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 12, color: UI.ink, fontSize: 13 },
   primaryButton: { height: 44, borderRadius: 10, backgroundColor: UI.blue, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 16 },
   followupBanner: { flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1, borderColor: "transparent", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 10, backgroundColor: UI.white, shadowColor: "#0b141a", shadowOpacity: 0.04, shadowRadius: 2, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
-  followupBannerOverdue: { backgroundColor: "#fff5f5", borderColor: "#f6c4c4" },
+  followupBannerOverdue: { backgroundColor: "rgba(255,245,245,0.62)", borderColor: "#f6c4c4" },
   followupIcon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   dropdownList: { marginTop: 6, borderWidth: 1, borderColor: UI.line, borderRadius: 10, backgroundColor: "#ffffff", overflow: "hidden" },
   dropdownItem: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 14, paddingVertical: 12 },
@@ -1350,7 +1351,7 @@ const styles = StyleSheet.create({
   required: { color: colors.danger },
   fieldErrorText: { color: colors.danger, fontSize: 11, fontWeight: "600", marginTop: 5 },
 
-  inputArea: { minHeight: 42, flexDirection: "row", alignItems: "center", backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.field, borderRadius: 10, paddingHorizontal: 12 },
+  inputArea: { minHeight: 42, flexDirection: "row", alignItems: "center", backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.field, borderRadius: 10, paddingHorizontal: 12 },
   inputAreaMultiline: { alignItems: "flex-start", paddingVertical: 12, minHeight: 84 },
   inputIcon: { marginRight: 10 },
   inputIconTop: { marginTop: 2 },
@@ -1376,7 +1377,7 @@ const styles = StyleSheet.create({
   dialColumn: { alignItems: "flex-end", paddingRight: 16, gap: 14 },
   dialRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   dialLabel: { color: "#ffffff", fontSize: 15, fontWeight: "800" },
-  dialCircle: { width: 56, height: 56, borderRadius: 28, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 5 },
+  dialCircle: { width: 56, height: 56, borderRadius: 28, backgroundColor: "rgba(255,255,255,0.72)", alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 5 },
   addActivityButtonContent: { height: 46 },
 
   timeline: {},
@@ -1399,7 +1400,7 @@ const styles = StyleSheet.create({
 
   sheetBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(22,22,22,0.45)" },
   fullSheet: { height: "100%", maxHeight: "100%", borderTopLeftRadius: 0, borderTopRightRadius: 0 },
-  sheet: { paddingHorizontal: 18, paddingTop: 10, backgroundColor: colors.background, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: "88%" },
+  sheet: { paddingHorizontal: 18, paddingTop: 10, backgroundColor: "rgba(255,255,255,0.72)", borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: "88%" },
   sheetHandle: { width: 38, height: 4, borderRadius: 2, alignSelf: "center", backgroundColor: colors.border, marginBottom: 14 },
   sheetTitle: { color: colors.text, fontSize: 18, fontWeight: "800", marginBottom: 14 },
   sheetSectionLabel: { color: colors.text, fontSize: 12, fontWeight: "700", marginTop: 14, marginBottom: 8 },
@@ -1413,20 +1414,20 @@ const styles = StyleSheet.create({
   // The Add Email form uses the same pale blue page, white field and teal buttons as the Add lead screen.
   emailSheet: { backgroundColor: "#f0f6fa" },
   emailLabel: { color: UI.ink, fontSize: 12, fontFamily: "Inter_700Bold", marginBottom: 6 },
-  emailInputBox: { minHeight: 46, borderRadius: 10, borderWidth: 1, borderColor: "#cfe3f1", backgroundColor: "#ffffff", paddingHorizontal: 14, justifyContent: "center" },
+  emailInputBox: { minHeight: 46, borderRadius: 10, borderWidth: 1, borderColor: "#cfe3f1", backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 14, justifyContent: "center" },
   emailInput: { color: UI.ink, fontSize: 13 },
   emailActions: { flexDirection: "row", gap: 12, marginTop: 20 },
-  emailCancel: { flex: 1, borderColor: "#cfe3f1", borderRadius: 999, backgroundColor: "#ffffff" },
+  emailCancel: { flex: 1, borderColor: "#cfe3f1", borderRadius: 999, backgroundColor: "rgba(255,255,255,0.72)" },
   emailSave: { flex: 1.4, borderRadius: 999 },
 
-  stageList: { backgroundColor: colors.surface, borderRadius: 12, borderWidth: 1, borderColor: colors.border, overflow: "hidden" },
+  stageList: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 12, borderWidth: 1, borderColor: colors.border, overflow: "hidden" },
   stageListDot: { width: 10, height: 10, borderRadius: 5, alignSelf: "center", marginLeft: 4 },
   stageListText: { color: colors.text, fontSize: 14, fontWeight: "600" },
 
   chipRow: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
 
 
-  radioList: { backgroundColor: colors.surface, borderRadius: 12, borderWidth: 1, borderColor: colors.border },
+  radioList: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 12, borderWidth: 1, borderColor: colors.border },
   radioRow: { paddingVertical: 0 },
   radioLabel: { color: colors.text, fontSize: 14, fontWeight: "600" },
 

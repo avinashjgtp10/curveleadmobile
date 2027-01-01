@@ -18,10 +18,10 @@ import {
 } from "@/utils/voiceCall";
 
 // Same light look as the WhatsApp, Leads and lead pages: white cards on light grey, deep green accent.
-const UI = { bg: "#f0f2f5", line: "#e9edef", ink: "#111b21", sub: "#667781", muted: "#8696a0", accent: "#008069", accentSoft: "#d8fdd2", accentInk: "#15603e", track: "#e9edef", field: "#f0f2f5" };
+const UI = { bg: "rgba(240,242,245,0.7)", line: "#e9edef", ink: "#111b21", sub: "#667781", muted: "#8696a0", accent: "#008069", accentSoft: "#d8fdd2", accentInk: "#15603e", track: "#e9edef", field: "#f0f2f5" };
 const PILL: Record<CallTone, { bg: string; fg: string }> = {
   ok: { bg: "#dcfce7", fg: "#15803d" }, bad: { bg: "#fde2e2", fg: "#b91c1c" }, warn: { bg: "#fef3c7", fg: "#92400e" },
-  live: { bg: "#dbeafe", fg: "#1d4ed8" }, muted: { bg: "#eceef3", fg: "#5b6275" },
+  live: { bg: "#dbeafe", fg: "#1d4ed8" }, muted: { bg: "rgba(236,238,243,0.7)", fg: "#5b6275" },
 };
 const PRESETS = ["500", "1000", "2500", "5000"];
 
@@ -374,7 +374,7 @@ function WalletTab({ wallet, transactions, transactionsError, isAdmin, onChanged
             const credit = isCredit(tx.transaction_type);
             return (
               <View key={tx.id} style={styles.txRow}>
-                <View style={[styles.txIcon, { backgroundColor: credit ? "#e7f6f1" : "#fdeeee" }]}>
+                <View style={[styles.txIcon, { backgroundColor: credit ? "rgba(231,246,241,0.62)" : "rgba(253,238,238,0.62)" }]}>
                   <Ionicons name={credit ? "arrow-down" : "call-outline"} size={17} color={credit ? "#1daa61" : "#e5484d"} />
                 </View>
                 <View style={[styles.txBody, index < transactions.length - 1 && styles.callBodyDivider]}>
@@ -403,7 +403,7 @@ function RatesTab({ numbers, rates, numbersError, ratesError }: { numbers: Voice
         <View style={styles.listCard}>
           {numbers.map((n, index) => (
             <View key={n.id} style={styles.txRow}>
-              <View style={[styles.txIcon, { backgroundColor: "#e7f6f1" }]}><Ionicons name="call" size={16} color={UI.accent} /></View>
+              <View style={[styles.txIcon, { backgroundColor: "rgba(231,246,241,0.62)" }]}><Ionicons name="call" size={16} color={UI.accent} /></View>
               <View style={[styles.txBody, index < numbers.length - 1 && styles.callBodyDivider]}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.number}>{n.phone_number_e164}</Text>
@@ -543,13 +543,13 @@ const shadow = { shadowColor: "#0b141a", shadowOpacity: 0.05, shadowRadius: 3, s
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: UI.bg },
-  header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12, paddingBottom: 6, backgroundColor: "#ffffff" },
+  header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12, paddingBottom: 6, backgroundColor: "rgba(255,255,255,0.72)" },
   backBtn: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
   title: { flex: 1, color: UI.ink, fontSize: 21, fontFamily: "Inter_700Bold" },
   walletPill: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, backgroundColor: UI.accentSoft, paddingHorizontal: 12, height: 34 },
   walletValue: { color: UI.accentInk, fontSize: 14, fontFamily: "Inter_700Bold" },
 
-  tabBar: { backgroundColor: "#ffffff", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: UI.line, ...shadow },
+  tabBar: { backgroundColor: "rgba(255,255,255,0.72)", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: UI.line, ...shadow },
   tabRow: { paddingHorizontal: 8 },
   tab: { height: 46, paddingHorizontal: 16, alignItems: "center", justifyContent: "center", borderBottomWidth: 3, borderBottomColor: "transparent" },
   tabActive: { borderBottomColor: UI.accent },
@@ -558,8 +558,8 @@ const styles = StyleSheet.create({
 
   content: { padding: 12, gap: 10 },
   stack: { gap: 10 },
-  card: { backgroundColor: "#fff", borderRadius: 14, padding: 16, ...shadow },
-  listCard: { backgroundColor: "#fff", borderRadius: 14, overflow: "hidden", ...shadow },
+  card: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 14, padding: 16, ...shadow },
+  listCard: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 14, overflow: "hidden", ...shadow },
   sectionLabel: { color: UI.accent, fontSize: 12, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.8, marginTop: 4, marginLeft: 4 },
   number: { color: UI.ink, fontSize: 15, fontFamily: "Inter_600SemiBold" },
   detail: { color: UI.sub, fontSize: 12.5, marginTop: 3 },
@@ -568,30 +568,30 @@ const styles = StyleSheet.create({
 
   // History
   summaryRow: { flexDirection: "row", gap: 10 },
-  summaryTile: { flex: 1, backgroundColor: "#fff", borderRadius: 14, paddingVertical: 12, alignItems: "center", ...shadow },
+  summaryTile: { flex: 1, backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 14, paddingVertical: 12, alignItems: "center", ...shadow },
   summaryValue: { color: UI.ink, fontSize: 22, fontFamily: "Inter_700Bold" },
   summaryLabel: { color: UI.sub, fontSize: 12, marginTop: 2 },
   chipRow: { gap: 8, paddingVertical: 2, alignItems: "center" },
-  chip: { flexDirection: "row", alignItems: "center", gap: 5, height: 34, paddingHorizontal: 13, borderRadius: 999, backgroundColor: "#fff", borderWidth: 1, borderColor: UI.line },
+  chip: { flexDirection: "row", alignItems: "center", gap: 5, height: 34, paddingHorizontal: 13, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line },
   chipActive: { backgroundColor: UI.accentSoft, borderColor: UI.accentSoft },
   chipText: { color: UI.sub, fontSize: 13, fontFamily: "Inter_600SemiBold", maxWidth: 140 },
   chipTextActive: { color: UI.accentInk },
   chipClear: { flexDirection: "row", alignItems: "center", gap: 4, height: 34, paddingHorizontal: 10 },
   filterLabel: { color: UI.sub, fontSize: 12, marginBottom: 5 },
-  optionsPanel: { backgroundColor: "#fff", borderRadius: 14, overflow: "hidden", ...shadow },
+  optionsPanel: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 14, overflow: "hidden", ...shadow },
   optionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, height: 46 },
   optionDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: UI.line },
   optionText: { color: UI.ink, fontSize: 14.5 },
   optionTextActive: { color: UI.accent, fontFamily: "Inter_700Bold" },
   datePanel: { flexDirection: "row", gap: 10, padding: 12 },
   dateCell: { flex: 1 },
-  retryBanner: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#fff5f5", borderRadius: 14, borderWidth: 1, borderColor: "#f6c4c4", paddingLeft: 12, paddingRight: 8, paddingVertical: 8 },
+  retryBanner: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "rgba(255,245,245,0.62)", borderRadius: 14, borderWidth: 1, borderColor: "#f6c4c4", paddingLeft: 12, paddingRight: 8, paddingVertical: 8 },
   retryBannerText: { flex: 1, color: "#9f1c1c", fontSize: 13, fontFamily: "Inter_600SemiBold" },
   retryAll: { flexDirection: "row", alignItems: "center", gap: 6, height: 34, paddingHorizontal: 14, borderRadius: 999, backgroundColor: "#e5484d" },
   retryAllText: { color: "#fff", fontSize: 13, fontFamily: "Inter_700Bold" },
-  callRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingLeft: 14, paddingRight: 10, backgroundColor: "#fff" },
-  callRowPicked: { backgroundColor: "#e7f6f1" },
-  callRowPressed: { backgroundColor: "#f5f6f6" },
+  callRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingLeft: 14, paddingRight: 10, backgroundColor: "rgba(255,255,255,0.72)" },
+  callRowPicked: { backgroundColor: "rgba(231,246,241,0.62)" },
+  callRowPressed: { backgroundColor: "rgba(245,246,246,0.62)" },
   avatar: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center" },
   avatarSmall: { width: 42, height: 42, borderRadius: 21 },
   avatarLetter: { color: "#fff", fontSize: 17, fontFamily: "Inter_600SemiBold" },
@@ -602,8 +602,8 @@ const styles = StyleSheet.create({
   callMeta: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 3 },
   callMetaText: { flexShrink: 1, color: UI.sub, fontSize: 13 },
   callSub: { color: UI.muted, fontSize: 12, marginTop: 2 },
-  callAction: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: "#e7f6f1" },
-  callActionRetry: { backgroundColor: "#fdeeee" },
+  callAction: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(231,246,241,0.62)" },
+  callActionRetry: { backgroundColor: "rgba(253,238,238,0.62)" },
 
   // Agents
   agentTop: { flexDirection: "row", alignItems: "center", gap: 12 },
@@ -627,7 +627,7 @@ const styles = StyleSheet.create({
   amountPrefix: { color: UI.sub, fontSize: 20, fontFamily: "Inter_600SemiBold" },
   amountInput: { flex: 1, color: UI.ink, fontSize: 22, fontFamily: "Inter_700Bold", paddingVertical: 0 },
   presetRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
-  preset: { height: 36, paddingHorizontal: 16, borderRadius: 18, borderWidth: 1, borderColor: UI.line, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
+  preset: { height: 36, paddingHorizontal: 16, borderRadius: 18, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", alignItems: "center", justifyContent: "center" },
   presetActive: { backgroundColor: UI.accentSoft, borderColor: UI.accentSoft },
   presetText: { color: UI.sub, fontSize: 13, fontFamily: "Inter_600SemiBold" },
   presetTextActive: { color: UI.accentInk },
@@ -643,7 +643,7 @@ const styles = StyleSheet.create({
   notice: { flexDirection: "row", alignItems: "flex-start", gap: 8, backgroundColor: "#ffeecd", borderRadius: 12, padding: 12 },
   noticeText: { flex: 1, color: "#6b5428", fontSize: 13, lineHeight: 18 },
   messageBox: { alignItems: "center", gap: 10, paddingVertical: 32, paddingHorizontal: 20 },
-  messageIcon: { width: 56, height: 56, borderRadius: 28, backgroundColor: "#e7f6f1", alignItems: "center", justifyContent: "center" },
+  messageIcon: { width: 56, height: 56, borderRadius: 28, backgroundColor: "rgba(231,246,241,0.62)", alignItems: "center", justifyContent: "center" },
   messageText: { color: UI.sub, fontSize: 14, textAlign: "center", lineHeight: 20 },
   messageRetry: { marginTop: 4, backgroundColor: UI.accent, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 9 },
   messageRetryText: { color: "#fff", fontSize: 13, fontFamily: "Inter_700Bold" },

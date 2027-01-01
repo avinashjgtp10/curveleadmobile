@@ -8,7 +8,7 @@ import { fetchPreferences, updatePreferences } from "@/api/preferences";
 import { TRANSLATED_LANGUAGES, useT } from "@/i18n/LanguageContext";
 
 // Pale lavender page, white cards with soft borders, indigo actions.
-const UI = { bg: "#f4f5fb", line: "#dfe2f0", ink: "#14172e", sub: "#5b6280", muted: "#8b91ab", accent: "#4b45e0", accentSoft: "#eceefe" };
+const UI = { bg: "rgba(244,245,251,0.7)", line: "#dfe2f0", ink: "#14172e", sub: "#5b6280", muted: "#8b91ab", accent: "#4b45e0", accentSoft: "#eceefe" };
 
 interface LanguageOption {
   code: string;
@@ -120,7 +120,7 @@ export default function LanguageScreen() {
                 onPress={() => language.available && choose(language)}
                 disabled={!language.available}
               >
-                <View style={[styles.badge, { backgroundColor: active ? "#ffffff" : language.bg }]}>
+                <View style={[styles.badge, { backgroundColor: active ? "rgba(255,255,255,0.72)" : language.bg }]}>
                   <Text style={[styles.badgeLetter, { color: language.color }]}>{language.letter}</Text>
                 </View>
                 <View style={{ flex: 1 }}>
@@ -147,7 +147,7 @@ export default function LanguageScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: UI.bg },
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingBottom: 8, backgroundColor: UI.bg },
-  headerButton: { width: 36, height: 36, borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center" },
+  headerButton: { width: 36, height: 36, borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", alignItems: "center", justifyContent: "center" },
   headerTitle: { flex: 1, color: UI.ink, fontSize: 24, fontWeight: "800" },
   content: { paddingHorizontal: 14, paddingTop: 2, gap: 10 },
 
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
   toastText: { flex: 1, color: UI.accent, fontSize: 11, fontWeight: "700" },
 
   list: { gap: 8 },
-  tile: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#ffffff", borderRadius: 16, borderWidth: 1, borderColor: UI.line, paddingVertical: 9, paddingHorizontal: 12 },
+  tile: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: UI.line, paddingVertical: 9, paddingHorizontal: 12 },
   tileActive: { borderColor: UI.accent, borderWidth: 2, backgroundColor: UI.accentSoft },
   badge: { width: 38, height: 38, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   badgeLetter: { fontSize: 17, fontWeight: "900" },
@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
   name: { color: UI.sub, fontSize: 12 },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: "#c4c8dc" },
   checkOn: { width: 24, height: 24, borderRadius: 12, backgroundColor: UI.accent, alignItems: "center", justifyContent: "center" },
-  notify: { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: "#ffffff", borderWidth: 1, borderColor: "#c9ccf0", borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 },
+  notify: { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: "#c9ccf0", borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 },
   notifyOn: { backgroundColor: UI.accent, borderColor: UI.accent },
   notifyText: { color: "#3a35b8", fontSize: 12, fontWeight: "800" },
 });

@@ -2,9 +2,10 @@ import { IconChevronRight, IconSearch } from "@/components/ReferenceIcons";
 import { glass } from "@/components/Glass";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Alert, Dimensions, Linking, Modal, Pressable, RefreshControl, ScrollView, SectionList, StyleSheet,
+  Alert, Dimensions, Linking, Pressable, RefreshControl, ScrollView, SectionList, StyleSheet,
   Text, View,
 } from "react-native";
+import { LightGlassModal as Modal } from "@/components/LightGlass";
 import {
   ActivityIndicator, Avatar, Button, Card, Checkbox, Chip, FAB, IconButton, List, Menu, Searchbar,
 } from "react-native-paper";
@@ -1292,7 +1293,7 @@ export default function LeadsScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#f1f4f2" },
+  screen: { flex: 1, backgroundColor: "rgba(241,244,242,0.7)" },
   loadingWrap: { flex: 1, paddingHorizontal: 16 }, listContent: { paddingHorizontal: 16 },
   titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: 12, marginBottom: 12 },
   titleRowMain: { flexDirection: "row", alignItems: "center" },
@@ -1303,11 +1304,11 @@ const styles = StyleSheet.create({
   searchRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 6 },
   loadMoreButton: { alignSelf: "center", marginVertical: 14, paddingHorizontal: 22, height: 40, borderRadius: 999, backgroundColor: "#dbe8fb", alignItems: "center", justifyContent: "center" },
   loadMoreText: { color: "#2457e6", fontSize: 13, fontWeight: "800" },
-  searchBox: { flex: 1, height: 44, backgroundColor: "#ffffff", borderRadius: 12, borderWidth: 1, borderColor: "#e4e9e6", elevation: 0, shadowOpacity: 0 },
-  filterButton: { width: 44, height: 44, borderRadius: 12, backgroundColor: "#ffffff", borderWidth: 1, borderColor: "#e4e9e6", alignItems: "center", justifyContent: "center" },
+  searchBox: { flex: 1, height: 44, backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 12, borderWidth: 1, borderColor: "#e4e9e6", elevation: 0, shadowOpacity: 0 },
+  filterButton: { width: 44, height: 44, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: "#e4e9e6", alignItems: "center", justifyContent: "center" },
   filterButtonActive: { backgroundColor: "#2457e6", borderColor: "#2457e6" },
   settingsButton: { margin: 0 },
-  settingsSquare: { width: 40, height: 40, borderRadius: 12, backgroundColor: "#ffffff", borderWidth: 1, borderColor: "#e4e9e6", alignItems: "center", justifyContent: "center" },
+  settingsSquare: { width: 40, height: 40, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: "#e4e9e6", alignItems: "center", justifyContent: "center" },
   activeChipsRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 8 },
   activeChip: {},
   filterScroll: { maxHeight: "70%" },
@@ -1319,9 +1320,9 @@ const styles = StyleSheet.create({
   filterCell: { width: "47.8%" },
   filterLabel: { color: "#475569", fontSize: 10, fontFamily: "Inter_700Bold", letterSpacing: 0.6, marginBottom: 5 },
   filterLabelPlain: { color: "#64748b", fontSize: 11, fontFamily: "Inter_500Medium", marginBottom: 5 },
-  filterField: { height: 40, borderRadius: 10, borderWidth: 1, borderColor: "#dbe3f1", backgroundColor: "#ffffff", paddingHorizontal: 11, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6 },
+  filterField: { height: 40, borderRadius: 10, borderWidth: 1, borderColor: "#dbe3f1", backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 11, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6 },
   filterFieldText: { flex: 1, color: "#0f172a", fontSize: 13, fontFamily: "Inter_500Medium" },
-  resetButton: { flex: 1, height: 44, borderRadius: 10, borderWidth: 1, borderColor: "#dbe3f1", backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center" },
+  resetButton: { flex: 1, height: 44, borderRadius: 10, borderWidth: 1, borderColor: "#dbe3f1", backgroundColor: "rgba(255,255,255,0.72)", alignItems: "center", justifyContent: "center" },
   resetButtonText: { color: "#0f172a", fontSize: 14, fontFamily: "Inter_700Bold" },
   applyButton: { flex: 2, height: 44, borderRadius: 10, backgroundColor: "#2457e6", alignItems: "center", justifyContent: "center" },
   applyButtonText: { color: "#ffffff", fontSize: 14, fontFamily: "Inter_700Bold" },
@@ -1338,13 +1339,13 @@ const styles = StyleSheet.create({
   // A horizontal ScrollView inside a list header otherwise grows to fill the screen height.
   quickScroll: { flexGrow: 0, flexShrink: 0 },
   quickRow: { gap: 8, paddingVertical: 10, alignItems: "center" },
-  quickChip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: "#ffffff", borderWidth: 1, borderColor: "#d7e6f1" },
+  quickChip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: "#d7e6f1" },
   quickChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   quickChipText: { color: colors.textSecondary, fontSize: 13, fontWeight: "700" },
   quickChipTextActive: { color: "#ffffff" },
   sectionHeader: { color: "#5f7a6f", fontSize: 11, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 1, paddingVertical: 6, paddingHorizontal: 2, marginTop: 8, marginBottom: 2 },
-  leadCard: { backgroundColor: "#ffffff", borderRadius: 16, borderWidth: 1, borderColor: "#e4e9e6", padding: 12, marginBottom: 10, gap: 10 },
-  leadCardSelected: { borderColor: "#2457e6", backgroundColor: "#f3f6ff" },
+  leadCard: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: "#e4e9e6", padding: 12, marginBottom: 10, gap: 10 },
+  leadCardSelected: { borderColor: "#2457e6", backgroundColor: "rgba(243,246,255,0.62)" },
   pressed: { opacity: 0.85 },
   leadTop: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   avatarCircle: { width: 38, height: 38, borderRadius: 10, alignItems: "center", justifyContent: "center" },
@@ -1360,7 +1361,7 @@ const styles = StyleSheet.create({
   stageTag: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3, maxWidth: "48%" },
   stageTagDot: { width: 6, height: 6, borderRadius: 3 },
   stageTagText: { fontSize: 10, fontFamily: "Inter_700Bold", flexShrink: 1 },
-  sourceTag: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4, backgroundColor: "#eef2f6", maxWidth: 110 },
+  sourceTag: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4, backgroundColor: "rgba(238,242,246,0.62)", maxWidth: 110 },
   sourceTagText: { color: colors.textSecondary, fontSize: 11, fontWeight: "700" },
   healthTag: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
   healthTagText: { fontSize: 10.5, fontFamily: "Inter_700Bold" },
@@ -1372,7 +1373,7 @@ const styles = StyleSheet.create({
   avatar: { backgroundColor: colors.primary, marginRight: 11 }, avatarText: { fontSize: 16, fontWeight: "800" },
   rowMenuButton: { margin: 0 },
   popover: {
-    position: "absolute", minWidth: 150, paddingVertical: 6, borderRadius: 12, backgroundColor: colors.surface,
+    position: "absolute", minWidth: 150, paddingVertical: 6, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.72)",
     borderWidth: 1, borderColor: colors.borderSoft, shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 8,
   },
   popoverItem: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
@@ -1389,14 +1390,14 @@ const styles = StyleSheet.create({
   footerLoader: { paddingVertical: 20 }, endText: { color: colors.textMuted, fontSize: 10, textAlign: "center", paddingVertical: 18 },
   empty: { alignItems: "center", paddingHorizontal: 30, paddingTop: 55 }, emptyIcon: { width: 64, height: 64, borderRadius: 22, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" }, emptyTitle: { color: colors.text, fontSize: 16, fontWeight: "800", marginTop: 14 }, emptyText: { color: colors.textMuted, fontSize: 11, lineHeight: 17, textAlign: "center", marginTop: 5 }, emptyButton: { backgroundColor: colors.primary, borderRadius: 10, paddingHorizontal: 16, paddingVertical: 11, marginTop: 17 }, emptyButtonText: { color: colors.surface, fontSize: 12, fontWeight: "800" },
 
-  bulkBar: { position: "absolute", left: 0, right: 0, bottom: 0, flexDirection: "row", backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.borderSoft, paddingTop: 12 },
+  bulkBar: { position: "absolute", left: 0, right: 0, bottom: 0, flexDirection: "row", backgroundColor: "rgba(255,255,255,0.72)", borderTopWidth: 1, borderTopColor: colors.borderSoft, paddingTop: 12 },
   bulkAction: { flex: 1, alignItems: "center" },
   bulkActionText: { color: colors.primary, fontSize: 11, fontWeight: "700" },
   bulkActionTextDisabled: { color: colors.textMuted },
   bulkActionDangerText: { color: colors.danger },
 
   sheetBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(22,22,22,0.45)" },
-  sheet: { paddingHorizontal: 18, paddingTop: 10, backgroundColor: colors.background, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: "80%" },
+  sheet: { paddingHorizontal: 18, paddingTop: 10, backgroundColor: "rgba(255,255,255,0.72)", borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: "80%" },
   sheetHandle: { width: 38, height: 4, borderRadius: 2, alignSelf: "center", backgroundColor: colors.border, marginBottom: 14 },
   sheetTitle: { color: colors.text, fontSize: 18, fontWeight: "800", marginBottom: 14 },
   filterSheetHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 14 },
@@ -1404,7 +1405,7 @@ const styles = StyleSheet.create({
   sheetHintText: { color: colors.textSecondary, fontSize: 12, textAlign: "center", paddingVertical: 20 },
   sheetCancel: { marginTop: 10 },
 
-  optionsList: { backgroundColor: colors.surface, borderRadius: 12, borderWidth: 1, borderColor: colors.border, overflow: "hidden" },
+  optionsList: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 12, borderWidth: 1, borderColor: colors.border, overflow: "hidden" },
   stageDot: { width: 10, height: 10, borderRadius: 5, alignSelf: "center", marginLeft: 16, marginRight: -8 },
   stageListText: { color: colors.text, fontSize: 14, fontWeight: "600" },
   hideStageRow: { borderBottomWidth: 1, borderBottomColor: colors.borderSoft },

@@ -47,7 +47,7 @@ export const authStyles = StyleSheet.create({
   errorBox: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 10, padding: 10, marginBottom: 12, backgroundColor: colors.dangerSoft },
   errorText: { flex: 1, color: colors.danger, fontSize: 12, fontWeight: "600" },
   label: { color: "#0f172a", fontSize: 12, fontFamily: "Inter_600SemiBold", marginBottom: 5 },
-  field: { backgroundColor: "#ffffff", marginBottom: 12, fontSize: 14 },
+  field: { backgroundColor: "rgba(255,255,255,0.72)", marginBottom: 12, fontSize: 14 },
   fieldOutline: { borderRadius: 10, borderColor: "#dbe3f1" },
   button: { height: 46, borderRadius: 10, backgroundColor: AUTH_NAVY, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 4 },
   buttonLabel: { color: "#ffffff", fontSize: 15, fontFamily: "Inter_700Bold" },
@@ -58,10 +58,10 @@ export const authStyles = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#eef1fa" },
+  screen: { flex: 1, backgroundColor: "rgba(238,241,250,0.7)" },
   shape: { position: "absolute", top: 0, right: 0, width: 190, height: 150, backgroundColor: "#dfe7fb", borderBottomLeftRadius: 90 },
   content: { flexGrow: 1, paddingHorizontal: 20 },
-  back: { width: 36, height: 36, borderRadius: 10, backgroundColor: "#ffffff", borderWidth: 1, borderColor: "#dbe3f1", alignItems: "center", justifyContent: "center", marginBottom: 18 },
+  back: { width: 36, height: 36, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: "#dbe3f1", alignItems: "center", justifyContent: "center", marginBottom: 18 },
   brandRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 20 },
   logoTile: { width: 34, height: 34, borderRadius: 9, backgroundColor: "#12286b", alignItems: "center", justifyContent: "center" },
   logoMark: { width: 22, height: 22, borderRadius: 6 },

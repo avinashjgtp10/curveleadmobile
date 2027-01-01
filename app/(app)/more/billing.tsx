@@ -30,7 +30,7 @@ function loadRazorpay(): RazorpayModule | null {
 }
 
 // Pale lavender page, white cards with soft borders, indigo accents.
-const UI = { bg: "#f4f5fb", line: "#dfe2f0", ink: "#14172e", sub: "#5b6280", muted: "#8b91ab", accent: "#4b45e0", accentSoft: "#eceefe", accentLine: "#c9ccf0", track: "#e8eaf4" };
+const UI = { bg: "rgba(244,245,251,0.7)", line: "#dfe2f0", ink: "#14172e", sub: "#5b6280", muted: "#8b91ab", accent: "#4b45e0", accentSoft: "#eceefe", accentLine: "#c9ccf0", track: "#e8eaf4" };
 const GREEN = UI.accent;
 const GREEN_SOFT = UI.accentSoft;
 const GREEN_BORDER = UI.accentLine;
@@ -296,7 +296,7 @@ If money was taken, contact support with payment ID ${payment.razorpay_payment_i
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: UI.bg },
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingBottom: 8, backgroundColor: UI.bg },
-  headerButton: { width: 36, height: 36, borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center" },
+  headerButton: { width: 36, height: 36, borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", alignItems: "center", justifyContent: "center" },
   headerTitle: { flex: 1, color: UI.ink, fontSize: 22, fontWeight: "800" },
   state: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 30, gap: 8 },
   errorText: { color: "#b3173a", fontSize: 13, textAlign: "center" },
@@ -304,17 +304,17 @@ const styles = StyleSheet.create({
   periodWrap: { paddingHorizontal: 14, paddingTop: 8, paddingBottom: 2 },
   periodRow: { flexDirection: "row", backgroundColor: UI.track, borderRadius: 14, padding: 3 },
   periodTab: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, height: 38, borderRadius: 11 },
-  periodTabActive: { backgroundColor: "#ffffff", shadowColor: "#0f172a", shadowOpacity: 0.08, shadowRadius: 5, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+  periodTabActive: { backgroundColor: "rgba(255,255,255,0.72)", shadowColor: "#0f172a", shadowOpacity: 0.08, shadowRadius: 5, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
   periodText: { color: UI.sub, fontSize: 14, fontWeight: "700" },
   periodTextActive: { color: "#3a35b8", fontWeight: "800" },
   periodBadge: { backgroundColor: "#d9f3e4", borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
   periodBadgeText: { color: "#0f6b3a", fontSize: 10, fontWeight: "800" },
 
   content: { paddingHorizontal: 14, paddingTop: 8, gap: 10 },
-  card: { backgroundColor: "#ffffff", borderRadius: 18, borderWidth: 1, borderColor: UI.line, overflow: "hidden" },
+  card: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 18, borderWidth: 1, borderColor: UI.line, overflow: "hidden" },
   cardActive: { borderColor: UI.accent, borderWidth: 2 },
   cardTop: { flexDirection: "row", alignItems: "flex-start", gap: 10, paddingHorizontal: 12, paddingTop: 12 },
-  planIcon: { width: 36, height: 36, borderRadius: 11, backgroundColor: "#eef0f8", alignItems: "center", justifyContent: "center" },
+  planIcon: { width: 36, height: 36, borderRadius: 11, backgroundColor: "rgba(238,240,248,0.62)", alignItems: "center", justifyContent: "center" },
   planIconActive: { backgroundColor: UI.accentSoft },
   nameRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6 },
   planName: { color: UI.ink, fontSize: 15, fontWeight: "800" },
@@ -331,10 +331,10 @@ const styles = StyleSheet.create({
   price: { color: UI.ink, fontSize: 28, fontWeight: "900", letterSpacing: -0.8 },
   per: { color: UI.sub, fontSize: 13, marginBottom: 5, marginLeft: 3 },
 
-  features: { backgroundColor: "#f7f8fc", paddingHorizontal: 12, paddingTop: 10, paddingBottom: 6, borderTopWidth: 1, borderTopColor: UI.line },
+  features: { backgroundColor: "rgba(247,248,252,0.62)", paddingHorizontal: 12, paddingTop: 10, paddingBottom: 6, borderTopWidth: 1, borderTopColor: UI.line },
   featuresActive: { backgroundColor: GREEN_SOFT, borderTopColor: GREEN_BORDER },
   chipRow: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-start", gap: 8 },
-  featureChip: { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: "#ffffff", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
+  featureChip: { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
   featureChipText: { color: UI.ink, fontSize: 12, fontWeight: "700" },
   moreList: { marginTop: 10, gap: 7, paddingHorizontal: 4 },
   moreRow: { flexDirection: "row", alignItems: "center", gap: 8 },
@@ -348,12 +348,12 @@ const styles = StyleSheet.create({
   statusBadge: { backgroundColor: UI.accentSoft, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2 },
   statusText: { color: "#3a35b8", fontSize: 12, fontWeight: "800", textTransform: "capitalize" },
   yearlyNote: { color: "#0f6b3a", fontSize: 12, fontWeight: "700", paddingHorizontal: 12, paddingBottom: 8 },
-  secure: { flexDirection: "row", gap: 10, backgroundColor: "#ffffff", borderRadius: 14, borderWidth: 1, borderColor: UI.line, padding: 12 },
+  secure: { flexDirection: "row", gap: 10, backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 14, borderWidth: 1, borderColor: UI.line, padding: 12 },
   secureTitle: { color: UI.ink, fontSize: 13, fontWeight: "800" },
   secureText: { color: UI.sub, fontSize: 12, marginTop: 2, lineHeight: 17 },
   empty: { color: UI.muted, textAlign: "center", paddingVertical: 30 },
 
-  bottomBar: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingTop: 10, backgroundColor: "#ffffff", borderTopWidth: 1, borderTopColor: UI.line },
+  bottomBar: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingTop: 10, backgroundColor: "rgba(255,255,255,0.72)", borderTopWidth: 1, borderTopColor: UI.line },
   total: { color: UI.ink, fontSize: 18, fontWeight: "900" },
   totalSub: { color: UI.sub, fontSize: 12, marginTop: 1 },
   payButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, minWidth: 140, height: 46, borderRadius: 14, paddingHorizontal: 18 },

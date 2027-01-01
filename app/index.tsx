@@ -20,7 +20,7 @@ export default function SplashScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
+  container: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.7)" },
   logo: { width: 96, height: 96, borderRadius: 20, marginBottom: 24 },
   spinner: { marginTop: 8 },
 });
