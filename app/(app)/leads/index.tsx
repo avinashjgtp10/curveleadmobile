@@ -165,6 +165,13 @@ function shiftYmd(value: string, days: number) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 type LocalFilters = { status: string; health: string; sla: string; stage: string; from: string; to: string; stageName: (stage?: string) => string };
+// "2027-01-01" -> the moment that day starts on this phone, as an exact time the server compares correctly.
+function dayStartIso(ymd: string) {
+  const [year, month, day] = ymd.split("-").map(Number);
+  const start = new Date(year, (month || 1) - 1, day || 1);
+  return Number.isNaN(start.getTime()) ? ymd : start.toISOString();
+}
+
 function matchesLocalFilters(lead: LeadListItem, filters: LocalFilters) {
   // Stage and date are normally applied by the server; these checks catch a reply that didn't apply them.
   if (filters.stage && stageKey(lead.stage) !== stageKey(filters.stage) && stageKey(filters.stageName(lead.stage)) !== stageKey(filters.stage)) return false;
@@ -507,6 +514,10 @@ export default function LeadsScreen() {
   const requestId = useRef(0);
   const [leads, setLeads] = useState<LeadListItem[]>(cached?.leads ?? []);
   const [total, setTotal] = useState(cached?.total ?? 0);
+  // All leads, hidden stages included, so the header can say how many the hidden stages leave out. null = nothing is hidden.
+  const [allTotal, setAllTotal] = useState<number | null>(null);
+  const leadsRef = useRef(leads);
+  leadsRef.current = leads;
   const [page, setPage] = useState(1);
   const pageRef = useRef(1);
   // The list loads straight away; if the hidden-stages preference arrives different, `load` changes and it reloads once.
@@ -542,6 +553,8 @@ export default function LeadsScreen() {
   const [filterSource, setFilterSource] = useState("");
   const [filterAssignedTo, setFilterAssignedTo] = useState("");
   const [filterDateFrom, setFilterDateFrom] = useState("");
+  // Set when the list was opened from Home's "New leads" tile: the server is asked with the tile's own rule, so both show the same number.
+  const [activityPreset, setActivityPreset] = useState("");
   const [filterDateTo, setFilterDateTo] = useState("");
   // Changes inside the sheet are held as a draft until "Apply filters".
   const [filterStatus, setFilterStatus] = useState("");
@@ -569,7 +582,7 @@ export default function LeadsScreen() {
     clearFilters();
     if (searchTimer.current) clearTimeout(searchTimer.current); // a search typed just before must not apply after the tile's filter
     searchText.current = ""; setSearchReset((n) => n + 1); setQuery("");
-    if (preset === "new_today") { const today = toYmd(new Date()); setFilterDateFrom(today); setFilterDateTo(today); }
+    if (preset === "new_today") { const today = toYmd(new Date()); setFilterDateFrom(today); setFilterDateTo(today); setActivityPreset("new_today"); }
     else if (preset === "hot") setScore("hot");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preset, presetAt]);
@@ -591,6 +604,9 @@ export default function LeadsScreen() {
       // Deep scrolls would otherwise make this one request huge; only the first pages are refreshed, the rest stay as they were.
       const fetchPages = Math.min(loadedPages, MAX_SILENT_PAGES);
       const partial = loadedPages > fetchPages;
+      // Opened from the "New leads" tile and still showing just today: ask for exactly what the tile counts (leads created since
+      // midnight in the workspace's time zone, hidden stages included), instead of a date range worked out on the phone.
+      const tileActivity = activityPreset === "new_today" && !!filterDateFrom && filterDateFrom === filterDateTo;
       const extraParams = {
         ...(query && { search: searchTerm(query) }),
         ...(score && { score }),
@@ -598,10 +614,13 @@ export default function LeadsScreen() {
         ...(filterStatus && { lead_status: filterStatus }),
         ...(filterSource && { source: filterSource }),
         ...(filterAssignedTo && { assigned_to: filterAssignedTo }),
-        ...((filterDateFrom || filterDateTo) && { date_field: "created_at" }),
-        ...(filterDateFrom && { date_from: filterDateFrom }),
-        ...(filterDateTo && { date_to: filterDateTo }),
-        ...(hiddenStages.length && { hide_stages: hiddenStages.join(",") }),
+        ...(tileActivity && { activity: "new_today" }),
+        ...(!tileActivity && (filterDateFrom || filterDateTo) && { date_field: "created_at" }),
+        // The start of the chosen day in the phone's own time (India: midnight IST), not the bare date, which the server reads as
+        // midnight UTC (5:30 AM in India) and so missed the leads made before then: the list then showed fewer "New leads" than Home.
+        ...(!tileActivity && filterDateFrom && { date_from: dayStartIso(filterDateFrom) }),
+        ...(!tileActivity && filterDateTo && { date_to: filterDateTo }),
+        ...(!tileActivity && hiddenStages.length && { hide_stages: hiddenStages.join(",") }),
       };
       // Pull to refresh (keepList) must ask the server again, not reuse an answer from the last few seconds.
       let result = await fetchLeads({ page: localActive ? 1 : nextPage, limit: localActive ? LOCAL_FILTER_LIMIT : PAGE_SIZE * fetchPages, ...extraParams }, { fresh: keepList });
@@ -668,12 +687,17 @@ export default function LeadsScreen() {
           if (!scan || id !== requestId.current) return;
           const extra = scan.leads.filter((lead) => matchesSearchText(lead, query) && matchesLocalFilters(lead, localFilters));
           if (!extra.length) return;
+          // Counted outside the list update: an update function must not change other state (dev mode runs it twice,
+          // which added the extra leads to the total twice).
+          const have = new Set(leadsRef.current.map((lead) => lead.id));
+          const added = extra.filter((lead) => !have.has(lead.id));
+          if (!added.length) return;
+          setTotal((count) => count + added.length);
           setLeads((current) => {
-            const have = new Set(current.map((lead) => lead.id));
-            const added = extra.filter((lead) => !have.has(lead.id));
-            if (!added.length) return current;
-            setTotal((count) => count + added.length);
-            return [...current, ...added].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+            const inList = new Set(current.map((lead) => lead.id));
+            const fresh = added.filter((lead) => !inList.has(lead.id));
+            if (!fresh.length) return current;
+            return [...current, ...fresh].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
           });
         }).catch(() => {});
       }
@@ -688,6 +712,13 @@ export default function LeadsScreen() {
       setTotal(result.pagination.total);
       lastLoad.current = { at: Date.now(), onPhone: filterOnPhone };
       const unfiltered = !query && !score && !filterStage && !filterSource && !filterAssignedTo && !filterDateFrom && !filterDateTo;
+      if (!append) {
+        if (unfiltered && !filterStatus && hiddenStages.length) {
+          fetchLeads({ page: 1, limit: 1 }, { fresh: keepList })
+            .then((all) => { if (id === requestId.current) setAllTotal(all.pagination.total); })
+            .catch(() => { if (id === requestId.current) setAllTotal(null); });
+        } else setAllTotal(null);
+      }
       if (unfiltered && !append && user?.id) leadsCache = { userId: user.id, hidden: hiddenStages.join(","), leads: result.leads, total: result.pagination.total, pages: Math.max(1, Math.ceil(result.pagination.total / PAGE_SIZE)) };
     } catch (loadError) {
       if (id !== requestId.current) return;
@@ -696,7 +727,7 @@ export default function LeadsScreen() {
     } finally {
       if (id === requestId.current) { setLoading(false); setLoadingMore(false); setRefreshing(false); }
     }
-  }, [query, score, filterStage, filterStatus, filterHealth, filterSla, filterSource, filterAssignedTo, filterDateFrom, filterDateTo, hiddenStages]);
+  }, [query, score, filterStage, filterStatus, filterHealth, filterSla, filterSource, filterAssignedTo, filterDateFrom, filterDateTo, hiddenStages, activityPreset]);
 
   // First load and any filter/search change. It waits for the hidden-stages preference so those stages never flash.
   // With a saved list on screen, the first refresh runs quietly instead of replacing it with a spinner.
@@ -780,9 +811,11 @@ export default function LeadsScreen() {
 
   function clearFilters() {
     setScore(""); setFilterStage(""); setFilterStatus(""); setFilterHealth(""); setFilterSla(""); setFilterSource(""); setFilterAssignedTo(""); setFilterDateFrom(""); setFilterDateTo("");
+    setActivityPreset("");
   }
 
   function applyFilters() {
+    setActivityPreset(""); // filters chosen by hand: back to the ordinary date range
     setScore(draft.score); setFilterStage(draft.stage); setFilterStatus(draft.status); setFilterHealth(draft.health); setFilterSla(draft.sla); setFilterSource(draft.source); setFilterAssignedTo(draft.assigned);
     // A range typed back to front is put the right way round instead of silently returning nothing.
     const [from, to] = draft.from && draft.to && draft.from > draft.to ? [draft.to, draft.from] : [draft.from, draft.to];
@@ -986,7 +1019,13 @@ export default function LeadsScreen() {
             <View>
               <Text style={styles.title}>{t("Leads")}</Text>
               {/* A failed load leaves total at 0, which would read as "you have no leads". */}
-              <Text style={styles.count}>{error && !leads.length ? "—" : total.toLocaleString("en-IN")} {t("total contacts")}</Text>
+              <Text style={styles.count}>
+                {error && !leads.length ? "—" : total.toLocaleString("en-IN")}{" "}
+                {/* The number is what the list holds: with a search or filter it is the matching leads, and hidden stages are left out. */}
+                {query || activeFilterCount ? t("matching contacts")
+                  : allTotal !== null && allTotal > total ? `${t("shown")} · ${allTotal.toLocaleString("en-IN")} ${t("total")} (${t("some stages hidden")})`
+                  : t("total contacts")}
+              </Text>
             </View>
           </View>
           <Pressable style={styles.settingsSquare} onPress={() => setSettingsSheetOpen(true)} accessibilityRole="button" accessibilityLabel="Lead settings">
