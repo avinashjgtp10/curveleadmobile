@@ -1,4 +1,4 @@
-import { Alert, Linking } from "react-native";
+import { Alert, Linking, Platform, Share } from "react-native";
 import { router } from "expo-router";
 import { fetchIntegrationSettings } from "./integrations";
 
@@ -50,6 +50,59 @@ export async function openPhoneWhatsapp(lead: Pick<WhatsappLead, "phone">) {
     } catch {
       Alert.alert("Couldn't open WhatsApp", "Make sure WhatsApp is installed on this phone.");
     }
+  }
+}
+
+// Loaded only when sharing, and only on Android. An app build made before expo-intent-launcher was added doesn't have
+// its native part; requiring it there throws, so that case falls back to the Share sheet instead of crashing.
+function intentLauncher(): typeof import("expo-intent-launcher") | null {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return require("expo-intent-launcher");
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Opens the phone's WhatsApp straight at its "Send to…" list with `text` typed in, the same on Android as on iPhone;
+ * the person picks who gets it (a colleague, a group) and taps Send.
+ *
+ * Android: a share intent aimed at the WhatsApp app itself (then WhatsApp Business). The text travels as the shared
+ * message, so it always arrives; the `whatsapp://send?text=` link opened the list but some phones dropped the text.
+ * iOS: the WhatsApp link, which carries the text reliably.
+ * Either way, the system Share sheet is the fallback (WhatsApp not installed, or an older app build).
+ */
+export async function shareOnPhoneWhatsapp(text: string) {
+  const shareSheet = async () => {
+    try {
+      await Share.share({ message: text }, { dialogTitle: "Share lead on WhatsApp" });
+    } catch {
+      Alert.alert("Couldn't share", "Please try again.");
+    }
+  };
+
+  if (Platform.OS === "android") {
+    const launcher = intentLauncher();
+    if (launcher) {
+      for (const packageName of ["com.whatsapp", "com.whatsapp.w4b"]) {
+        try {
+          await launcher.startActivityAsync("android.intent.action.SEND", {
+            packageName,
+            type: "text/plain",
+            extra: { "android.intent.extra.TEXT": text },
+          });
+          return;
+        } catch { /* this WhatsApp isn't installed: try the next one */ }
+      }
+    }
+    return shareSheet();
+  }
+
+  try {
+    await Linking.openURL(`whatsapp://send?text=${encodeURIComponent(text)}`);
+  } catch {
+    await shareSheet();
   }
 }
 
