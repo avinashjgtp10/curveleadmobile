@@ -22,6 +22,7 @@ import { UserRole } from "@/types";
 import { setAppBadge } from "@/notifications/push";
 import { homeOrigin } from "@/navigation/homeOrigin";
 import { useAuth } from "@/contexts/AuthContext";
+import { onLeadCreated } from "@/lib/leadCreation";
 import { useT } from "@/i18n/LanguageContext";
 import { CountUpText, Entrance, PressableScale, Skeleton, SkeletonGroup, useEntranceGroup } from "@/components/motion";
 
@@ -578,6 +579,12 @@ export default function DashboardScreen() {
     load(false, quiet);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [load]);
+
+  // The Add lead form closes at once and saves in the background, so Home's refresh on coming back can run before the
+  // lead exists and keep the old "New leads" count. When the save (or an import) actually finishes, refresh again quietly.
+  const loadRef = useRef(load);
+  loadRef.current = load;
+  useEffect(() => onLeadCreated(() => { loadRef.current(false, true); }), []);
 
   // Coming back to Home (e.g. after completing follow-ups): refresh the numbers quietly so they aren't stale.
   const focusedOnce = useRef(false);

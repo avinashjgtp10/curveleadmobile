@@ -255,11 +255,11 @@ export default function LoginScreen() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
       keyboardVerticalOffset={Platform.OS === "ios" ? 8 : 0}
     >
-      {/* White status-bar icons on the dark backdrop; the app goes back to dark ones after login. */}
-      <StatusBar style="light" />
-      {/* Older Android versions paint the status bar white (set for the rest of the app); here it is see-through over the dark backdrop. */}
-      {Platform.OS === "android" ? <NativeStatusBar translucent backgroundColor="transparent" barStyle="light-content" /> : null}
-      {/* Dark navy glass backdrop with a blue glow; the form sits on it in translucent glass panels. */}
+      {/* Dark status-bar icons on the soft blue backdrop. */}
+      <StatusBar style="dark" />
+      {/* Older Android versions paint the status bar white (set for the rest of the app); here it is see-through over the soft blue backdrop. */}
+      {Platform.OS === "android" ? <NativeStatusBar translucent backgroundColor="transparent" barStyle="dark-content" /> : null}
+      {/* Soft sky-blue gradient with white light; the form sits on it in white translucent glass panels. */}
       <GlassBackground />
       {/* Glowing earth with a network of people behind the brand. */}
       <LoginGlobe />
@@ -292,7 +292,7 @@ export default function LoginScreen() {
                   key={value} accessibilityRole="tab" accessibilityState={{ selected: active }}
                   onPress={() => updateMode(value)} style={[styles.segmentButton, active && styles.segmentActive]}
                 >
-                  <Ionicons name={value === "password" ? "lock-closed-outline" : "mail-outline"} size={16} color={active ? GLASS.accentInk : GLASS.sub} />
+                  <Ionicons name={value === "password" ? "lock-closed-outline" : "mail-outline"} size={16} color={active ? GLASS.text : GLASS.muted} />
                   <Text style={[styles.segmentText, active && styles.segmentTextActive]}>{value === "password" ? "Password" : "Email OTP"}</Text>
                 </Pressable>
               );
@@ -359,7 +359,7 @@ export default function LoginScreen() {
           )}
 
           <Pressable onPress={handleSubmit} disabled={loading || lockRemaining > 0} style={[styles.button, (loading || lockRemaining > 0) && { opacity: 0.6 }]}>
-            {/* Blue-to-cyan glow fill, like the reference design. */}
+            {/* Primary blue to deep navy fill. */}
             <LinearGradient colors={[GLASS.accentFrom, GLASS.accentTo]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
             {loading ? <ActivityIndicator color={GLASS.accentInk} size="small" /> : null}
             <Text style={styles.buttonLabel}>{lockRemaining > 0 ? `Try again in ${formatWait(lockRemaining)}` : buttonText}</Text>
@@ -394,35 +394,35 @@ export default function LoginScreen() {
   );
 }
 
-// Dark glass look: navy backdrop (GlassBackground), translucent panels with thin light edges, blue-to-cyan accent.
+// Soft blue glass look: sky-blue gradient (GlassBackground), white translucent panels with thin white edges, blue-to-navy accent.
 const GREEN = GLASS.accent; // links, focus and active colour (name kept from the earlier palette)
 const INK = GLASS.text;
 const SUB = GLASS.sub;
 const MUTED = GLASS.muted;
 const FIELD = GLASS.edge;
 const NAVY = GLASS.accent;
-// Paper reads the floating label / outline colours from its theme; these keep them light on the dark fields.
+// Paper reads the floating label / outline colours from its theme; these match the soft blue fields.
 const FIELD_THEME = { colors: { onSurfaceVariant: GLASS.sub, primary: GLASS.accent, error: GLASS.danger, background: "transparent" } };
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#02040a" },
+  screen: { flex: 1, backgroundColor: GLASS.base },
   content: { flexGrow: 1, paddingHorizontal: 22 },
   brand: { alignItems: "center", marginBottom: 26 },
-  logoTile: { width: 66, height: 66, borderRadius: 33, backgroundColor: GLASS.fillStrong, borderWidth: 1, borderColor: GLASS.edgeStrong, alignItems: "center", justifyContent: "center" },
+  logoTile: { width: 66, height: 66, borderRadius: 33, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.edgeStrong, shadowColor: "#1F3765", shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, alignItems: "center", justifyContent: "center" },
   logoMark: { width: 38, height: 38, borderRadius: 10 },
   logoText: { color: INK, fontSize: 26, fontFamily: "Inter_700Bold", letterSpacing: 0.3, marginTop: 12 },
   tagline: { color: SUB, fontSize: 13, fontFamily: "Inter_500Medium", marginTop: 2 },
-  // A glass sheet: barely-there fill and a thin light edge, so the glow shows through.
-  card: { backgroundColor: "rgba(255,255,255,0.04)", borderRadius: 28, borderWidth: 1, borderColor: "rgba(255,255,255,0.08)", paddingHorizontal: 18, paddingTop: 24, paddingBottom: 22 },
+  // A glass sheet: white translucent fill, thin white edge and a soft navy shadow (iOS; Android shadows show through glass).
+  card: { backgroundColor: "rgba(255,255,255,0.5)", borderRadius: 24, borderWidth: 1, borderColor: "rgba(255,255,255,0.85)", shadowColor: "#1F3765", shadowOpacity: 0.1, shadowRadius: 24, shadowOffset: { width: 0, height: 10 }, paddingHorizontal: 18, paddingTop: 24, paddingBottom: 22 },
   title: { color: INK, fontSize: 28, fontFamily: "Inter_700Bold", textAlign: "center" },
   subtitle: { color: SUB, fontSize: 13.5, fontFamily: "Inter_400Regular", marginTop: 6, marginBottom: 20, textAlign: "center" },
-  segmented: { flexDirection: "row", gap: 6, padding: 4, marginBottom: 18, borderRadius: 999, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.edge },
+  segmented: { flexDirection: "row", gap: 6, padding: 4, marginBottom: 18, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.45)", borderWidth: 1, borderColor: GLASS.edgeStrong },
   segmentButton: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, height: 40, borderRadius: 999 },
-  segmentActive: { backgroundColor: "#e8f1ff" },
-  segmentText: { color: SUB, fontSize: 14, fontFamily: "Inter_600SemiBold" },
-  segmentTextActive: { color: GLASS.accentInk, fontFamily: "Inter_700Bold" },
+  segmentActive: { backgroundColor: "#FFFFFF", shadowColor: "#1F3765", shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
+  segmentText: { color: GLASS.muted, fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  segmentTextActive: { color: GLASS.text, fontFamily: "Inter_700Bold" },
   message: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 12, borderWidth: 1 },
-  errorBox: { backgroundColor: GLASS.dangerFill, borderColor: "rgba(255,122,138,0.3)" },
-  noticeBox: { backgroundColor: GLASS.successFill, borderColor: "rgba(91,227,176,0.3)" },
+  errorBox: { backgroundColor: GLASS.dangerFill, borderColor: "rgba(217,72,95,0.25)" },
+  noticeBox: { backgroundColor: GLASS.successFill, borderColor: "rgba(46,157,120,0.25)" },
   errorText: { flex: 1, color: GLASS.danger, fontSize: 12.5, fontWeight: "600" },
   noticeText: { flex: 1, color: GLASS.success, fontSize: 12.5, fontWeight: "600" },
   label: { color: SUB, fontSize: 12.5, fontFamily: "Inter_600SemiBold", marginBottom: 6, marginLeft: 4 },
@@ -433,27 +433,27 @@ const styles = StyleSheet.create({
   helper: { color: MUTED, fontSize: 12, marginTop: -4, marginBottom: 6, marginLeft: 4 },
   fieldOutline: { borderRadius: 999 },
   forgotLinkWrap: { alignSelf: "flex-end", marginBottom: 16 },
-  forgotLink: { color: INK, fontSize: 13, fontFamily: "Inter_700Bold" },
+  forgotLink: { color: GLASS.accent, fontSize: 13, fontFamily: "Inter_700Bold" },
   mutedLink: { color: MUTED },
   otpLabelRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 6 },
   otpRow: { flexDirection: "row", justifyContent: "space-between", marginBottom: 10 },
   otpBox: { width: 44, height: 54, borderRadius: 14, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.edge, alignItems: "center", justifyContent: "center" },
-  otpBoxActive: { borderColor: GLASS.accentTo, backgroundColor: GLASS.fillStrong },
+  otpBoxActive: { borderColor: GLASS.accent, backgroundColor: GLASS.fillStrong },
   otpBoxError: { borderColor: GLASS.danger },
   otpDigit: { color: INK, fontSize: 20, fontFamily: "Inter_700Bold" },
   otpHidden: { position: "absolute", width: "100%", height: "100%", opacity: 0 },
   otpInputContent: { textAlign: "center", fontSize: 18, fontWeight: "800", letterSpacing: 8 },
-  button: { height: 54, borderRadius: 999, overflow: "hidden", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 4, shadowColor: GLASS.accentTo, shadowOpacity: 0.45, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 6 },
+  button: { height: 54, borderRadius: 999, overflow: "hidden", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 4, shadowColor: "#1F3765", shadowOpacity: 0.28, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
   buttonLabel: { color: GLASS.accentInk, fontSize: 16, fontFamily: "Inter_700Bold" },
   dividerRow: { flexDirection: "row", alignItems: "center", gap: 12, marginVertical: 18 },
   dividerLine: { flex: 1, height: 1, backgroundColor: GLASS.edge },
   dividerText: { color: SUB, fontSize: 12, fontFamily: "Inter_600SemiBold" },
   socialRow: { flexDirection: "row", gap: 10 },
-  socialButton: { flex: 1, height: 52, borderRadius: 999, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.edge, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10 },
+  socialButton: { flex: 1, height: 52, borderRadius: 999, backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.edgeStrong, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10 },
   socialText: { color: INK, fontSize: 14.5, fontFamily: "Inter_600SemiBold" },
   signupRow: { flexDirection: "row", justifyContent: "center", marginTop: 22 },
   signupPrompt: { color: SUB, fontSize: 13.5 },
-  signupLink: { color: INK, fontSize: 13.5, fontFamily: "Inter_700Bold" },
+  signupLink: { color: GLASS.accent, fontSize: 13.5, fontFamily: "Inter_700Bold" },
   terms: { color: MUTED, fontSize: 12, lineHeight: 18, textAlign: "center", marginTop: 26, paddingHorizontal: 20 },
   termsLink: { color: SUB, fontFamily: "Inter_700Bold", textDecorationLine: "underline" },
 });

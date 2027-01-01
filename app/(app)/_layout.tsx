@@ -109,7 +109,8 @@ export default function AppLayout() {
       // Back from a tab's first screen returns to the tab the user came from (e.g. Home), not the first tab by default.
       backBehavior: "history",
       // Light glass: each tab screen sits on a white base with soft sky-blue glows behind its see-through cards.
-      screenLayout: lightGlassScreenLayout,
+      // Leads and More are stacks that already give each of their screens the backdrop, so they aren't wrapped twice.
+      screenLayout: (props: { route: { name: string }; children: React.ReactElement }) => (props.route.name === "leads" || props.route.name === "more" ? props.children : lightGlassScreenLayout(props)),
       screenOptions: () => ({
         headerShown: false,
         // Tabs you aren't looking at stop redrawing (they catch up when shown), so Home, Leads and Tasks don't slow each other down.
