@@ -11,7 +11,7 @@ import { fetchSendableWhatsAppTemplates, SendableWhatsAppTemplate } from "@/api/
 
 
 // The add forms' palette: pale blue page, white cards with soft blue borders, deep teal-blue actions.
-const UI = { bg: "#f0f6fa", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7" };
+const UI = { bg: "rgba(240,246,250,0.7)", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7" };
 type GmbTab = "review-requests" | "reviews" | "posts" | "insights";
 
 const TABS: { key: GmbTab; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
@@ -245,7 +245,7 @@ export default function GmbScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: UI.bg },
-  header: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, paddingHorizontal: 16, paddingBottom: 8, backgroundColor: "#ffffff", borderBottomWidth: 1, borderBottomColor: UI.line },
+  header: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, paddingHorizontal: 16, paddingBottom: 8, backgroundColor: "rgba(255,255,255,0.72)", borderBottomWidth: 1, borderBottomColor: UI.line },
   headerButton: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
   headerTitle: { color: UI.ink, fontSize: 16, fontFamily: "DMSans_700Bold" },
   state: { alignItems: "center", justifyContent: "center", paddingVertical: 60, paddingHorizontal: 30 },
@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
 
   content: { padding: 18, gap: 14 },
 
-  card: { backgroundColor: "#ffffff", borderColor: UI.line, borderRadius: 16 },
+  card: { backgroundColor: "rgba(255,255,255,0.72)", borderColor: UI.line, borderRadius: 16 },
   outline: { borderRadius: 10 },
   cardTitle: { color: colors.text, fontSize: 14, fontWeight: "800" },
   cardDescription: { color: UI.sub, fontSize: 12, lineHeight: 17, marginTop: 6 },
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
   toggleBody: { flex: 1 },
 
   templateList: { marginTop: 10, gap: 6 },
-  templateRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff" },
+  templateRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)" },
   templateRowActive: { borderColor: UI.teal, backgroundColor: UI.tealSoft },
   templateText: { flex: 1, color: colors.text, fontSize: 12, fontWeight: "600" },
 

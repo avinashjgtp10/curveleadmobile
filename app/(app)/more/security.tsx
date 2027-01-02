@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { changePassword } from "@/api/passwordReset";
 
 // Pale lavender page, white cards with soft borders, indigo actions.
-const UI = { bg: "#f4f5fb", line: "#dfe2f0", ink: "#14172e", sub: "#5b6280", muted: "#8b91ab", accent: "#4b45e0", accentSoft: "#e8e9fb", red: "#b3173a", redSoft: "#fde3e8" };
+const UI = { bg: "rgba(244,245,251,0.7)", line: "#dfe2f0", ink: "#14172e", sub: "#5b6280", muted: "#8b91ab", accent: "#4b45e0", accentSoft: "#e8e9fb", red: "#b3173a", redSoft: "#fde3e8" };
 
 function PasswordField({ label, value, onChange, show, onToggle }: { label: string; value: string; onChange: (value: string) => void; show: boolean; onToggle: () => void }) {
   return (
@@ -139,11 +139,11 @@ export default function SecurityScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: UI.bg },
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingBottom: 8, backgroundColor: UI.bg },
-  headerButton: { width: 36, height: 36, borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center" },
+  headerButton: { width: 36, height: 36, borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", alignItems: "center", justifyContent: "center" },
   headerTitle: { flex: 1, color: UI.ink, fontSize: 24, fontWeight: "800" },
   content: { paddingHorizontal: 14, paddingTop: 4, gap: 10 },
 
-  card: { backgroundColor: "#ffffff", borderRadius: 18, borderWidth: 1, borderColor: UI.line, padding: 14, gap: 10 },
+  card: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 18, borderWidth: 1, borderColor: UI.line, padding: 14, gap: 10 },
   cardHeaderRow: { flexDirection: "row", gap: 12 },
   cardHeaderBody: { flex: 1 },
   iconWrap: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" },
@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
   statusRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
 
   fieldLabel: { color: UI.sub, fontSize: 12, fontWeight: "800", marginBottom: 5 },
-  inputBox: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44, borderRadius: 14, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", paddingHorizontal: 14 },
+  inputBox: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44, borderRadius: 14, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 14 },
   input: { flex: 1, color: UI.ink, fontSize: 14, paddingVertical: 0 },
 
   errorBox: { flexDirection: "row", alignItems: "center", gap: 8, padding: 10, borderRadius: 10, backgroundColor: UI.redSoft },

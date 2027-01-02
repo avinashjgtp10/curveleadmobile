@@ -13,7 +13,7 @@ import {
   createAiAdDraft, createAiAdOnMeta, fetchAiAdDraft, fetchAiAdDrafts, updateAiAdDraft, uploadAiAdImage,
 } from "@/api/ads";
 
-const P = { bg: "#f4f6f5", line: "#d5e0dc", ink: "#0f1f1a", sub: "#4a6a61", muted: "#8a9a94", blue: "#1d4fd8", blueSoft: "#edf3ff" };
+const P = { bg: "rgba(244,246,245,0.7)", line: "#d5e0dc", ink: "#0f1f1a", sub: "#4a6a61", muted: "#8a9a94", blue: "#1d4fd8", blueSoft: "#edf3ff" };
 
 const EMPTY_AI_BRIEF: AiAdBrief = { offer: "", goal: "", location: "", budget_per_day_inr: 500, duration_days: 14, language: "en", destination: "LEAD_FORM" };
 const LANGUAGES: { value: AiAdLanguage; label: string }[] = [{ value: "en", label: "English" }, { value: "hi", label: "Hindi" }, { value: "mr", label: "Marathi" }];
@@ -295,25 +295,25 @@ function Banner({ icon, text, danger, warning, success }: { icon: keyof typeof I
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#f4f6f5" },
-  header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 10, backgroundColor: "#f4f6f5" },
+  screen: { flex: 1, backgroundColor: "rgba(244,246,245,0.7)" },
+  header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 10, backgroundColor: "rgba(244,246,245,0.62)" },
   headerTitle: { color: colors.text, fontSize: 17, fontWeight: "900" },
   content: { padding: 16, gap: 10 },
   label: { color: P.ink, fontSize: 12, fontWeight: "900", marginTop: 8, marginBottom: 6 },
   hint: { color: P.sub, fontSize: 11, lineHeight: 15, marginTop: 4 },
-  inputBox: { minHeight: 48, borderRadius: 20, borderWidth: 1, borderColor: "#d5e0dc", backgroundColor: "#ffffff", paddingHorizontal: 12, justifyContent: "center" },
+  inputBox: { minHeight: 48, borderRadius: 20, borderWidth: 1, borderColor: "#d5e0dc", backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 12, justifyContent: "center" },
   textareaBox: { minHeight: 92, paddingVertical: 10 },
   input: { color: colors.text, fontSize: 15, paddingVertical: 0 },
   textarea: { minHeight: 70 },
-  headerButton: { width: 40, height: 40, alignItems: "center", justifyContent: "center", borderRadius: 14, borderWidth: 1, borderColor: "#d5e0dc", backgroundColor: "#ffffff" },
+  headerButton: { width: 40, height: 40, alignItems: "center", justifyContent: "center", borderRadius: 14, borderWidth: 1, borderColor: "#d5e0dc", backgroundColor: "rgba(255,255,255,0.72)" },
   langRow: { flexDirection: "row", gap: 10 },
   destinationTop: { flexDirection: "row", alignItems: "center", gap: 8 },
   checkRing: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: "#c4d0cb", alignItems: "center", justifyContent: "center" },
   checkRingOn: { backgroundColor: "#1d4fd8", borderColor: "#1d4fd8" },
-  emptyBox: { borderRadius: 20, borderWidth: 1, borderStyle: "dashed", borderColor: "#c4d0cb", backgroundColor: "#ffffff", paddingVertical: 8 },
+  emptyBox: { borderRadius: 20, borderWidth: 1, borderStyle: "dashed", borderColor: "#c4d0cb", backgroundColor: "rgba(255,255,255,0.72)", paddingVertical: 8 },
   grid: { flexDirection: "row", gap: 10 },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  chip: { minHeight: 42, borderRadius: 20, borderWidth: 1, borderColor: "#d5e0dc", backgroundColor: "#fff", paddingHorizontal: 12, alignItems: "center", justifyContent: "center" },
+  chip: { minHeight: 42, borderRadius: 20, borderWidth: 1, borderColor: "#d5e0dc", backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 12, alignItems: "center", justifyContent: "center" },
   chipActive: { backgroundColor: "#edf3ff", borderColor: "#1d4fd8" },
   chipText: { color: P.ink, fontSize: 12, fontWeight: "900" },
   chipTextActive: { color: "#1d4fd8" },
@@ -326,14 +326,14 @@ const styles = StyleSheet.create({
   draftsHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 8 },
   sectionTitle: { color: colors.text, fontSize: 14, fontWeight: "900" },
   draftRow: { minHeight: 46, flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 14, borderWidth: 1, borderColor: "#d5e0dc", paddingHorizontal: 10 },
-  draftStatus: { overflow: "hidden", borderRadius: 999, backgroundColor: "#eef2f6", color: colors.textSecondary, fontSize: 10, fontWeight: "900", paddingHorizontal: 8, paddingVertical: 3 },
+  draftStatus: { overflow: "hidden", borderRadius: 999, backgroundColor: "rgba(238,242,246,0.62)", color: colors.textSecondary, fontSize: 10, fontWeight: "900", paddingHorizontal: 8, paddingVertical: 3 },
   draftName: { flex: 1, color: colors.text, fontSize: 13, fontWeight: "800" },
   draftDate: { color: colors.textMuted, fontSize: 10, fontWeight: "700" },
   emptyText: { color: "#4a6a61", fontSize: 12, textAlign: "center", paddingVertical: 12 },
   reviewTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   smallButton: { minHeight: 36, flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 12, backgroundColor: "#edf3ff", paddingHorizontal: 10 },
   smallButtonText: { color: "#1d4fd8", fontSize: 13, fontWeight: "900" },
-  statusPill: { overflow: "hidden", borderRadius: 999, backgroundColor: "#eef2f6", color: colors.textSecondary, fontSize: 11, fontWeight: "900", paddingHorizontal: 10, paddingVertical: 4 },
+  statusPill: { overflow: "hidden", borderRadius: 999, backgroundColor: "rgba(238,242,246,0.62)", color: colors.textSecondary, fontSize: 11, fontWeight: "900", paddingHorizontal: 10, paddingVertical: 4 },
   banner: { flexDirection: "row", alignItems: "flex-start", gap: 8, borderRadius: 13, padding: 12 },
   bannerText: { flex: 1, fontSize: 12, fontWeight: "800" },
   choice: { flexDirection: "row", gap: 8, borderRadius: 14, borderWidth: 1, borderColor: "#d5e0dc", padding: 8 },
@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
   radio: { paddingTop: 10 },
   headlineRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   imageBox: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 16, borderWidth: 1, borderColor: "#d5e0dc", padding: 12 },
-  imageIcon: { width: 48, height: 48, borderRadius: 14, backgroundColor: "#eef2f6", alignItems: "center", justifyContent: "center" },
+  imageIcon: { width: 48, height: 48, borderRadius: 14, backgroundColor: "rgba(238,242,246,0.62)", alignItems: "center", justifyContent: "center" },
   cardTitle: { color: colors.text, fontSize: 14, fontWeight: "900" },
   secondaryButton: { minHeight: 40, borderRadius: 13, borderWidth: 1, borderColor: "#c9d8f7", backgroundColor: "#edf3ff", alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
   secondaryButtonText: { color: "#1d4fd8", fontSize: 13, fontWeight: "900" },

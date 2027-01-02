@@ -48,8 +48,8 @@ export function PlaceholderScreen({
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  header: { backgroundColor: colors.surface },
+  screen: { flex: 1, backgroundColor: "rgba(255,255,255,0.7)" },
+  header: { backgroundColor: "rgba(255,255,255,0.72)" },
   container: { flex: 1 },
   content: { flexGrow: 1, justifyContent: "center", paddingHorizontal: 20, overflow: "hidden" },
   ambientOne: { position: "absolute", width: 250, height: 250, borderRadius: 125, backgroundColor: colors.primarySoft, opacity: 0.65, right: -120, top: 20 },

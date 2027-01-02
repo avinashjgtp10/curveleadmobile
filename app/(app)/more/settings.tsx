@@ -70,7 +70,7 @@ function ProfileTab() {
 }
 
 // Same look as the Add lead form: white inputs with a soft blue border, teal accents, pill buttons.
-const BIZ = { bg: "#f0f6fa", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7" };
+const BIZ = { bg: "rgba(240,246,250,0.7)", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7" };
 
 function BizInput(props: React.ComponentProps<typeof TextInput>) {
   return (
@@ -457,8 +457,8 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#f0f6fa" },
-  header: { backgroundColor: colors.surface },
+  screen: { flex: 1, backgroundColor: "rgba(240,246,250,0.7)" },
+  header: { backgroundColor: "rgba(255,255,255,0.72)" },
   headerTitle: { fontSize: 16, fontWeight: "700" },
 
   body: { flex: 1 },
@@ -467,7 +467,7 @@ const styles = StyleSheet.create({
   hidden: { display: "none" },
 
   menuGroupTitle: { color: colors.textMuted, fontSize: 12, fontWeight: "700", marginBottom: 6, marginLeft: 4 },
-  menuCard: { backgroundColor: colors.surface, borderRadius: 14, borderWidth: 1, borderColor: colors.borderSoft, overflow: "hidden" },
+  menuCard: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 14, borderWidth: 1, borderColor: colors.borderSoft, overflow: "hidden" },
   menuRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, height: 48 },
   menuRowDivider: { borderTopWidth: 1, borderTopColor: colors.borderSoft },
   menuRowPressed: { backgroundColor: colors.surfaceMuted },
@@ -476,8 +476,8 @@ const styles = StyleSheet.create({
   menuLabel: { color: colors.text, fontSize: 14, fontWeight: "600" },
 
   card: {},
-  bizCard: { backgroundColor: "#ffffff", borderRadius: 16, borderWidth: 1, borderColor: "#cfe3f1", padding: 14 },
-  bizField: { backgroundColor: "#ffffff", fontSize: 13 },
+  bizCard: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: "#cfe3f1", padding: 14 },
+  bizField: { backgroundColor: "rgba(255,255,255,0.72)", fontSize: 13 },
   bizOutline: { borderRadius: 10, borderWidth: 1 },
   cardHeaderRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 10, marginBottom: 4 },
   cardHeaderBody: { flex: 1 },
@@ -495,9 +495,9 @@ const styles = StyleSheet.create({
   profileWrap: { alignItems: "stretch", gap: 14 },
   avatar: { alignSelf: "center", width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" },
   avatarText: { color: colors.primaryPressed, fontSize: 18, fontWeight: "800" },
-  profileCard: { backgroundColor: colors.surface, borderRadius: 16, borderWidth: 1, borderColor: colors.borderSoft, padding: 14 },
+  profileCard: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: colors.borderSoft, padding: 14 },
   profileLabel: { color: colors.text, fontSize: 12, fontWeight: "700", marginTop: 10, marginBottom: 6 },
-  profileField: { backgroundColor: colors.surface, fontSize: 13, height: 42 },
+  profileField: { backgroundColor: "rgba(255,255,255,0.72)", fontSize: 13, height: 42 },
   profileOutline: { borderRadius: 10, borderColor: colors.borderSoft },
   passwordRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 16 },
   passwordTitle: { color: colors.text, fontSize: 14, fontWeight: "800" },

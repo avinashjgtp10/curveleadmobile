@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Modal, Platform, Pressable, StyleSheet, View } from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
+import { LightGlassModal as Modal } from "@/components/LightGlass";
 import { Button, Text } from "react-native-paper";
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { Ionicons } from "@expo/vector-icons";
@@ -127,17 +128,17 @@ export function DateTimeField({ value, onChange, minimumDate, mode = "datetime",
 
 const styles = StyleSheet.create({
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 10 },
-  chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: "#cfe3f1", backgroundColor: colors.surface },
+  chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: "#cfe3f1", backgroundColor: "rgba(255,255,255,0.72)" },
   chipSelected: { borderColor: "#0b6b97", backgroundColor: "#e1eef7" },
   chipText: { color: colors.text, fontSize: 12, fontWeight: "600" },
   chipTextSelected: { color: "#0b6b97" },
-  chipPast: { borderColor: "#e2e8f0", backgroundColor: "#f8fafc" },
+  chipPast: { borderColor: "#e2e8f0", backgroundColor: "rgba(248,250,252,0.62)" },
   chipTextPast: { color: "#a1a9b8" },
-  field: { flexDirection: "row", alignItems: "center", minHeight: 46, paddingHorizontal: 14, backgroundColor: "#ffffff", borderWidth: 1, borderColor: "#cfe3f1", borderRadius: 10 },
+  field: { flexDirection: "row", alignItems: "center", minHeight: 46, paddingHorizontal: 14, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: "#cfe3f1", borderRadius: 10 },
   icon: { marginRight: 10 },
   fieldText: { flex: 1, color: colors.text, fontSize: 14, fontWeight: "600" },
   backdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(22,22,22,0.45)" },
-  sheet: { paddingHorizontal: 18, paddingTop: 10, paddingBottom: 24, backgroundColor: colors.background, borderTopLeftRadius: 20, borderTopRightRadius: 20, alignItems: "center" },
+  sheet: { paddingHorizontal: 18, paddingTop: 10, paddingBottom: 24, backgroundColor: "rgba(255,255,255,0.72)", borderTopLeftRadius: 20, borderTopRightRadius: 20, alignItems: "center" },
   sheetHandle: { width: 38, height: 4, borderRadius: 2, backgroundColor: colors.border, marginBottom: 10 },
   doneButton: { alignSelf: "stretch", marginTop: 12 },
   doneButtonContent: { height: 48 },

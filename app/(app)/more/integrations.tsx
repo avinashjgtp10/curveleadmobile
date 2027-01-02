@@ -26,7 +26,7 @@ function errorMessage(error: unknown, fallback: string) {
 }
 
 // Pale lavender page, white cards with soft borders, indigo actions.
-const UI = { bg: "#f4f5fb", line: "#dfe2f0", ink: "#14172e", sub: "#5b6280", muted: "#8b91ab", accent: "#4b45e0", accentSoft: "#e8e9fb" };
+const UI = { bg: "rgba(244,245,251,0.7)", line: "#dfe2f0", ink: "#14172e", sub: "#5b6280", muted: "#8b91ab", accent: "#4b45e0", accentSoft: "#e8e9fb" };
 
 type SoonItem = { key: string; name: string; icon: keyof typeof Ionicons.glyphMap; color: string };
 
@@ -451,7 +451,7 @@ export default function IntegrationsScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: UI.bg },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 14, paddingBottom: 6, backgroundColor: UI.bg },
-  headerButton: { width: 36, height: 36, borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center" },
+  headerButton: { width: 36, height: 36, borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", alignItems: "center", justifyContent: "center" },
   pageTitle: { color: UI.ink, fontSize: 26, fontWeight: "800" },
   pageSub: { color: UI.sub, fontSize: 13, lineHeight: 18, marginTop: 4 },
   state: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 30, gap: 8 },
@@ -462,26 +462,26 @@ const styles = StyleSheet.create({
 
   sectionTitle: { color: UI.sub, fontSize: 12, fontWeight: "800", letterSpacing: 1, marginTop: 6 },
 
-  card: { backgroundColor: "#ffffff", borderRadius: 18, borderWidth: 1, borderColor: UI.line, padding: 12, gap: 10 },
+  card: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 18, borderWidth: 1, borderColor: UI.line, padding: 12, gap: 10 },
   cardTop: { flexDirection: "row", alignItems: "center", gap: 12 },
   cardIcon: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   cardTitle: { flex: 1, color: UI.ink, fontSize: 15, fontWeight: "800" },
   cardDescription: { color: UI.sub, fontSize: 12, lineHeight: 18 },
   pill: { flexDirection: "row", alignItems: "center", gap: 5, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
   pillOn: { backgroundColor: "#d9f3e4" },
-  pillOff: { backgroundColor: "#e8eaf4" },
+  pillOff: { backgroundColor: "rgba(232,234,244,0.62)" },
   pillDot: { width: 6, height: 6, borderRadius: 3 },
   pillText: { fontSize: 11, fontWeight: "800" },
   actionRow: { flexDirection: "row", gap: 8 },
   action: { flex: 1, minHeight: 40, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, borderRadius: 12, paddingHorizontal: 8 },
   actionFilled: { backgroundColor: UI.accent },
-  actionOutline: { backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line },
+  actionOutline: { backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line },
   actionText: { fontSize: 13, fontWeight: "800" },
   fieldLabel: { color: UI.sub, fontSize: 11, fontWeight: "800", marginBottom: 4 },
   codeText: { color: UI.ink, fontSize: 12, backgroundColor: UI.bg, borderRadius: 10, padding: 10, overflow: "hidden" },
 
   soonGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  soonTile: { width: "31%", alignItems: "center", gap: 6, paddingVertical: 12, borderRadius: 14, backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line, opacity: 0.85 },
+  soonTile: { width: "31%", alignItems: "center", gap: 6, paddingVertical: 12, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line, opacity: 0.85 },
   soonIcon: { width: 40, height: 40, borderRadius: 13, alignItems: "center", justifyContent: "center" },
   soonName: { color: colors.textSecondary, fontSize: 11, fontWeight: "700", paddingHorizontal: 4 },
   contactBanner: { minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 4, paddingHorizontal: 12 },
@@ -493,17 +493,17 @@ const styles = StyleSheet.create({
   overlayBack: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
   overlayTitle: { color: colors.text, fontSize: 18, fontWeight: "800" },
   overlayHint: { color: colors.textSecondary, fontSize: 13 },
-  pageRow: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 16, borderWidth: 1, borderColor: "#e2eef7", backgroundColor: "#ffffff" },
+  pageRow: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 16, borderWidth: 1, borderColor: "#e2eef7", backgroundColor: "rgba(255,255,255,0.72)" },
   pageName: { color: colors.text, fontSize: 15, fontWeight: "800" },
   pageMeta: { color: colors.textMuted, fontSize: 12, marginTop: 2 },
 
   formError: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: colors.dangerSoft, borderRadius: 12, padding: 12, marginBottom: 6 },
   formErrorText: { flex: 1, color: colors.danger, fontSize: 12, fontWeight: "600" },
   formLabel: { color: colors.text, fontSize: 13, fontWeight: "800", marginTop: 12, marginBottom: 6 },
-  inputBox: { minHeight: 50, borderRadius: 14, borderWidth: 1, borderColor: "#d7e6f1", backgroundColor: "#f8fbfd", paddingHorizontal: 14, justifyContent: "center" },
+  inputBox: { minHeight: 50, borderRadius: 14, borderWidth: 1, borderColor: "#d7e6f1", backgroundColor: "rgba(248,251,253,0.62)", paddingHorizontal: 14, justifyContent: "center" },
   inputText: { color: colors.text, fontSize: 15 },
   formHint: { color: colors.textMuted, fontSize: 12, marginTop: 8 },
-  formFooter: { paddingHorizontal: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.borderSoft, backgroundColor: "#ffffff" },
+  formFooter: { paddingHorizontal: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.borderSoft, backgroundColor: "rgba(255,255,255,0.72)" },
   saveButton: { height: 52, borderRadius: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   saveText: { color: "#ffffff", fontSize: 16, fontWeight: "800" },
 });

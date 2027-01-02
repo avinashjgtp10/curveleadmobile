@@ -16,7 +16,7 @@ import {
 } from "@/api/campaigns";
 
 // The Add lead form's palette: pale blue page, white fields with soft blue borders, deep teal-blue actions.
-const UI = { bg: "#f4f6f5", line: "#d5e0dc", ink: "#0f1f1a", sub: "#4a6a61", muted: "#8a9a94", teal: "#0f7b67", tealSoft: "#d9efe8", blue: "#1d4fd8", blueSoft: "#dde9f8", red: "#d6334f" };
+const UI = { bg: "rgba(244,246,245,0.7)", line: "#d5e0dc", ink: "#0f1f1a", sub: "#4a6a61", muted: "#8a9a94", teal: "#0f7b67", tealSoft: "#d9efe8", blue: "#1d4fd8", blueSoft: "#dde9f8", red: "#d6334f" };
 
 const SOURCES: { value: CampaignSource; label: string; icon: keyof typeof Ionicons.glyphMap; color: string; bg: string }[] = [
   { value: "meta_ads", label: "Meta Ads", icon: "logo-facebook", color: "#1d5fa8", bg: "#dde9f8" },
@@ -32,7 +32,7 @@ const STATUSES: { value: CampaignStatus; label: string; color: string; bg: strin
   { value: "active", label: "Active", color: "#0f7b67", bg: "#d9efe8" },
   { value: "draft", label: "Draft", color: "#1d5fa8", bg: "#dde9f8" },
   { value: "paused", label: "Paused", color: "#8a5a12", bg: "#fbe8c8" },
-  { value: "completed", label: "Completed", color: "#64748b", bg: "#eef2f6" },
+  { value: "completed", label: "Completed", color: "#64748b", bg: "rgba(238,242,246,0.7)" },
 ];
 
 function errorMessage(error: unknown, fallback: string) {
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
   metaNote: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: UI.tealSoft, borderRadius: 12, padding: 12, marginTop: 16 },
   metaNoteText: { flex: 1, color: UI.sub, fontSize: 12, lineHeight: 17 },
   savingOverlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(240,246,250,0.75)", alignItems: "center", justifyContent: "center", zIndex: 10 },
-  savingCard: { alignItems: "center", gap: 12, paddingHorizontal: 28, paddingVertical: 22, borderRadius: 18, backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line, elevation: 6, shadowColor: "#0f172a", shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
+  savingCard: { alignItems: "center", gap: 12, paddingHorizontal: 28, paddingVertical: 22, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line, elevation: 6, shadowColor: "#0f172a", shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
   savingText: { color: colors.text, fontSize: 14, fontWeight: "700" },
   errorBanner: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: colors.dangerSoft, borderRadius: 12, padding: 12, marginTop: 8 },
   errorBannerText: { flex: 1, color: colors.danger, fontSize: 12, fontWeight: "600" },
@@ -315,13 +315,13 @@ const styles = StyleSheet.create({
   miniLabel: { color: UI.sub, fontSize: 11, fontWeight: "700", marginBottom: 6 },
   required: { color: UI.red },
   fieldError: { color: colors.danger, fontSize: 12, marginTop: 4 },
-  inputBox: { minHeight: 46, borderRadius: 10, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", paddingHorizontal: 14, justifyContent: "center" },
+  inputBox: { minHeight: 46, borderRadius: 10, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 14, justifyContent: "center" },
   inputError: { borderColor: UI.red },
   inputText: { color: UI.ink, fontSize: 13 },
   budgetRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   currency: { color: UI.sub, fontSize: 15, fontWeight: "800" },
 
-  sourceField: { minHeight: 46, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", paddingHorizontal: 14 },
+  sourceField: { minHeight: 46, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 14 },
   sourceFieldOpen: { borderColor: UI.blue, borderWidth: 1.5 },
   sourceFieldText: { color: UI.ink, fontSize: 14, fontWeight: "800" },
   sourceMenu: { marginTop: 8, borderRadius: 14, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", overflow: "hidden" },
@@ -332,21 +332,21 @@ const styles = StyleSheet.create({
 
   dateRow: { flexDirection: "row", gap: 10 },
   dateFieldWrap: { flex: 1 },
-  noEnd: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 44, borderRadius: 10, borderWidth: 1, borderStyle: "dashed", borderColor: UI.line, backgroundColor: "#ffffff" },
+  noEnd: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 44, borderRadius: 10, borderWidth: 1, borderStyle: "dashed", borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)" },
   noEndText: { color: UI.sub, fontSize: 13, fontWeight: "700" },
   clearEnd: { color: UI.teal, fontSize: 12, fontWeight: "800", marginTop: 8 },
 
   statusRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  statusChip: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: 999, borderWidth: 1.5, borderColor: UI.line, backgroundColor: "#ffffff" },
+  statusChip: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: 999, borderWidth: 1.5, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)" },
   statusText: { color: UI.ink, fontSize: 13, fontWeight: "800" },
 
-  priorityCard: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 22, padding: 14, borderRadius: 16, backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line },
+  priorityCard: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 22, padding: 14, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line },
   priorityIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: UI.blueSoft, alignItems: "center", justifyContent: "center" },
   priorityTitle: { color: UI.ink, fontSize: 13, fontWeight: "800" },
   priorityHint: { color: UI.sub, fontSize: 12, lineHeight: 17, marginTop: 2 },
 
   bottomBar: { flexDirection: "row", gap: 10, paddingHorizontal: 16, paddingTop: 10, backgroundColor: UI.bg, borderTopWidth: 1, borderTopColor: UI.line },
-  cancelButton: { width: 110, height: 44, borderRadius: 999, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center" },
+  cancelButton: { width: 110, height: 44, borderRadius: 999, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", alignItems: "center", justifyContent: "center" },
   cancelText: { color: UI.ink, fontSize: 14, fontWeight: "800" },
   saveButton: { flex: 1, height: 44, borderRadius: 999, backgroundColor: UI.blue, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   saveText: { color: "#ffffff", fontSize: 14, fontWeight: "800" },

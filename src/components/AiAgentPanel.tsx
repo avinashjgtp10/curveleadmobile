@@ -9,7 +9,7 @@ import {
 } from "@/api/aiAgent";
 
 // Palette of the redesigned screen: lavender page, white cards, blue actions, green "live" status.
-const UI = { bg: "#eef1fa", line: "#e4e9f3", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", blue: "#2457e6", green: "#0f7b5f", greenSoft: "#d8f0e5", red: "#d6334f" };
+const UI = { bg: "rgba(238,241,250,0.7)", line: "#e4e9f3", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", blue: "#2457e6", green: "#0f7b5f", greenSoft: "#d8f0e5", red: "#d6334f" };
 
 const BUSINESS_TYPES = ["E-commerce", "Service Business", "Real Estate", "Restaurant", "Education", "Healthcare", "Other"];
 
@@ -334,7 +334,7 @@ const styles = StyleSheet.create({
   retryText: { color: "#fff", fontWeight: "800", fontSize: 13 },
   disabled: { opacity: 0.6 },
 
-  introCard: { alignItems: "center", backgroundColor: "#ffffff", borderRadius: 16, borderWidth: 1, borderColor: UI.line, padding: 20 },
+  introCard: { alignItems: "center", backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: UI.line, padding: 20 },
   introIcon: { width: 52, height: 52, borderRadius: 16, backgroundColor: "#dbe5fb", alignItems: "center", justifyContent: "center" },
   introTitle: { color: colors.text, fontSize: 18, fontWeight: "900", marginTop: 12 },
   introText: { color: colors.textSecondary, fontSize: 13, lineHeight: 19, textAlign: "center", marginTop: 6 },
@@ -344,11 +344,11 @@ const styles = StyleSheet.create({
 
   fieldLabel: { color: colors.text, fontSize: 13, fontWeight: "800", marginBottom: 4 },
   fieldHint: { color: colors.textMuted, fontSize: 11, marginBottom: 6 },
-  inputBox: { minHeight: 46, borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", paddingHorizontal: 14, paddingVertical: 4, justifyContent: "center" },
+  inputBox: { minHeight: 46, borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 14, paddingVertical: 4, justifyContent: "center" },
   inputText: { color: colors.text, fontSize: 14, paddingVertical: 8 },
 
   pillRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 2 },
-  pill: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line },
+  pill: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line },
   pillActive: { backgroundColor: UI.blue, borderColor: UI.blue },
   pillText: { color: colors.textSecondary, fontSize: 13, fontWeight: "700" },
   pillTextActive: { color: "#ffffff" },
@@ -364,17 +364,17 @@ const styles = StyleSheet.create({
   sectionHint: { color: colors.textSecondary, fontSize: 13, marginTop: -8 },
 
   statusCard: { borderRadius: 16, padding: 14, backgroundColor: "#d8f0e5", borderWidth: 1, borderColor: "#b7e0cb", gap: 12 },
-  statusCardOff: { backgroundColor: "#eceff5", borderColor: UI.line },
+  statusCardOff: { backgroundColor: "rgba(236,239,245,0.62)", borderColor: UI.line },
   statusTop: { flexDirection: "row", alignItems: "center", gap: 12 },
   statusIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: UI.green, alignItems: "center", justifyContent: "center" },
   statusTitle: { color: UI.ink, fontSize: 15, fontFamily: "DMSans_700Bold" },
   statusSub: { color: UI.sub, fontSize: 11, marginTop: 2 },
   statusPills: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  statusPill: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#ffffff", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
+  statusPill: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
   liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: UI.green },
   statusPillText: { color: UI.ink, fontSize: 10, fontFamily: "Inter_600SemiBold" },
 
-  card: { backgroundColor: "#ffffff", borderRadius: 16, borderWidth: 1, borderColor: UI.line, padding: 14, gap: 10 },
+  card: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: UI.line, padding: 14, gap: 10 },
   cardTitleRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   cardIcon: { width: 30, height: 30, borderRadius: 9, backgroundColor: "#dbe5fb", alignItems: "center", justifyContent: "center" },
   cardTitle: { color: UI.ink, fontSize: 14, fontFamily: "DMSans_700Bold" },
@@ -386,7 +386,7 @@ const styles = StyleSheet.create({
   actionRow: { flexDirection: "row", gap: 10, marginTop: 2 },
   actionButton: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, height: 42, borderRadius: 10 },
   actionPrimary: { backgroundColor: UI.blue },
-  actionLight: { backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line },
+  actionLight: { backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line },
   actionText: { color: UI.blue, fontSize: 12, fontFamily: "Inter_700Bold" },
 
   repliesHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
   replyAvatarText: { color: "#ffffff", fontSize: 11, fontFamily: "Inter_700Bold" },
   replyName: { flex: 1, color: UI.ink, fontSize: 13, fontFamily: "Inter_700Bold" },
   replyMeta: { color: UI.sub, fontSize: 10 },
-  bubbleIn: { alignSelf: "flex-start", maxWidth: "88%", backgroundColor: "#eef1f6", borderRadius: 10, padding: 10 },
+  bubbleIn: { alignSelf: "flex-start", maxWidth: "88%", backgroundColor: "rgba(238,241,246,0.62)", borderRadius: 10, padding: 10 },
   bubbleAi: { alignSelf: "flex-end", maxWidth: "88%", backgroundColor: UI.blue, borderRadius: 10, padding: 10 },
   bubbleText: { color: UI.ink, fontSize: 12, lineHeight: 17 },
   bubbleAiText: { color: "#ffffff", fontSize: 12, lineHeight: 17 },

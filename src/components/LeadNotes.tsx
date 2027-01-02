@@ -11,7 +11,7 @@ import { LeadNote, NoteType, createLeadNote, deleteLeadNote, fetchLeadNotes, upd
 type IconName = keyof typeof Ionicons.glyphMap;
 
 const NOTE_TYPES: { key: NoteType; label: string; icon: IconName; bg: string; text: string }[] = [
-  { key: "general", label: "General", icon: "chatbubble-outline", bg: "#f1f5f9", text: "#475569" },
+  { key: "general", label: "General", icon: "chatbubble-outline", bg: "rgba(241,245,249,0.7)", text: "#475569" },
   { key: "meeting", label: "Meeting", icon: "calendar-outline", bg: "#f3e8ff", text: "#7e22ce" },
   { key: "call", label: "Call", icon: "call-outline", bg: "#dbeafe", text: "#1d4ed8" },
   { key: "follow_up", label: "Follow Up", icon: "document-text-outline", bg: "#fef3c7", text: "#b45309" },
@@ -223,24 +223,24 @@ export const LeadNotes = React.memo(function LeadNotes({ leadId, onAdded, onForm
 });
 
 const styles = StyleSheet.create({
-  box: { backgroundColor: "#fff", borderRadius: 16, borderWidth: 1, borderColor: "#e4e9f3", padding: 14, marginBottom: 12 },
+  box: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: "#e4e9f3", padding: 14, marginBottom: 12 },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   titleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   title: { color: "#0f172a", fontSize: 14, fontWeight: "800" },
   addButton: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10, backgroundColor: "#e9e2fb" },
   addText: { color: "#6d4fd6", fontSize: 12, fontWeight: "800" },
-  form: { marginTop: 12, padding: 10, borderRadius: 14, backgroundColor: "#f8fbfd", borderWidth: 1, borderColor: "#e2eef7" },
+  form: { marginTop: 12, padding: 10, borderRadius: 14, backgroundColor: "rgba(248,251,253,0.62)", borderWidth: 1, borderColor: "#e2eef7" },
   typeRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 10 },
-  typeChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: "#fff", borderWidth: 1, borderColor: "#d7e6f1" },
+  typeChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: "#d7e6f1" },
   typeChipActive: { backgroundColor: "#2457e6", borderColor: "#2457e6" },
   typeChipText: { color: colors.textSecondary, fontSize: 12, fontWeight: "700" },
   typeChipTextActive: { color: "#fff" },
-  inputBox: { minHeight: 100, borderRadius: 12, borderWidth: 1, borderColor: "#d7e6f1", backgroundColor: "#fff", paddingHorizontal: 12 },
+  inputBox: { minHeight: 100, borderRadius: 12, borderWidth: 1, borderColor: "#d7e6f1", backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 12 },
   inputError: { borderColor: colors.danger, backgroundColor: colors.dangerSoft },
   inputText: { color: colors.text, fontSize: 14, minHeight: 100, paddingVertical: 10 },
   fieldError: { color: colors.danger, fontSize: 12, fontWeight: "600", marginTop: 6, marginLeft: 4 },
   formActions: { flexDirection: "row", gap: 8, marginTop: 10 },
-  cancelButton: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: 10, borderWidth: 1, borderColor: "#d7e6f1", backgroundColor: "#fff" },
+  cancelButton: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: 10, borderWidth: 1, borderColor: "#d7e6f1", backgroundColor: "rgba(255,255,255,0.72)" },
   cancelText: { color: colors.textSecondary, fontSize: 13, fontWeight: "700" },
   saveButton: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: 10, backgroundColor: "#2457e6", minWidth: 96, alignItems: "center" },
   saveText: { color: "#fff", fontSize: 13, fontWeight: "800" },
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
   loadingRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, paddingVertical: 8 },
   empty: { color: "#94a3b8", fontSize: 12, textAlign: "center", paddingVertical: 18 },
   list: { gap: 8, marginTop: 12 },
-  note: { padding: 12, borderRadius: 14, backgroundColor: "#f8fbfd" },
+  note: { padding: 12, borderRadius: 14, backgroundColor: "rgba(248,251,253,0.62)" },
   noteTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
   tag: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
   tagText: { fontSize: 11, fontWeight: "800" },

@@ -1,8 +1,9 @@
 import React, { useCallback, useRef, useState } from "react";
 import {
-  Alert, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet,
+  Alert, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet,
   TextInput as RNTextInput, View,
 } from "react-native";
+import { LightGlassModal as Modal } from "@/components/LightGlass";
 import * as DocumentPicker from "expo-document-picker";
 import { ActivityIndicator, Button, Text } from "react-native-paper";
 import { router, useFocusEffect } from "expo-router";
@@ -19,10 +20,11 @@ import { Campaign, CampaignMetrics, CampaignPeriod, deleteCampaign, fetchCampaig
 import { fetchGoogleAdsIntegrations, fetchIntegrationSettings, IntegrationSettings, syncAdInsights } from "@/api/integrations";
 
 
-// The add forms' palette: pale blue page, white cards with soft blue borders, deep teal-blue actions.
-const UI = { bg: "#f0f6fa", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7" };
+// Same light look as the WhatsApp, Leads and Calling screens: white surfaces on light grey, deep green accent.
+const UI = { bg: "rgba(240,242,245,0.7)", line: "#e9edef", ink: "#111b21", sub: "#667781", muted: "#8696a0", teal: "#008069", tealSoft: "#d8fdd2", tealInk: "#15603e", field: "#f0f2f5" };
+const CARD = { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 14, shadowColor: "#0b141a", shadowOpacity: 0.05, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 1 } as const;
 const PAGE_SIZE = 20;
-const ACTION_BLUE = "#1d4fd8";
+const ACTION_BLUE = UI.teal;
 
 const PERIODS: { value: CampaignPeriod; label: string }[] = [
   { value: "today", label: "Today" },
@@ -72,7 +74,7 @@ const CTA_OPTIONS: Record<AiAdDestination, string[]> = {
 const STATUS_STYLE: Record<string, { bg: string; text: string; label: string }> = {
   active: { bg: "#dcfce7", text: "#15803d", label: "Active" },
   paused: { bg: "#fef3c7", text: "#b45309", label: "Paused" },
-  completed: { bg: "#eef2f6", text: "#64748b", label: "Completed" },
+  completed: { bg: "rgba(238,242,246,0.7)", text: "#64748b", label: "Completed" },
   draft: { bg: "#e0f2fe", text: "#0369a1", label: "Draft" },
 };
 
@@ -83,16 +85,16 @@ const SOURCE_ICON: Record<string, { icon: keyof typeof Ionicons.glyphMap; color:
   whatsapp: { icon: "logo-whatsapp", color: "#16a34a", bg: "#dcfce7" },
   organic: { icon: "leaf-outline", color: "#15803d", bg: "#dcfce7" },
   referral: { icon: "people-outline", color: "#d97706", bg: "#fef3c7" },
-  other: { icon: "megaphone-outline", color: UI.teal, bg: "#e0e7ff" },
+  other: { icon: "megaphone-outline", color: UI.teal, bg: "rgba(231,246,241,0.7)" },
 };
 
 const VERDICT_STYLE: Record<string, { bg: string; text: string }> = {
   high_quality: { bg: "#dcfce7", text: "#15803d" },
   high_volume_low_quality: { bg: "#fef3c7", text: "#b45309" },
   underperforming: { bg: "#fee2e2", text: "#b91c1c" },
-  average: { bg: "#eef2f6", text: "#64748b" },
+  average: { bg: "rgba(238,242,246,0.7)", text: "#64748b" },
   too_early: { bg: "#e0f2fe", text: "#0369a1" },
-  no_leads: { bg: "#eef2f6", text: "#94a3b8" },
+  no_leads: { bg: "rgba(238,242,246,0.7)", text: "#94a3b8" },
 };
 
 function errorMessage(error: unknown, fallback: string) {
@@ -406,20 +408,36 @@ export default function CampaignsScreen() {
   const tiles = [
     { label: "Leads", value: num(metrics.total_leads), icon: "people-outline" as const, tint: "#2563eb", bg: "#dbeafe" },
     { label: "Won", value: num(metrics.won), icon: "trophy-outline" as const, tint: "#16a34a", bg: "#dcfce7" },
-    { label: "Conversion", value: `${metrics.conversion_rate}%`, icon: "trending-up-outline" as const, tint: UI.teal, bg: "#ede9fe" },
+    { label: "Conversion", value: `${metrics.conversion_rate}%`, icon: "trending-up-outline" as const, tint: UI.teal, bg: "rgba(231,246,241,0.7)" },
     { label: "Active", value: num(metrics.active_campaigns), icon: "megaphone-outline" as const, tint: "#d97706", bg: "#fef3c7" },
   ];
 
   return (
     <View style={styles.screen}>
-      <View style={[styles.header, { paddingTop: insets.top }]}>
+      <View style={[styles.header, { paddingTop: insets.top + 6 }]}>
         <Pressable onPress={() => router.back()} hitSlop={10} style={styles.headerButton} accessibilityRole="button" accessibilityLabel="Back">
-          <Ionicons name="arrow-back" size={20} color={UI.ink} />
+          <Ionicons name="arrow-back" size={24} color={UI.ink} />
         </Pressable>
         <Text style={styles.headerTitle}>Ads Manager</Text>
-        <Pressable onPress={handleSync} disabled={syncing} hitSlop={10} style={[styles.headerButton, syncing && { opacity: 0.5 }]} accessibilityRole="button" accessibilityLabel="Sync">
-          <Ionicons name="sync" size={18} color={UI.teal} />
+        <Pressable onPress={handleSync} disabled={syncing} hitSlop={10} style={[styles.syncPill, syncing && { opacity: 0.6 }]} accessibilityRole="button" accessibilityLabel="Sync ad insights">
+          {syncing ? <ActivityIndicator size={14} color={UI.tealInk} /> : <Ionicons name="sync" size={15} color={UI.tealInk} />}
+          <Text style={styles.syncPillText}>{syncing ? "Syncing" : "Sync"}</Text>
         </Pressable>
+      </View>
+
+      {/* WhatsApp-style underline tabs. */}
+      <View style={styles.tabBar}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabRow}>
+          {MANAGER_TABS.map((item) => {
+            const active = managerTab === item.value;
+            return (
+              <Pressable key={item.value} onPress={() => setManagerTab(item.value)} style={[styles.tab, active && styles.tabActive]} accessibilityRole="tab" accessibilityState={{ selected: active }}>
+                <Ionicons name={item.icon} size={16} color={active ? UI.teal : UI.sub} />
+                <Text style={[styles.tabText, active && styles.tabTextActive]} numberOfLines={1}>{item.label}</Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
       </View>
 
       {loading && !campaigns.length ? (
@@ -436,28 +454,17 @@ export default function CampaignsScreen() {
           showsVerticalScrollIndicator={false}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load({ refresh: true })} tintColor={UI.teal} colors={[UI.teal]} />}
         >
-          <View style={styles.segmented}>
-            {MANAGER_TABS.map((item) => {
-              const active = managerTab === item.value;
-              return (
-                <Pressable key={item.value} onPress={() => setManagerTab(item.value)} style={[styles.segOption, active && styles.segOptionActive]} accessibilityRole="tab" accessibilityState={{ selected: active }}>
-                  <Text style={[styles.segText, active && styles.segTextActive]} numberOfLines={1}>{item.label}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-
           {loading && campaigns.length ? (
             <View style={styles.periodLoading}><ActivityIndicator size="small" color={UI.teal} /><Text style={styles.periodLoadingText}>Updating…</Text></View>
           ) : null}
 
           {managerTab === "campaigns" || managerTab === "meta" ? (
-            <View style={styles.segmented}>
+            <View style={styles.periodRow}>
               {PERIOD_TABS.map((item) => {
                 const active = period === item.value;
                 return (
-                  <Pressable key={item.value} onPress={() => choosePeriod(item.value)} style={[styles.segOption, active && styles.segOptionActive]} accessibilityRole="button" accessibilityState={{ selected: active }}>
-                    <Text style={[styles.segText, active && styles.segTextActive]} numberOfLines={1}>{item.label}</Text>
+                  <Pressable key={item.value} onPress={() => choosePeriod(item.value)} style={[styles.periodChip, active && styles.periodChipActive]} accessibilityRole="button" accessibilityState={{ selected: active }}>
+                    <Text style={[styles.periodText, active && styles.periodTextActive]} numberOfLines={1}>{item.label}</Text>
                   </Pressable>
                 );
               })}
@@ -509,7 +516,11 @@ export default function CampaignsScreen() {
               <Text style={styles.sectionTitle}>Campaigns</Text>
               {metaCampaigns.length ? metaCampaigns.map((c) => (
                 <Pressable key={c.id} style={styles.simpleCard} onPress={() => router.push(`/(app)/more/campaigns/${c.id}`)}>
-                  <Text style={[styles.simpleTitle, { flex: 1 }]} numberOfLines={1}>{c.name}</Text>
+                  <View style={[styles.rowIcon, { backgroundColor: "#dbeafe" }]}><Ionicons name="logo-facebook" size={18} color="#1877f2" /></View>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={styles.simpleTitle} numberOfLines={1}>{c.name}</Text>
+                    <Text style={styles.rowMeta} numberOfLines={1}>{num(c.total_leads)} leads · {money(Number(c.actual_spend) || 0)} spent</Text>
+                  </View>
                   <Ionicons name="chevron-forward" size={18} color={UI.sub} />
                 </Pressable>
               )) : (
@@ -549,7 +560,7 @@ export default function CampaignsScreen() {
                   <Text style={styles.simpleTitle}>Score new Meta leads instantly</Text>
                   <Text style={styles.simpleMeta}>Every new lead gets a hot, warm or cold score as soon as it arrives.</Text>
                 </View>
-                <View style={styles.checkCircle}><Ionicons name="checkmark" size={18} color="#ffffff" /></View>
+                <View style={styles.checkCircle}><Ionicons name="checkmark" size={16} color="#ffffff" /></View>
               </View>
               <View style={styles.formSetting}>
                 <View style={{ flex: 1 }}>
@@ -564,9 +575,10 @@ export default function CampaignsScreen() {
           ) : (
             <>
           <View style={styles.statsCard}>
-            {tiles.map((tile, index) => (
-              <View key={tile.label} style={[styles.statCell, index > 0 && styles.statDivider]}>
-                <Text style={[styles.statNumber, tile.label === "Won" && { color: "#0f6b57" }]}>{tile.value}</Text>
+            {tiles.map((tile) => (
+              <View key={tile.label} style={styles.statCell}>
+                <View style={[styles.statIcon, { backgroundColor: tile.bg }]}><Ionicons name={tile.icon} size={16} color={tile.tint} /></View>
+                <Text style={styles.statNumber} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{tile.value}</Text>
                 <Text style={styles.statCaption} numberOfLines={1}>{tile.label}</Text>
               </View>
             ))}
@@ -675,10 +687,10 @@ export default function CampaignsScreen() {
                   </View>
                   <View style={styles.actionRow}>
                     <Pressable style={styles.iconAction} hitSlop={6} onPress={() => router.push({ pathname: "/(app)/more/campaigns/new", params: { id: c.id } })}>
-                      <Ionicons name="pencil-outline" size={17} color={UI.sub} />
+                      <Ionicons name="pencil-outline" size={16} color={UI.teal} />
                     </Pressable>
                     <Pressable style={[styles.iconAction, { backgroundColor: colors.dangerSoft }]} hitSlop={6} onPress={() => confirmDelete(c)}>
-                      <Ionicons name="trash-outline" size={17} color={colors.danger} />
+                      <Ionicons name="trash-outline" size={16} color={colors.danger} />
                     </Pressable>
                   </View>
                 </View>
@@ -697,9 +709,10 @@ export default function CampaignsScreen() {
       )}
 
       {managerTab === "campaigns" && (!loading || campaigns.length) ? (
-        <Pressable accessibilityLabel="New campaign" style={[styles.fabWrap, { bottom: 64 + Math.max(insets.bottom, 8) + 16 }]} onPress={() => router.push("/(app)/more/campaigns/new")}>
-          <View style={[styles.fab, { backgroundColor: UI.teal }]}>
-            <Ionicons name="add" size={30} color="#fff" />
+        <Pressable accessibilityRole="button" accessibilityLabel="New campaign" style={[styles.fabWrap, { bottom: 64 + Math.max(insets.bottom, 8) + 16 }]} onPress={() => router.push("/(app)/more/campaigns/new")}>
+          <View style={styles.fab}>
+            <Ionicons name="add" size={22} color="#fff" />
+            <Text style={styles.fabText}>New campaign</Text>
           </View>
         </Pressable>
       ) : null}
@@ -990,47 +1003,47 @@ export default function CampaignsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: UI.bg },
-  header: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, paddingHorizontal: 16, paddingBottom: 8, backgroundColor: "#ffffff", borderBottomWidth: 1, borderBottomColor: UI.line },
-  headerButton: { width: 34, height: 34, alignItems: "center", justifyContent: "center", borderRadius: 10, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff" },
-  headerTitle: { flex: 1, color: UI.ink, fontSize: 16, fontFamily: "DMSans_700Bold" },
-  content: { padding: 12, gap: 10 },
+  header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12, paddingBottom: 6, backgroundColor: "rgba(255,255,255,0.72)" },
+  headerButton: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
+  headerTitle: { flex: 1, color: UI.ink, fontSize: 21, fontFamily: "Inter_700Bold" },
+  content: { padding: 12, gap: 12 },
   state: { flex: 1, alignItems: "center", justifyContent: "center", padding: 30, gap: 8 },
   errorText: { color: UI.sub, textAlign: "center" },
   retry: { marginTop: 6 },
 
-  connectionCard: { backgroundColor: "#ffffff", borderRadius: 18, borderWidth: 1, borderColor: UI.line, padding: 14, gap: 12 },
+  connectionCard: { ...CARD, padding: 14, gap: 12 },
   connectionTop: { flexDirection: "row", alignItems: "center", gap: 12 },
-  connectionIcon: { width: 48, height: 48, borderRadius: 15, alignItems: "center", justifyContent: "center" },
-  connectionTitle: { color: UI.ink, fontSize: 16, fontWeight: "800" },
-  connectionSub: { color: "#4a6a61", fontSize: 12, lineHeight: 18, marginTop: 2 },
+  connectionIcon: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center" },
+  connectionTitle: { color: UI.ink, fontSize: 16, fontFamily: "Inter_700Bold" },
+  connectionSub: { color: UI.sub, fontSize: 13, lineHeight: 19, marginTop: 2 },
   connectionPill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
-  pillConnected: { backgroundColor: "#d9efe8" },
-  pillMuted: { backgroundColor: "#eef2f6" },
-  connectionPillText: { fontSize: 11, fontWeight: "900" },
+  pillConnected: { backgroundColor: UI.tealSoft },
+  pillMuted: { backgroundColor: UI.field },
+  connectionPillText: { fontSize: 11.5, fontFamily: "Inter_700Bold" },
   metaActionRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  aiAction: { width: "100%", minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: 14, backgroundColor: ACTION_BLUE, paddingHorizontal: 13 },
-  aiActionText: { color: "#ffffff", fontSize: 14, fontWeight: "800" },
-  metaOutlineAction: { flex: 1, minHeight: 40, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, borderRadius: 14, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", paddingHorizontal: 10 },
-  outlineAction: { minHeight: 38, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", paddingHorizontal: 13 },
-  outlineActionText: { color: UI.ink, fontSize: 13, fontWeight: "800" },
-  sectionTitle: { color: UI.ink, fontSize: 14, fontWeight: "800", marginTop: 2 },
-  simpleCard: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#ffffff", borderRadius: 14, borderWidth: 1, borderColor: UI.line, paddingHorizontal: 14, paddingVertical: 12 },
-  simpleTitle: { color: UI.ink, fontSize: 14, fontWeight: "800" },
-  simpleMeta: { color: "#4a6a61", fontSize: 12, lineHeight: 17, marginTop: 3 },
+  aiAction: { width: "100%", minHeight: 46, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: 999, backgroundColor: UI.teal, paddingHorizontal: 16 },
+  aiActionText: { color: "#ffffff", fontSize: 14.5, fontFamily: "Inter_700Bold" },
+  metaOutlineAction: { flex: 1, minHeight: 42, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, borderRadius: 999, borderWidth: 1, borderColor: "#dfe5e7", backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 10 },
+  outlineAction: { minHeight: 38, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, borderRadius: 999, borderWidth: 1, borderColor: "#dfe5e7", backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 14 },
+  outlineActionText: { color: UI.teal, fontSize: 13, fontFamily: "Inter_700Bold" },
+  sectionTitle: { color: UI.teal, fontSize: 12.5, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.8, marginTop: 4, marginLeft: 4 },
+  simpleCard: { ...CARD, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
+  simpleTitle: { color: UI.ink, fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  simpleMeta: { color: UI.sub, fontSize: 12.5, lineHeight: 18, marginTop: 3 },
   simpleAmount: { color: colors.text, fontSize: 14, fontWeight: "900" },
   centerIcon: { width: 68, height: 68, borderRadius: 22, backgroundColor: UI.tealSoft, alignItems: "center", justifyContent: "center", alignSelf: "center", marginTop: 10 },
-  formSetting: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#ffffff", borderRadius: 16, borderWidth: 1, borderColor: UI.line, paddingHorizontal: 14, paddingVertical: 12 },
-  linkText: { color: ACTION_BLUE, fontSize: 13, fontWeight: "800" },
+  formSetting: { ...CARD, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingVertical: 14 },
+  linkText: { color: UI.tealInk, fontSize: 13, fontFamily: "Inter_700Bold" },
 
-  aiScreen: { flex: 1, backgroundColor: "#ffffff" },
-  aiHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: colors.borderSoft },
+  aiScreen: { flex: 1, backgroundColor: UI.bg },
+  aiHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingBottom: 14, backgroundColor: "rgba(255,255,255,0.72)", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: UI.line },
   aiHeaderTitle: { flexDirection: "row", alignItems: "center", gap: 8, flex: 1 },
-  aiTitle: { color: colors.text, fontSize: 17, fontWeight: "900" },
+  aiTitle: { color: UI.ink, fontSize: 18, fontFamily: "Inter_700Bold" },
   aiContent: { padding: 16, gap: 8 },
   aiError: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: colors.dangerSoft, borderRadius: 12, padding: 12 },
   aiErrorText: { flex: 1, color: colors.danger, fontSize: 12, fontWeight: "700" },
-  aiLabel: { color: UI.sub, fontSize: 12, fontWeight: "800", marginTop: 10 },
-  aiInputBox: { minHeight: 46, borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", paddingHorizontal: 12, justifyContent: "center" },
+  aiLabel: { color: UI.teal, fontSize: 12, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5, marginTop: 12 },
+  aiInputBox: { minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 12, justifyContent: "center" },
   aiTextareaBox: { minHeight: 90, paddingVertical: 10 },
   aiInput: { color: colors.text, fontSize: 15, paddingVertical: 0 },
   aiTextarea: { minHeight: 70 },
@@ -1038,131 +1051,148 @@ const styles = StyleSheet.create({
   aiGrid: { flexDirection: "row", gap: 10 },
   aiHalf: { flex: 1 },
   languageRow: { flexDirection: "row", gap: 6 },
-  languageChip: { flex: 1, alignItems: "center", justifyContent: "center", minHeight: 46, borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff" },
-  languageChipActive: { backgroundColor: "#ede9fe", borderColor: UI.teal },
-  languageText: { color: UI.sub, fontSize: 11, fontWeight: "800" },
-  languageTextActive: { color: UI.teal },
+  languageChip: { flex: 1, alignItems: "center", justifyContent: "center", minHeight: 44, borderRadius: 999, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)" },
+  languageChipActive: { backgroundColor: UI.tealSoft, borderColor: UI.tealSoft },
+  languageText: { color: UI.sub, fontSize: 12, fontFamily: "Inter_600SemiBold" },
+  languageTextActive: { color: UI.tealInk, fontFamily: "Inter_700Bold" },
   destinationRow: { flexDirection: "row", gap: 10 },
-  destinationCard: { flex: 1, minHeight: 64, borderRadius: 14, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", padding: 10, justifyContent: "center" },
-  destinationCardActive: { backgroundColor: UI.tealSoft, borderColor: UI.teal },
-  destinationTitle: { color: colors.text, fontSize: 13, fontWeight: "900" },
+  destinationCard: { flex: 1, minHeight: 68, borderRadius: 14, borderWidth: 1.5, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", padding: 12, justifyContent: "center" },
+  destinationCardActive: { backgroundColor: "rgba(241,251,244,0.62)", borderColor: UI.teal },
+  destinationTitle: { color: UI.ink, fontSize: 13.5, fontFamily: "Inter_700Bold" },
   destinationTitleActive: { color: UI.teal },
-  destinationSubtitle: { color: UI.muted, fontSize: 10, lineHeight: 14, marginTop: 2 },
-  draftButton: { marginTop: 8, height: 50, borderRadius: 14, backgroundColor: UI.teal, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  draftButtonText: { color: "#ffffff", fontSize: 15, fontWeight: "900" },
+  destinationSubtitle: { color: UI.sub, fontSize: 11, lineHeight: 15, marginTop: 2 },
+  draftButton: { marginTop: 12, height: 50, borderRadius: 999, backgroundColor: UI.teal, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  draftButtonText: { color: "#ffffff", fontSize: 15, fontFamily: "Inter_700Bold" },
   draftsHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 10 },
   aiSectionTitle: { color: UI.sub, fontSize: 12, fontWeight: "900" },
-  draftRow: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 12, borderWidth: 1, borderColor: UI.line, paddingHorizontal: 10 },
-  draftStatus: { overflow: "hidden", borderRadius: 999, backgroundColor: "#eef2f6", color: UI.sub, fontSize: 10, fontWeight: "900", paddingHorizontal: 8, paddingVertical: 3, textTransform: "lowercase" },
-  draftName: { flex: 1, color: colors.text, fontSize: 13, fontWeight: "800" },
+  draftRow: { ...CARD, minHeight: 50, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12 },
+  draftStatus: { overflow: "hidden", borderRadius: 999, backgroundColor: UI.tealSoft, color: UI.tealInk, fontSize: 10.5, fontFamily: "Inter_700Bold", paddingHorizontal: 8, paddingVertical: 3, textTransform: "lowercase" },
+  draftName: { flex: 1, color: UI.ink, fontSize: 14, fontFamily: "Inter_600SemiBold" },
   draftDate: { color: UI.muted, fontSize: 10, fontWeight: "700" },
   aiEmptyText: { color: UI.muted, fontSize: 12, textAlign: "center", paddingVertical: 10 },
   reviewTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  backToBrief: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 34, borderRadius: 12, backgroundColor: "#ffffff", paddingHorizontal: 10 },
-  reviewStatus: { overflow: "hidden", borderRadius: 999, backgroundColor: "#eef2f6", color: UI.sub, fontSize: 11, fontWeight: "900", paddingHorizontal: 10, paddingVertical: 4, textTransform: "lowercase" },
+  backToBrief: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 36, borderRadius: 999, backgroundColor: UI.tealSoft, paddingHorizontal: 12 },
+  reviewStatus: { overflow: "hidden", borderRadius: 999, backgroundColor: "rgba(238,242,246,0.62)", color: UI.sub, fontSize: 11, fontWeight: "900", paddingHorizontal: 10, paddingVertical: 4, textTransform: "lowercase" },
   warningBox: { flexDirection: "row", alignItems: "flex-start", gap: 8, backgroundColor: "#fef3c7", borderRadius: 12, padding: 12 },
   warningText: { flex: 1, color: "#b45309", fontSize: 12, fontWeight: "700" },
-  copyChoice: { flexDirection: "row", gap: 8, borderRadius: 14, borderWidth: 1, borderColor: UI.line, padding: 8 },
-  copyChoiceActive: { borderColor: UI.teal, backgroundColor: UI.tealSoft },
+  copyChoice: { flexDirection: "row", gap: 8, borderRadius: 14, borderWidth: 1.5, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", padding: 8 },
+  copyChoiceActive: { borderColor: UI.teal, backgroundColor: "rgba(241,251,244,0.62)" },
   radioWrap: { paddingTop: 10 },
   reviewTextareaBox: { minHeight: 76, paddingVertical: 8 },
   reviewTextarea: { minHeight: 58 },
   headlineRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  imageBox: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 14, borderWidth: 1, borderColor: UI.line, padding: 12 },
-  imageIcon: { width: 48, height: 48, borderRadius: 14, backgroundColor: "#eef2f6", alignItems: "center", justifyContent: "center" },
+  imageBox: { ...CARD, flexDirection: "row", alignItems: "center", gap: 12, padding: 12, marginTop: 10 },
+  imageIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: UI.field, alignItems: "center", justifyContent: "center" },
   reviewActions: { flexDirection: "row", gap: 10, marginTop: 8 },
-  secondaryAction: { flex: 1, height: 48, borderRadius: 14, borderWidth: 1, borderColor: UI.line, alignItems: "center", justifyContent: "center" },
-  secondaryActionText: { color: UI.sub, fontSize: 13, fontWeight: "900" },
-  primaryAction: { flex: 1.4, height: 48, borderRadius: 14, backgroundColor: UI.teal, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
-  primaryActionText: { color: "#ffffff", fontSize: 13, fontWeight: "900", textAlign: "center" },
+  secondaryAction: { flex: 1, height: 48, borderRadius: 999, borderWidth: 1, borderColor: "#dfe5e7", backgroundColor: "rgba(255,255,255,0.72)", alignItems: "center", justifyContent: "center" },
+  secondaryActionText: { color: UI.teal, fontSize: 13.5, fontFamily: "Inter_700Bold" },
+  primaryAction: { flex: 1.4, height: 48, borderRadius: 999, backgroundColor: UI.teal, alignItems: "center", justifyContent: "center", paddingHorizontal: 10 },
+  primaryActionText: { color: "#ffffff", fontSize: 13.5, fontFamily: "Inter_700Bold", textAlign: "center" },
   activateBox: { gap: 10, borderRadius: 16, borderWidth: 1.5, borderColor: "#fde68a", backgroundColor: "#fffbeb", padding: 14 },
   activateTitle: { color: "#92400e", fontSize: 13, fontWeight: "900" },
-  activateButton: { height: 48, borderRadius: 14, backgroundColor: "#16a34a", alignItems: "center", justifyContent: "center" },
+  activateButton: { height: 48, borderRadius: 999, backgroundColor: "#1daa61", alignItems: "center", justifyContent: "center" },
   successBox: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 14, backgroundColor: "#dcfce7", padding: 12 },
   successText: { flex: 1, color: "#15803d", fontSize: 13, fontWeight: "800" },
 
 
   segmented: { flexDirection: "row", backgroundColor: "#e4ece9", borderRadius: 12, padding: 3 },
   segOption: { flex: 1, height: 30, alignItems: "center", justifyContent: "center", borderRadius: 9, paddingHorizontal: 2 },
-  segOptionActive: { backgroundColor: "#ffffff" },
+  segOptionActive: { backgroundColor: "rgba(255,255,255,0.72)" },
   segText: { color: "#4a6a61", fontSize: 12, fontWeight: "600" },
   segTextActive: { color: UI.ink, fontWeight: "800" },
-  statsCard: { flexDirection: "row", backgroundColor: "#ffffff", borderRadius: 14, borderWidth: 1, borderColor: UI.line, paddingVertical: 10 },
-  statCell: { flex: 1, alignItems: "center" },
+  statsCard: { ...CARD, flexDirection: "row", paddingVertical: 12, paddingHorizontal: 4 },
+  statCell: { flex: 1, alignItems: "center", paddingHorizontal: 2 },
   statDivider: { borderLeftWidth: 1, borderLeftColor: UI.line },
-  statNumber: { color: UI.ink, fontSize: 18, fontWeight: "800" },
-  statCaption: { color: "#4a6a61", fontSize: 11, fontWeight: "600", marginTop: 1 },
+  statNumber: { color: UI.ink, fontSize: 18, fontFamily: "Inter_700Bold", marginTop: 6 },
+  statCaption: { color: UI.sub, fontSize: 11.5, fontFamily: "Inter_600SemiBold", marginTop: 1 },
   tileLabel: { color: UI.sub, fontSize: 11, fontWeight: "700", marginTop: 1 },
   metaTilesGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  metaTile: { width: "48%", flexGrow: 1, backgroundColor: "#ffffff", borderRadius: 14, borderWidth: 1, borderColor: UI.line, paddingVertical: 10, paddingHorizontal: 12 },
-  metaTileLabel: { color: "#4a6a61", fontSize: 11, fontWeight: "700" },
-  googleIcon: { width: 48, height: 48, borderRadius: 14, backgroundColor: "#dde9f8", alignItems: "center", justifyContent: "center" },
-  googleTitle: { color: UI.ink, fontSize: 17, fontWeight: "800" },
-  checkCircle: { width: 32, height: 32, borderRadius: 16, backgroundColor: "#0f7b67", alignItems: "center", justifyContent: "center" },
-  setupButton: { backgroundColor: "#e9f0fe", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 8 },
-  metaTileValue: { color: UI.ink, fontSize: 18, fontWeight: "800", marginTop: 2 },
+  metaTile: { ...CARD, width: "48%", flexGrow: 1, paddingVertical: 12, paddingHorizontal: 14 },
+  metaTileLabel: { color: UI.sub, fontSize: 12, fontFamily: "Inter_600SemiBold" },
+  googleIcon: { width: 52, height: 52, borderRadius: 26, backgroundColor: "#e6efff", alignItems: "center", justifyContent: "center" },
+  googleTitle: { color: UI.ink, fontSize: 17, fontFamily: "Inter_700Bold" },
+  checkCircle: { width: 30, height: 30, borderRadius: 15, backgroundColor: "#1daa61", alignItems: "center", justifyContent: "center" },
+  setupButton: { backgroundColor: UI.tealSoft, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 8 },
+  metaTileValue: { color: UI.ink, fontSize: 20, fontFamily: "Inter_700Bold", marginTop: 2 },
   periodLoading: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 4 },
   periodLoadingText: { color: UI.sub, fontSize: 12 },
-  partialNote: { backgroundColor: "#fef3c7", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8 },
+  partialNote: { backgroundColor: "#fef1dc", borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10 },
   partialNoteText: { color: "#92400e", fontSize: 12 },
-  syncingText: { color: UI.teal, fontSize: 12, fontWeight: "700", textAlign: "center" },
+  syncingText: { color: UI.teal, fontSize: 12.5, fontFamily: "Inter_600SemiBold", textAlign: "center" },
 
-  focusTitle: { color: UI.ink, fontSize: 14, fontWeight: "800", marginTop: 2 },
-  focusRow: { backgroundColor: "#ffffff", borderRadius: 14, borderWidth: 1, borderColor: UI.line, paddingHorizontal: 12, paddingVertical: 10 },
+  focusTitle: { color: UI.teal, fontSize: 12.5, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.8, marginTop: 4, marginLeft: 4 },
+  focusRow: { ...CARD, paddingHorizontal: 14, paddingVertical: 12 },
   focusTop: { flexDirection: "row", alignItems: "center", gap: 8 },
   focusBadge: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
-  focusBadgeText: { fontSize: 10, fontWeight: "800" },
+  focusBadgeText: { fontSize: 10.5, fontFamily: "Inter_700Bold" },
   focusCopy: { flex: 1 },
-  focusName: { flex: 1, color: UI.ink, fontSize: 13, fontWeight: "700" },
-  focusReason: { color: "#4a6a61", fontSize: 11, lineHeight: 16, marginTop: 4 },
+  focusName: { flex: 1, color: UI.ink, fontSize: 14.5, fontFamily: "Inter_600SemiBold" },
+  focusReason: { color: UI.sub, fontSize: 12.5, lineHeight: 18, marginTop: 4 },
 
-  segment: { flexDirection: "row", backgroundColor: "#eaf1f7", borderRadius: 14, padding: 4 },
-  segmentButton: { flex: 1, alignItems: "center", justifyContent: "center", height: 38, borderRadius: 11 },
-  segmentActive: { backgroundColor: "#ffffff", shadowColor: "#0f172a", shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
-  segmentText: { color: UI.sub, fontSize: 13, fontWeight: "700" },
-  segmentTextActive: { color: UI.teal },
+  segment: { flexDirection: "row", gap: 8 },
+  segmentButton: { alignItems: "center", justifyContent: "center", height: 36, paddingHorizontal: 16, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line },
+  segmentActive: { backgroundColor: UI.tealSoft, borderColor: UI.tealSoft },
+  segmentText: { color: UI.sub, fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  segmentTextActive: { color: UI.tealInk, fontFamily: "Inter_700Bold" },
 
-  empty: { alignItems: "center", paddingTop: 40, paddingHorizontal: 24, gap: 6 },
-  emptyIcon: { width: 68, height: 68, borderRadius: 22, backgroundColor: UI.tealSoft, alignItems: "center", justifyContent: "center", marginBottom: 6 },
-  emptyTitle: { color: colors.text, fontSize: 16, fontWeight: "800" },
-  emptyText: { color: UI.muted, fontSize: 13, textAlign: "center", lineHeight: 19 },
+  empty: { ...CARD, alignItems: "center", paddingVertical: 32, paddingHorizontal: 24, gap: 6 },
+  emptyIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: "rgba(231,246,241,0.62)", alignItems: "center", justifyContent: "center", marginBottom: 6 },
+  emptyTitle: { color: UI.ink, fontSize: 16, fontFamily: "Inter_700Bold" },
+  emptyText: { color: UI.sub, fontSize: 13, textAlign: "center", lineHeight: 19 },
 
-  card: { backgroundColor: "#ffffff", borderRadius: 20, borderWidth: 1, borderColor: UI.line, padding: 14, gap: 12 },
+  card: { ...CARD, padding: 14, gap: 12 },
   cardTop: { flexDirection: "row", alignItems: "center", gap: 12 },
-  sourceIcon: { width: 44, height: 44, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  cardName: { color: colors.text, fontSize: 15, fontWeight: "800" },
+  sourceIcon: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  cardName: { color: UI.ink, fontSize: 15.5, fontFamily: "Inter_600SemiBold" },
   tagsRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4, flexWrap: "wrap" },
-  cardSource: { color: UI.sub, fontSize: 11 },
+  cardSource: { color: UI.sub, fontSize: 12 },
   metaTag: { backgroundColor: UI.tealSoft, borderRadius: 999, paddingHorizontal: 7, paddingVertical: 2 },
-  metaTagText: { color: UI.teal, fontSize: 9, fontWeight: "800" },
-  priorityTag: { flexDirection: "row", alignItems: "center", gap: 2, backgroundColor: "#ede9fe", borderRadius: 999, paddingHorizontal: 7, paddingVertical: 2 },
-  priorityTagText: { color: UI.teal, fontSize: 9, fontWeight: "800" },
+  metaTagText: { color: UI.tealInk, fontSize: 9.5, fontFamily: "Inter_700Bold" },
+  priorityTag: { flexDirection: "row", alignItems: "center", gap: 2, backgroundColor: "#fef1dc", borderRadius: 999, paddingHorizontal: 7, paddingVertical: 2 },
+  priorityTagText: { color: "#b45309", fontSize: 9.5, fontFamily: "Inter_700Bold" },
   statusPill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  statusText: { fontSize: 11, fontWeight: "800" },
+  statusText: { fontSize: 11.5, fontFamily: "Inter_700Bold" },
   verdictBanner: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 8 },
-  verdictText: { fontSize: 12, fontWeight: "700" },
+  verdictText: { fontSize: 12.5, fontFamily: "Inter_600SemiBold" },
 
   budgetRow: { flexDirection: "row", justifyContent: "space-between", marginBottom: 6 },
   budgetText: { color: UI.sub, fontSize: 12 },
-  budgetSpent: { color: colors.text, fontWeight: "800" },
+  budgetSpent: { color: UI.ink, fontFamily: "Inter_700Bold" },
   budgetPct: { color: UI.sub, fontSize: 12, fontWeight: "700" },
-  track: { height: 7, borderRadius: 4, backgroundColor: "#eef4f9", overflow: "hidden" },
-  fill: { height: 7, borderRadius: 4 },
+  track: { height: 6, borderRadius: 3, backgroundColor: "#e9edef", overflow: "hidden" },
+  fill: { height: 6, borderRadius: 3 },
 
   statsRow: { flexDirection: "row", gap: 8 },
-  statBox: { flex: 1, backgroundColor: "#ffffff", borderRadius: 12, paddingVertical: 10, alignItems: "center" },
-  statValue: { color: colors.text, fontSize: 16, fontWeight: "900" },
-  statLabel: { color: UI.muted, fontSize: 10, fontWeight: "700", marginTop: 2 },
+  statBox: { flex: 1, backgroundColor: UI.field, borderRadius: 12, paddingVertical: 10, alignItems: "center" },
+  statValue: { color: UI.ink, fontSize: 15.5, fontFamily: "Inter_700Bold" },
+  statLabel: { color: UI.sub, fontSize: 10.5, fontFamily: "Inter_600SemiBold", marginTop: 2 },
 
   cardBottom: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   dateRow: { flexDirection: "row", alignItems: "center", gap: 5, flex: 1 },
-  dateText: { color: UI.muted, fontSize: 12 },
+  dateText: { color: UI.sub, fontSize: 12 },
   actionRow: { flexDirection: "row", gap: 8 },
-  iconAction: { width: 34, height: 34, borderRadius: 17, backgroundColor: "#eef4f9", alignItems: "center", justifyContent: "center" },
+  iconAction: { width: 34, height: 34, borderRadius: 17, backgroundColor: "rgba(231,246,241,0.62)", alignItems: "center", justifyContent: "center" },
 
-  loadMore: { alignItems: "center", justifyContent: "center", height: 46, borderRadius: 14, borderWidth: 1.5, borderColor: UI.line, backgroundColor: "#ffffff" },
-  loadMoreText: { color: UI.teal, fontSize: 14, fontWeight: "800" },
+  loadMore: { alignSelf: "center", alignItems: "center", justifyContent: "center", height: 42, paddingHorizontal: 22, borderRadius: 999, backgroundColor: UI.tealSoft },
+  loadMoreText: { color: UI.tealInk, fontSize: 13.5, fontFamily: "Inter_700Bold" },
 
-  fabWrap: { position: "absolute", right: 18 },
-  fab: { width: 58, height: 58, borderRadius: 29, alignItems: "center", justifyContent: "center", shadowColor: UI.teal, shadowOpacity: 0.4, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 8 },
+  fabWrap: { position: "absolute", right: 16 },
+  fab: { height: 54, paddingHorizontal: 20, borderRadius: 16, backgroundColor: UI.teal, flexDirection: "row", alignItems: "center", gap: 6, shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 6 },
+  syncPill: { flexDirection: "row", alignItems: "center", gap: 6, height: 34, paddingHorizontal: 14, borderRadius: 999, backgroundColor: UI.tealSoft },
+  syncPillText: { color: UI.tealInk, fontSize: 13, fontFamily: "Inter_700Bold" },
+  tabBar: { backgroundColor: "rgba(255,255,255,0.72)", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: UI.line, shadowColor: "#0b141a", shadowOpacity: 0.05, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
+  tabRow: { paddingHorizontal: 6 },
+  tab: { height: 46, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, borderBottomWidth: 3, borderBottomColor: "transparent" },
+  tabActive: { borderBottomColor: UI.teal },
+  tabText: { color: UI.sub, fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  tabTextActive: { color: UI.teal, fontFamily: "Inter_700Bold" },
+  periodRow: { flexDirection: "row", gap: 8 },
+  periodChip: { flex: 1, height: 34, alignItems: "center", justifyContent: "center", borderRadius: 999, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line, paddingHorizontal: 4 },
+  periodChipActive: { backgroundColor: UI.tealSoft, borderColor: UI.tealSoft },
+  periodText: { color: UI.sub, fontSize: 12.5, fontFamily: "Inter_600SemiBold" },
+  periodTextActive: { color: UI.tealInk, fontFamily: "Inter_700Bold" },
+  statIcon: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },
+  rowIcon: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
+  rowMeta: { color: UI.sub, fontSize: 12.5, marginTop: 2 },
+  fabText: { color: "#fff", fontSize: 15, fontFamily: "Inter_700Bold" },
 });

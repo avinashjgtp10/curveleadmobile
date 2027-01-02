@@ -164,14 +164,49 @@ export async function fetchSavedNotifications() {
   return newestFirst(localNotifications.map((item) => item.read_at || !readIds.has(item.id) ? item : { ...item, read_at: new Date().toISOString() }));
 }
 
+const NOTIFICATIONS_PAGE_SIZE = 100;
+const NOTIFICATIONS_MAX_PAGES = 50;
+
+/**
+ * The server returns notifications a page at a time. Reading only the first page meant that after days away everything
+ * older than the newest page vanished from the list. This reads every page (read and unread), stopping when the server
+ * says there are no more (pages/total), or a page comes back empty or adds nothing new (a server that ignores `page`).
+ */
+async function fetchAllServerNotifications(): Promise<unknown[]> {
+  type Page = { notifications?: unknown[]; data?: unknown[]; pagination?: { pages?: number; page?: number; total?: number } };
+  const all: unknown[] = [];
+  const seen = new Set<string>();
+  for (let page = 1; page <= NOTIFICATIONS_MAX_PAGES; page++) {
+    let body: Page | unknown[];
+    try {
+      body = (await apiClient.get<Page | unknown[]>("/notifications", { params: { page, limit: NOTIFICATIONS_PAGE_SIZE } })).data;
+    } catch (error) {
+      if (page === 1) throw error; // nothing loaded yet: let the caller fall back
+      break; // keep what was already loaded rather than losing it
+    }
+    const items = Array.isArray(body) ? body : body.notifications || body.data || [];
+    // Same id the list uses, so items without a top-level id (fields inside `data`) aren't mistaken for one another.
+    const keyOf = (item: unknown) => normalizeNotification(item as Partial<AppNotification> & Record<string, unknown>).id;
+    const added = items.filter((item) => !seen.has(keyOf(item)));
+    added.forEach((item) => seen.add(keyOf(item)));
+    all.push(...added);
+    const pagination = Array.isArray(body) ? undefined : body.pagination;
+    if (!added.length) break; // empty page, or a server that ignores `page` sent the same page again
+    if (pagination?.pages && page >= pagination.pages) break;
+    if (pagination?.total && all.length >= pagination.total) break;
+    // A short page is not proof of the end: the server may cap `limit` below what was asked. Without paging info, keep
+    // going; the next page comes back empty (or repeated) and stops the loop.
+  }
+  return all;
+}
+
 export async function fetchNotifications() {
   const [localNotifications, readIds] = await Promise.all([getLocalNotifications(), getReadIds()]);
   const withReadState = (list: AppNotification[]) => list.map((item) => (
     item.read_at || !readIds.has(item.id) ? item : { ...item, read_at: new Date().toISOString() }
   ));
   try {
-    const { data } = await apiClient.get<{ notifications?: AppNotification[] } | AppNotification[]>("/notifications");
-    const items = Array.isArray(data) ? data : data.notifications || [];
+    const items = await fetchAllServerNotifications();
     const serverItems = items.map((item) => normalizeNotification(item as Partial<AppNotification> & Record<string, unknown>));
     // A push received in the foreground is mirrored locally and also returned by the server — keep one copy.
     // Same text alone isn't enough: a repeated alert ("Source: Facebook" twice) is two notifications. A mirrored push and

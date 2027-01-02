@@ -14,7 +14,7 @@ import { ActivityIndicator } from "react-native-paper";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 // Palette of the redesigned screen: lavender page, white cards, blue actions.
-const UI = { bg: "#eef1fa", line: "#e4e9f3", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", blue: "#2457e6", violet: "#2457e6", violetSoft: "#dbe5fb", violetLine: "#c9d6f5" };
+const UI = { bg: "rgba(238,241,250,0.7)", line: "#e4e9f3", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", blue: "#2457e6", violet: "#2457e6", violetSoft: "#dbe5fb", violetLine: "#c9d6f5" };
 
 const QUICK_IDEAS = ["Festival sale offer", "Weekend discount", "New service launch", "Grand opening", "Gift voucher"];
 const MIN_PROMPT = 15;
@@ -269,14 +269,14 @@ export default function AiToolsScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: UI.bg },
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 10 },
-  headerButton: { width: 36, height: 36, borderRadius: 10, backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line, alignItems: "center", justifyContent: "center" },
+  headerButton: { width: 36, height: 36, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line, alignItems: "center", justifyContent: "center" },
   headerTitle: { color: UI.ink, fontSize: 18, fontFamily: "DMSans_700Bold" },
   content: { paddingHorizontal: 16, paddingTop: 4, gap: 14 },
   stack: { gap: 14 },
 
   segment: { flexDirection: "row", backgroundColor: "#e0e6f4", borderRadius: 14, padding: 4 },
   segmentButton: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, height: 40, borderRadius: 11 },
-  segmentActive: { backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line },
+  segmentActive: { backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line },
   segmentText: { color: UI.sub, fontSize: 13, fontFamily: "Inter_700Bold" },
   segmentTextActive: { color: UI.ink },
 
@@ -286,9 +286,9 @@ const styles = StyleSheet.create({
   heroSub: { color: "rgba(255,255,255,0.9)", fontSize: 11, lineHeight: 16, marginTop: 3 },
   heroCircle: { position: "absolute", width: 120, height: 120, borderRadius: 60, backgroundColor: "rgba(255,255,255,0.12)", right: -30, top: -36 },
 
-  card: { backgroundColor: "#ffffff", borderRadius: 16, borderWidth: 1, borderColor: UI.line, padding: 14, gap: 10 },
+  card: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: UI.line, padding: 14, gap: 10 },
   cardTitle: { color: UI.ink, fontSize: 14, fontFamily: "DMSans_700Bold" },
-  inputBox: { minHeight: 84, borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", paddingHorizontal: 14, paddingVertical: 4 },
+  inputBox: { minHeight: 84, borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 14, paddingVertical: 4 },
   ideaText: { color: colors.text, fontSize: 14, minHeight: 72, paddingVertical: 8 },
   promptText: { color: colors.text, fontSize: 13, lineHeight: 19, minHeight: 108, paddingVertical: 8 },
   chipRow: { gap: 8, paddingRight: 8 },
@@ -301,7 +301,7 @@ const styles = StyleSheet.create({
   optionHint: { color: colors.textMuted, fontSize: 11 },
   textFields: { gap: 8 },
   fieldLabel: { color: colors.textSecondary, fontSize: 12, fontWeight: "700", marginBottom: 4 },
-  smallInput: { minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "#ffffff", paddingHorizontal: 12, justifyContent: "center" },
+  smallInput: { minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: UI.line, backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 12, justifyContent: "center" },
   smallInputText: { color: colors.text, fontSize: 14 },
 
   createButton: { height: 48, borderRadius: 12, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 4 },

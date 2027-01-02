@@ -276,15 +276,15 @@ export default function CampaignDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  header: { backgroundColor: colors.surface },
+  screen: { flex: 1, backgroundColor: "rgba(255,255,255,0.7)" },
+  header: { backgroundColor: "rgba(255,255,255,0.72)" },
   headerTitle: { color: colors.text, fontWeight: "700" },
   content: { padding: 16 },
   state: { flex: 1, alignItems: "center", justifyContent: "center", padding: 30 },
   errorText: { color: colors.textSecondary, textAlign: "center", marginBottom: 12 },
   retry: { marginTop: 4 },
 
-  headerCard: { backgroundColor: colors.surface, borderRadius: 16, borderWidth: 1, borderColor: colors.borderSoft, padding: 16, marginBottom: 14 },
+  headerCard: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: colors.borderSoft, padding: 16, marginBottom: 14 },
   headerCardTop: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
   campaignName: { color: colors.text, fontSize: 18, fontWeight: "800", flexShrink: 1 },
   metaTag: { backgroundColor: colors.primarySoft, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 },
@@ -292,12 +292,12 @@ const styles = StyleSheet.create({
   campaignSource: { color: colors.textSecondary, fontSize: 12, marginTop: 4 },
 
   statsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 14 },
-  statCard: { width: "47%", backgroundColor: colors.surface, borderRadius: 16, borderWidth: 1, borderColor: colors.borderSoft, padding: 14 },
+  statCard: { width: "47%", backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: colors.borderSoft, padding: 14 },
   statIcon: { width: 36, height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center", marginBottom: 10 },
   statLabel: { color: colors.textSecondary, fontSize: 11 },
   statValue: { color: colors.text, fontSize: 17, fontWeight: "800", marginTop: 2 },
 
-  card: { backgroundColor: colors.surface, borderRadius: 16, borderWidth: 1, borderColor: colors.borderSoft, padding: 16, marginBottom: 14 },
+  card: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: colors.borderSoft, padding: 16, marginBottom: 14 },
   cardTitleRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 12 },
   cardTitle: { color: colors.text, fontSize: 14, fontWeight: "700" },
 
@@ -320,7 +320,7 @@ const styles = StyleSheet.create({
   dropdownField: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 4, height: 38, borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: 10 },
   dropdownFieldText: { color: colors.text, fontSize: 12, fontWeight: "600" },
   // In the page flow, not floating: Android doesn't deliver touches to a view that hangs outside its parent.
-  dropdownPanel: { marginTop: 4, maxHeight: 220, backgroundColor: colors.surface, borderRadius: 8, borderWidth: 1, borderColor: colors.borderSoft },
+  dropdownPanel: { marginTop: 4, maxHeight: 220, backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 8, borderWidth: 1, borderColor: colors.borderSoft },
   dropdownItem: { paddingHorizontal: 12, paddingVertical: 10 },
   dropdownItemText: { color: colors.text, fontSize: 12 },
   dropdownItemTextSelected: { color: colors.primary, fontWeight: "700" },

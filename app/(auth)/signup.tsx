@@ -198,14 +198,14 @@ export default function SignupScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#f8fcff" },
+  screen: { flex: 1, backgroundColor: "rgba(248,252,255,0.7)" },
   backdrop: { position: "absolute", top: 0, left: 0, right: 0, height: 380 },
   circleOne: { position: "absolute", width: 220, height: 220, borderRadius: 110, backgroundColor: "rgba(14,165,233,0.12)", top: -70, right: -60 },
   circleTwo: { position: "absolute", width: 150, height: 150, borderRadius: 75, backgroundColor: "rgba(79,70,229,0.08)", top: 120, left: -60 },
   content: { flexGrow: 1 },
   backButton: { marginLeft: 16, width: 36, height: 36, alignItems: "center", justifyContent: "center" },
   hero: { alignItems: "center", paddingTop: 4, paddingBottom: 12 },
-  logoWrap: { width: 60, height: 60, borderRadius: 18, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center", shadowColor: "#0ea5e9", shadowOpacity: 0.25, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
+  logoWrap: { width: 60, height: 60, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.72)", alignItems: "center", justifyContent: "center", shadowColor: "#0ea5e9", shadowOpacity: 0.25, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
   logoMark: { width: 44, height: 44, borderRadius: 12 },
   logoText: { color: "#0369a1", fontSize: 22, fontFamily: "DMSans_700Bold", letterSpacing: -0.6, marginTop: 8 },
 
@@ -217,22 +217,22 @@ const styles = StyleSheet.create({
   stepLine: { width: 44, height: 2, backgroundColor: "#e5e7eb" },
   stepLineActive: { backgroundColor: "#0ea5e9" },
 
-  card: { marginHorizontal: 20, backgroundColor: "#ffffff", borderRadius: 22, padding: 16, shadowColor: "#0f172a", shadowOpacity: 0.08, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 5 },
+  card: { marginHorizontal: 20, backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 22, padding: 16, shadowColor: "#0f172a", shadowOpacity: 0.08, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 5 },
   title: { color: colors.text, fontSize: 20, fontFamily: "DMSans_700Bold" },
   subtitle: { color: colors.textSecondary, fontSize: 12, fontFamily: "Inter_400Regular", lineHeight: 17, marginTop: 2 },
   errorBox: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 10, padding: 8, marginBottom: 10, backgroundColor: colors.dangerSoft },
   errorText: { flex: 1, color: colors.danger, fontSize: 12, fontWeight: "600" },
 
   typeList: { gap: 10, marginTop: 14 },
-  typeCard: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 14, borderWidth: 2, borderColor: "#e5e7eb", backgroundColor: "#ffffff" },
-  typeCardActive: { borderColor: "#0ea5e9", backgroundColor: "#f0f9ff" },
+  typeCard: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 14, borderWidth: 2, borderColor: "#e5e7eb", backgroundColor: "rgba(255,255,255,0.72)" },
+  typeCardActive: { borderColor: "#0ea5e9", backgroundColor: "rgba(240,249,255,0.62)" },
   typeIcon: { fontSize: 24 },
   typeName: { color: colors.text, fontSize: 14, fontWeight: "700" },
   typeDesc: { color: colors.textSecondary, fontSize: 12, marginTop: 1 },
 
   label: { color: colors.text, fontSize: 12, fontFamily: "Inter_600SemiBold", marginBottom: 4 },
   required: { color: colors.danger, fontFamily: "Inter_700Bold" },
-  field: { backgroundColor: "#f8fbfd", marginBottom: 8, fontSize: 14 },
+  field: { backgroundColor: "rgba(248,251,253,0.62)", marginBottom: 8, fontSize: 14 },
   fieldOutline: { borderRadius: 12, borderColor: "#d7e6f1" },
   fieldError: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: -4, marginBottom: 8 },
   fieldErrorText: { flex: 1, color: colors.danger, fontSize: 12, fontFamily: "Inter_500Medium" },

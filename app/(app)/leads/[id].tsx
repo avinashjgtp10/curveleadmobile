@@ -3,9 +3,10 @@ import { emitLeadChanged, markFollowupsChanged } from "@/lib/leadCreation";
 import { cancelFollowupReminder, scheduleFollowupReminder } from "@/notifications/followupReminders";
 import { notifyFollowupScheduled } from "@/api/notifications";
 import {
-  Alert, Keyboard, Linking, Modal, Platform, Pressable,
+  Alert, Keyboard, Linking, Platform, Pressable,
   RefreshControl, ScrollView, StyleSheet, TextInput as RNTextInput, ToastAndroid, View,
 } from "react-native";
+import { LightGlassModal as Modal } from "@/components/LightGlass";
 import {
   ActivityIndicator, Button, IconButton, List, RadioButton, Text, TextInput,
 } from "react-native-paper";
@@ -22,9 +23,10 @@ import { LeadDocuments } from "@/components/LeadDocuments";
 import { ActivitySheetType, LeadActivitySheet } from "@/components/LeadActivitySheet";
 import { useStages } from "@/hooks/useStages";
 import { activityText, sourceLabel } from "@/utils/labels";
+import { avatarColor } from "@/utils/avatarColor";
 import { StaffMember, fetchStaff } from "@/api/staff";
 import { telUrl } from "@/api/phone";
-import { openLeadWhatsapp } from "@/api/openWhatsapp";
+import { openPhoneWhatsapp, shareOnPhoneWhatsapp } from "@/api/openWhatsapp";
 import {
   ContactActivityType, FollowupType, LeadActivity, LeadDetails, LeadFollowup,
   UpdateLeadInput, createLeadFollowup, fetchLeadDetails, trackContactActivity,
@@ -33,8 +35,12 @@ import {
 
 type Tab = "overview" | "details" | "activities";
 
-// Palette of the redesigned screen: lavender page, white cards, blue actions, green WhatsApp.
-const UI = { bg: "#eef1fa", line: "#e4e9f3", field: "#dbe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", blue: "#2457e6", green: "#0f7b5f" };
+// Palette in the style of a WhatsApp contact page: light grey page, white cards, deep green accent, WhatsApp green.
+// (`blue` is the screen's accent colour; the name is kept so every control picks the new colour up.)
+const UI = {
+  bg: "rgba(240,242,245,0.7)", line: "#e9edef", field: "#dfe5e7", ink: "#111b21", sub: "#667781", muted: "#8696a0",
+  blue: "#008069", green: "#25d366", soft: "#e7f6f1", white: "#ffffff",
+};
 type IconName = keyof typeof Ionicons.glyphMap;
 
 const LOST_REASONS = [
@@ -263,7 +269,7 @@ const profile = StyleSheet.create({
   badgeText: { fontSize: 10, fontFamily: "Inter_700Bold" },
   actions: { flexDirection: "row", gap: 8 },
   actionBtn: { width: 36, height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center" },
-  actionSave: { backgroundColor: "#eef1fa" },
+  actionSave: { backgroundColor: "rgba(238,241,250,0.62)" },
   error: { color: colors.danger, fontSize: 12, marginTop: 8 },
   row: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 9 },
   rowValue: { flex: 1, color: UI.ink, fontSize: 14 },
@@ -272,7 +278,7 @@ const profile = StyleSheet.create({
   pair: { flexDirection: "row", gap: 12 },
   cell: { flex: 1, marginBottom: 12 },
   label: { color: UI.sub, fontSize: 12, marginBottom: 6 },
-  input: { minHeight: 42, borderWidth: 1, borderColor: UI.field, borderRadius: 10, paddingHorizontal: 12, color: UI.ink, fontSize: 14, backgroundColor: "#ffffff" },
+  input: { minHeight: 42, borderWidth: 1, borderColor: UI.field, borderRadius: 10, paddingHorizontal: 12, color: UI.ink, fontSize: 14, backgroundColor: "rgba(255,255,255,0.72)" },
   inputMulti: { minHeight: 70, paddingTop: 10 },
 });
 
@@ -371,7 +377,7 @@ const ActivityItem = React.memo(function ActivityItem({ item, last }: { item: Le
   return (
     <View style={styles.timelineRow}>
       <View style={styles.timelineRail}>
-        <View style={styles.timelineDot}><Ionicons name={icon} size={13} color={colors.surface} /></View>
+        <View style={styles.timelineDot}><Ionicons name={icon} size={14} color={UI.blue} /></View>
         {!last ? <View style={styles.timelineLine} /> : null}
       </View>
       <View style={[styles.timelineCopy, last && styles.timelineCopyLast]}>
@@ -407,13 +413,13 @@ const fu = {
   teal: "#0b6b97",
   label: { color: "#0f172a", fontSize: 12, fontFamily: "Inter_700Bold", marginBottom: 6 } as const,
   labelGap: { marginTop: 14 } as const,
-  field: { minHeight: 46, borderRadius: 10, borderWidth: 1, borderColor: "#cfe3f1", backgroundColor: "#ffffff", paddingHorizontal: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between", color: "#0f172a", fontSize: 13 } as const,
+  field: { minHeight: 46, borderRadius: 10, borderWidth: 1, borderColor: "#cfe3f1", backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between", color: "#0f172a", fontSize: 13 } as const,
   fieldActive: { borderColor: "#0b6b97", borderWidth: 2 } as const,
-  list: { marginTop: 6, backgroundColor: "#ffffff", borderRadius: 10, borderWidth: 1, borderColor: "#cfe3f1", overflow: "hidden" } as const,
+  list: { marginTop: 6, backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 10, borderWidth: 1, borderColor: "#cfe3f1", overflow: "hidden" } as const,
   itemSelected: { backgroundColor: "#e1eef7" } as const,
   primary: { height: 44, borderRadius: 999, backgroundColor: "#0b6b97", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 16 } as const,
   primaryText: { color: "#ffffff", fontSize: 14, fontWeight: "800" } as const,
-  cancel: { marginTop: 10, borderRadius: 999, borderColor: "#cfe3f1", backgroundColor: "#ffffff" } as const,
+  cancel: { marginTop: 10, borderRadius: 999, borderColor: "#cfe3f1", backgroundColor: "rgba(255,255,255,0.72)" } as const,
 };
 
 // It owns whether it is open, so opening and closing it never redraws the lead page behind it.
@@ -661,6 +667,18 @@ export default function LeadDetailScreen() {
     if (!lead) return;
     // The dialer / WhatsApp / mail app opens at once; logging the activity runs alongside instead of making the tap wait for the server.
     openUrl(url, fallback);
+    await logContact(type);
+  }
+
+  // Opens the phone's WhatsApp app on this lead's chat (wa.me if the app link fails) and logs it like a call.
+  function openPhoneWhatsappChat() {
+    if (!lead) return;
+    openPhoneWhatsapp(lead);
+    if ((lead.phone || "").replace(/\D/g, "")) logContact("whatsapp");
+  }
+
+  async function logContact(type: ContactActivityType) {
+    if (!lead) return;
     try {
       await trackContactActivity(lead.id, type);
       // Only show the activity once the server has it, so the list never lists something that wasn't saved.
@@ -908,15 +926,58 @@ export default function LeadDetailScreen() {
   const nextFollowup = pendingFollowups.sort((a, b) => new Date(a.next_followup_at).getTime() - new Date(b.next_followup_at).getTime())[0];
   const lastActivity = activities[0];
 
+  // Everything known about the lead as one WhatsApp message (bold labels with *…*). It opens the phone's WhatsApp
+  // with the text typed in, and the person picks who to send it to (a colleague, a group).
+  function shareLeadOnWhatsapp() {
+    if (!lead) return;
+    const line = (label: string, value?: string | number | null) => {
+      const text = value === undefined || value === null ? "" : String(value).trim();
+      return text ? `*${label}:* ${text}` : "";
+    };
+    // The conversation so far: the newest timeline entries (calls, WhatsApp, notes, follow-ups, stage changes), newest first.
+    // Capped so the message stays readable and within what WhatsApp accepts.
+    const discussion = activities.slice(0, 15).map((item) => {
+      const text = activityText(item.title || pretty(item.activity_type), item.description);
+      const detail = text.description.trim().replace(/\s+/g, " ");
+      const body = `${text.title}${detail ? `: ${detail.length > 220 ? `${detail.slice(0, 220)}…` : detail}` : ""}`;
+      return `• ${dateTime(item.created_at)} - ${body}${item.created_by_name ? ` (${item.created_by_name})` : ""}`;
+    });
+    const message = [
+      `*Lead: ${lead.name}*${lead.lead_number ? ` (${lead.lead_number})` : ""}`,
+      "",
+      line("Phone", lead.phone),
+      line("Email", lead.email),
+      line("Business", lead.business_name),
+      line("City", lead.location),
+      line("Address", lead.address),
+      line("Source", lead.source ? sourceLabel(lead.source) : ""),
+      line("Stage", currentStage?.name || pretty(stage)),
+      line("Status", lead.lead_status ? pretty(lead.lead_status) : ""),
+      line("Score", lead.lead_score ? pretty(lead.lead_score) : ""),
+      line("Deal value", lead.deal_value ? `₹${Number(lead.deal_value).toLocaleString("en-IN")}` : ""),
+      line("Assigned to", lead.assigned_to_name),
+      line("Added on", lead.lead_date || lead.created_at ? dateTime(lead.lead_date || lead.created_at) : ""),
+      line("Next follow-up", nextFollowup ? dateTime(nextFollowup.next_followup_at) : ""),
+      lead.notes?.trim() ? `\n*Notes:*\n${lead.notes.trim()}` : "",
+      discussion.length ? `\n*Discussion (latest ${discussion.length}):*\n${discussion.join("\n")}` : "",
+      activities.length > discussion.length ? `…and ${activities.length - discussion.length} earlier` : "",
+    ].filter((item, index) => item || index === 1).join("\n");
+    shareOnPhoneWhatsapp(message);
+  }
+
   return (
     <View style={styles.screen}>
-      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-        <Pressable onPress={() => router.back()} hitSlop={10} style={[styles.navButton, styles.navLeft]} accessibilityRole="button" accessibilityLabel="Back to leads">
-          <Ionicons name="chevron-back" size={20} color={UI.ink} />
-          <Text style={styles.navName} numberOfLines={1}>Leads</Text>
+      <View style={[styles.header, { paddingTop: insets.top + 6 }]}>
+        <Pressable onPress={() => router.back()} hitSlop={10} style={styles.headerButton} accessibilityRole="button" accessibilityLabel="Back to leads">
+          <Ionicons name="arrow-back" size={24} color={UI.ink} />
         </Pressable>
         <Text style={styles.headerTitle}>Lead details</Text>
-        <View style={styles.navButton} />
+        <Pressable onPress={shareLeadOnWhatsapp} hitSlop={10} style={styles.headerButton} accessibilityRole="button" accessibilityLabel="Share lead details on WhatsApp">
+          <Ionicons name="share-social-outline" size={22} color={UI.ink} />
+        </Pressable>
+        <Pressable onPress={openStageSheet} hitSlop={10} style={styles.headerButton} accessibilityRole="button" accessibilityLabel="Change stage">
+          <Ionicons name="swap-vertical" size={22} color={UI.ink} />
+        </Pressable>
       </View>
 
       <ScrollView
@@ -928,49 +989,61 @@ export default function LeadDetailScreen() {
       >
         {error ? <Pressable style={styles.warning} onPress={() => notFound ? router.back() : load()}><Text style={styles.warningText}>{notFound ? "This lead no longer exists — it may have been deleted. Tap to go back." : "Some details couldn't be refreshed. Tap to retry."}</Text></Pressable> : null}
 
+        {/* Contact-page top: big avatar, name and number in the middle, badges, then the quick actions. */}
         <View style={styles.leadCard}>
-          <View style={styles.leadHead}>
-            <View style={styles.leadAvatar}><Text style={styles.leadAvatarText}>{(lead.name?.charAt(0) || "?").toUpperCase()}</Text></View>
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={styles.name} numberOfLines={2}>{lead.name}</Text>
-              <Text style={styles.nameSubtitle} numberOfLines={1}>{lead.lead_number ? `${lead.lead_number} · ` : ""}Assigned to staff: {lead.assigned_to_name || "you"}</Text>
-            </View>
+          <View style={[styles.leadAvatar, { backgroundColor: avatarColor(lead.id || lead.name || "?") }]}>
+            <Text style={styles.leadAvatarText}>{(lead.name?.charAt(0) || "?").toUpperCase()}</Text>
           </View>
+          <Text style={styles.name} numberOfLines={2}>{lead.name}</Text>
+          {lead.phone ? <Text style={styles.phoneLine} selectable>{lead.phone}</Text> : null}
+          <Text style={styles.nameSubtitle} numberOfLines={1}>{lead.lead_number ? `${lead.lead_number} · ` : ""}Assigned to {lead.assigned_to_name || "you"}</Text>
           <View style={styles.badgeRow}>
             {lead.lead_score ? (
               <View style={[styles.badge, { backgroundColor: lead.lead_score === "hot" ? "#fde1e1" : lead.lead_score === "warm" ? "#fde9c9" : "#dbe8fb" }]}>
-                <Text style={[styles.badgeText, { color: lead.lead_score === "hot" ? "#b91c1c" : lead.lead_score === "warm" ? "#c2710c" : UI.blue }]}>{lead.lead_score.toUpperCase()}</Text>
+                <Text style={[styles.badgeText, { color: lead.lead_score === "hot" ? "#b91c1c" : lead.lead_score === "warm" ? "#c2710c" : "#2457e6" }]}>{lead.lead_score.toUpperCase()}</Text>
               </View>
             ) : null}
-            <View style={[styles.badge, { backgroundColor: stageColors.bg }]}>
+            <Pressable style={[styles.badge, styles.badgeTappable, { backgroundColor: stageColors.bg }]} onPress={openStageSheet} accessibilityRole="button" accessibilityLabel={`Stage: ${currentStage?.name || pretty(stage)}. Change stage`}>
               <Text style={[styles.badgeText, { color: stageColors.text }]}>{currentStage?.name || pretty(stage)}</Text>
-            </View>
+              <Ionicons name="chevron-down" size={11} color={stageColors.text} />
+            </Pressable>
+            {lead.lead_status ? (
+              <Pressable style={[styles.badge, styles.badgeTappable, styles.badgeStatus]} onPress={() => setStatusSheetOpen(true)} accessibilityRole="button" accessibilityLabel={`Status: ${lead.lead_status}. Change status`}>
+                <Text style={[styles.badgeText, { color: UI.sub }]}>{lead.lead_status}</Text>
+              </Pressable>
+            ) : null}
           </View>
           <View style={styles.actionsRow}>
-            <Pressable style={[styles.actionButton, { backgroundColor: UI.blue }]} onPress={() => contactLead("call", telUrl(lead.phone), "Calling is not supported on this device.")} accessibilityRole="button">
-              <Ionicons name="call-outline" size={16} color="#fff" /><Text style={styles.actionLabel}>Call</Text>
-            </Pressable>
-            <Pressable style={[styles.actionButton, { backgroundColor: UI.green }]} onPress={() => openLeadWhatsapp(lead)} accessibilityRole="button">
-              <Ionicons name="logo-whatsapp" size={16} color="#fff" /><Text style={styles.actionLabel}>WhatsApp</Text>
-            </Pressable>
-            <Pressable style={[styles.actionButton, styles.actionButtonLight]} onPress={openEmailAction} accessibilityRole="button">
-              <Ionicons name="mail-outline" size={16} color={UI.blue} /><Text style={[styles.actionLabel, { color: UI.blue }]}>Email</Text>
-            </Pressable>
-          </View>
-        </View>
-
-        <View style={styles.tabs}>
-          {([["overview", "Overview"], ["details", "Details"], ["activities", "Activities"], ["chat", "Chat"]] as const).map(([key, label]) => {
-            const active = key === tab;
-            return (
+            {([
+              { label: "Call", icon: "call-outline", color: UI.blue, onPress: () => contactLead("call", telUrl(lead.phone), "Calling is not supported on this device.") },
+              // Always the phone's own WhatsApp app, straight into this lead's chat (the Chat tab is the in-app inbox).
+              { label: "WhatsApp", icon: "logo-whatsapp", color: UI.green, onPress: openPhoneWhatsappChat },
+              { label: "Email", icon: "mail-outline", color: UI.blue, onPress: openEmailAction },
+              { label: "Follow-up", icon: "calendar-outline", color: UI.blue, onPress: () => { Keyboard.dismiss(); followupSheet.current?.open(null); } },
+            ] as { label: string; icon: IconName; color: string; onPress: () => void }[]).map((action) => (
               <Pressable
-                key={key} style={[styles.tabButton, active && styles.tabButtonActive]} accessibilityRole="tab" accessibilityState={{ selected: active }}
-                onPress={() => openTab(key)}
+                key={action.label} onPress={action.onPress} accessibilityRole="button" accessibilityLabel={action.label}
+                style={({ pressed }) => [styles.actionButton, pressed && styles.actionButtonPressed]}
               >
-                <Text style={[styles.tabText, active && styles.tabTextActive]}>{label}</Text>
+                <Ionicons name={action.icon} size={22} color={action.color} />
+                <Text style={styles.actionLabel}>{action.label}</Text>
               </Pressable>
-            );
-          })}
+            ))}
+          </View>
+
+          <View style={styles.tabs}>
+            {TAB_ORDER.map(([key, label]) => {
+              const active = key === tab;
+              return (
+                <Pressable
+                  key={key} style={[styles.tabButton, active && styles.tabButtonActive]} accessibilityRole="tab" accessibilityState={{ selected: active }}
+                  onPress={() => openTab(key)}
+                >
+                  <Text style={[styles.tabText, active && styles.tabTextActive]}>{label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
         </View>
 
         {/* The overview stays mounted (just hidden) on the other tabs, so coming back to it doesn't rebuild and reload Notes and Documents. */}
@@ -980,16 +1053,18 @@ export default function LeadDetailScreen() {
               const tone = overdue ? colors.danger : UI.blue;
               return (
                 <Pressable
-                  style={[styles.followupBanner, { borderColor: overdue ? "#f4b4b4" : "#bcd0f5", backgroundColor: overdue ? "#fff0f0" : "#f3f7ff" }]}
+                  style={({ pressed }) => [styles.followupBanner, overdue && styles.followupBannerOverdue, pressed && { opacity: 0.85 }]}
                   onPress={() => { Keyboard.dismiss(); followupSheet.current?.open(null); }}
                   accessibilityRole="button" accessibilityLabel="Schedule a follow-up" accessibilityHint="Opens the follow-up form"
                 >
-                  <Ionicons name={overdue ? "alert-circle-outline" : "calendar-outline"} size={24} color={tone} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.followupBannerTitle, { color: tone }]}>{overdue ? "FOLLOW UP OVERDUE" : nextFollowup ? "NEXT FOLLOW-UP" : "SCHEDULE FOLLOW-UP"}</Text>
-                    {nextFollowup ? <Text style={[styles.followupBannerDate, { color: tone }]}>{dateTime(nextFollowup.next_followup_at)}</Text> : <Text style={[styles.followupBannerDate, { color: UI.sub }]}>No follow-up planned yet</Text>}
+                  <View style={[styles.followupIcon, { backgroundColor: overdue ? "#fde2e2" : UI.soft }]}>
+                    <Ionicons name={overdue ? "alert-circle" : "calendar"} size={20} color={tone} />
                   </View>
-                  <Ionicons name="chevron-up" size={20} color={UI.sub} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.followupBannerTitle, { color: overdue ? tone : UI.sub }]}>{overdue ? "Follow-up overdue" : nextFollowup ? "Next follow-up" : "Schedule a follow-up"}</Text>
+                    {nextFollowup ? <Text style={[styles.followupBannerDate, overdue && { color: tone }]}>{dateTime(nextFollowup.next_followup_at)}</Text> : <Text style={[styles.followupBannerDate, { color: UI.muted }]}>No follow-up planned yet</Text>}
+                  </View>
+                  <Ionicons name="chevron-forward" size={20} color={UI.muted} />
                 </Pressable>
               );
             })()}
@@ -1245,46 +1320,47 @@ export default function LeadDetailScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: UI.bg },
-  center: { flex: 1, backgroundColor: colors.background, alignItems: "center", justifyContent: "center", paddingHorizontal: 30 },
+  center: { flex: 1, backgroundColor: "rgba(255,255,255,0.72)", alignItems: "center", justifyContent: "center", paddingHorizontal: 30 },
   loadingText: { color: colors.textSecondary, fontSize: 13, marginTop: 10 },
   errorTitle: { color: colors.text, fontSize: 20, fontWeight: "900" },
   errorMessage: { color: colors.textSecondary, fontSize: 13, lineHeight: 19, textAlign: "center", marginTop: 8 },
   retry: { marginTop: 18 },
   backLink: { marginTop: 5 },
 
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingBottom: 10 },
-  headerButton: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
-  navButton: { flex: 1, flexDirection: "row", alignItems: "center", height: 32, gap: 2 },
-  navLeft: { justifyContent: "flex-start" },
-  navRight: { justifyContent: "flex-end" },
-  navName: { flexShrink: 1, color: UI.sub, fontSize: 12, fontWeight: "600" },
-  headerTitle: { color: UI.ink, fontSize: 15, fontWeight: "800" },
+  header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12, paddingBottom: 6, backgroundColor: UI.white },
+  headerButton: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
+  headerTitle: { flex: 1, color: UI.ink, fontSize: 19, fontFamily: "Inter_600SemiBold" },
 
-  leadCard: { marginHorizontal: 16, marginBottom: 12, padding: 14, borderRadius: 16, backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line, gap: 12 },
-  leadHead: { flexDirection: "row", alignItems: "center", gap: 12 },
-  leadAvatar: { width: 44, height: 44, borderRadius: 12, backgroundColor: "#d98a0b", alignItems: "center", justifyContent: "center" },
-  leadAvatarText: { color: "#ffffff", fontSize: 18, fontWeight: "800" },
-  name: { color: UI.ink, fontSize: 16, fontWeight: "800" },
-  nameSubtitle: { color: UI.sub, fontSize: 11, marginTop: 2 },
-  badgeRow: { flexDirection: "row", gap: 6 },
-  badge: { borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },
-  badgeText: { fontSize: 10, fontWeight: "800" },
-  card: { backgroundColor: "#ffffff", borderRadius: 16, borderWidth: 1, borderColor: UI.line, padding: 14, marginBottom: 12 },
+  // Full-width white top section, like a WhatsApp contact page.
+  leadCard: { backgroundColor: UI.white, alignItems: "center", paddingTop: 8, marginBottom: 10, shadowColor: "#0b141a", shadowOpacity: 0.05, shadowRadius: 2, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
+  leadAvatar: { width: 96, height: 96, borderRadius: 48, alignItems: "center", justifyContent: "center" },
+  leadAvatarText: { color: "#ffffff", fontSize: 40, fontFamily: "Inter_600SemiBold" },
+  name: { color: UI.ink, fontSize: 23, fontFamily: "Inter_600SemiBold", textAlign: "center", marginTop: 12, paddingHorizontal: 24 },
+  phoneLine: { color: UI.sub, fontSize: 16, marginTop: 4 },
+  nameSubtitle: { color: UI.muted, fontSize: 12.5, marginTop: 4, paddingHorizontal: 24 },
+  badgeRow: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 6, marginTop: 12, paddingHorizontal: 16 },
+  badge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  badgeTappable: { flexDirection: "row", alignItems: "center", gap: 3 },
+  badgeStatus: { backgroundColor: UI.bg },
+  badgeText: { fontSize: 11, fontFamily: "Inter_700Bold" },
+  card: { backgroundColor: UI.white, borderRadius: 14, padding: 16, marginBottom: 10, shadowColor: "#0b141a", shadowOpacity: 0.04, shadowRadius: 2, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
   cardTitleRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 12 },
   cardHeaderSplit: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  cardTitle: { color: UI.ink, fontSize: 14, fontWeight: "800" },
+  cardTitle: { color: UI.ink, fontSize: 15, fontFamily: "Inter_700Bold" },
   cardHint: { color: UI.sub, fontSize: 11, marginTop: -6, marginBottom: 12 },
   fieldLabelGap: { marginTop: 12 },
-  selectField: { height: 42, borderRadius: 10, borderWidth: 1, borderColor: UI.field, backgroundColor: "#ffffff", paddingHorizontal: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  selectField: { height: 42, borderRadius: 10, borderWidth: 1, borderColor: UI.field, backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   selectText: { color: UI.ink, fontSize: 13, fontWeight: "600" },
-  textField: { height: 42, borderRadius: 10, borderWidth: 1, borderColor: UI.field, backgroundColor: "#ffffff", paddingHorizontal: 12, color: UI.ink, fontSize: 13 },
+  textField: { height: 42, borderRadius: 10, borderWidth: 1, borderColor: UI.field, backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 12, color: UI.ink, fontSize: 13 },
   primaryButton: { height: 44, borderRadius: 10, backgroundColor: UI.blue, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 16 },
-  followupBanner: { flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 12 },
+  followupBanner: { flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1, borderColor: "transparent", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 10, backgroundColor: UI.white, shadowColor: "#0b141a", shadowOpacity: 0.04, shadowRadius: 2, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
+  followupBannerOverdue: { backgroundColor: "rgba(255,245,245,0.62)", borderColor: "#f6c4c4" },
+  followupIcon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   dropdownList: { marginTop: 6, borderWidth: 1, borderColor: UI.line, borderRadius: 10, backgroundColor: "#ffffff", overflow: "hidden" },
   dropdownItem: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 14, paddingVertical: 12 },
   dropdownItemDivider: { borderTopWidth: 1, borderTopColor: UI.line },
-  followupBannerTitle: { fontSize: 13, fontWeight: "800" },
-  followupBannerDate: { fontSize: 13, marginTop: 2 },
+  followupBannerTitle: { fontSize: 12.5, fontFamily: "Inter_600SemiBold" },
+  followupBannerDate: { color: UI.ink, fontSize: 15, fontFamily: "Inter_600SemiBold", marginTop: 2 },
   primaryButtonText: { color: "#ffffff", fontSize: 14, fontWeight: "800" },
   detailRow: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: UI.line, marginBottom: 12 },
   detailLabel: { color: UI.sub, fontSize: 11, marginBottom: 3 },
@@ -1299,24 +1375,25 @@ const styles = StyleSheet.create({
   warning: { marginHorizontal: 16, marginBottom: 12, backgroundColor: colors.dangerSoft, borderRadius: 10, padding: 10 },
   warningText: { color: colors.danger, textAlign: "center", fontSize: 12, fontWeight: "600" },
 
-  actionsRow: { flexDirection: "row", gap: 8 },
-  actionButton: { flex: 1, height: 40, borderRadius: 10, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
-  actionButtonLight: { backgroundColor: "#eef2fd", borderWidth: 1, borderColor: "#c9d6f5" },
-  actionLabel: { color: "#ffffff", fontSize: 12, fontWeight: "800" },
+  // Four equal outlined tiles, icon over label, as on a WhatsApp contact page.
+  actionsRow: { flexDirection: "row", gap: 10, alignSelf: "stretch", paddingHorizontal: 16, marginTop: 18 },
+  actionButton: { flex: 1, height: 70, borderRadius: 14, borderWidth: 1, borderColor: UI.field, backgroundColor: UI.white, alignItems: "center", justifyContent: "center", gap: 6 },
+  actionButtonPressed: { backgroundColor: UI.bg },
+  actionLabel: { color: UI.ink, fontSize: 12.5, fontFamily: "Inter_600SemiBold" },
 
-  tabs: { flexDirection: "row", marginHorizontal: 16, padding: 3, borderRadius: 12, backgroundColor: "#e0e6f4", gap: 2 },
-  tabButton: { flex: 1, height: 34, borderRadius: 9, alignItems: "center", justifyContent: "center" },
-  tabButtonActive: { backgroundColor: "#ffffff" },
-  tabText: { color: UI.sub, fontSize: 12, fontWeight: "700" },
-  tabTextActive: { color: UI.ink },
+  tabs: { flexDirection: "row", alignSelf: "stretch", marginTop: 16, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: UI.line },
+  tabButton: { flex: 1, height: 46, alignItems: "center", justifyContent: "center", borderBottomWidth: 3, borderBottomColor: "transparent" },
+  tabButtonActive: { borderBottomColor: UI.blue },
+  tabText: { color: UI.sub, fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  tabTextActive: { color: UI.blue, fontFamily: "Inter_700Bold" },
 
-  body: { paddingHorizontal: 16, paddingTop: 12 },
+  body: { paddingHorizontal: 12, paddingTop: 2 },
   fieldGroup: { marginBottom: 12 },
   fieldLabel: { color: UI.sub, fontSize: 11, fontWeight: "700", marginBottom: 6 },
   required: { color: colors.danger },
   fieldErrorText: { color: colors.danger, fontSize: 11, fontWeight: "600", marginTop: 5 },
 
-  inputArea: { minHeight: 42, flexDirection: "row", alignItems: "center", backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.field, borderRadius: 10, paddingHorizontal: 12 },
+  inputArea: { minHeight: 42, flexDirection: "row", alignItems: "center", backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.field, borderRadius: 10, paddingHorizontal: 12 },
   inputAreaMultiline: { alignItems: "flex-start", paddingVertical: 12, minHeight: 84 },
   inputIcon: { marginRight: 10 },
   inputIconTop: { marginTop: 2 },
@@ -1335,14 +1412,14 @@ const styles = StyleSheet.create({
   twoUpItem: { flex: 1 },
 
   addActivityButton: { marginTop: 0, marginBottom: 12 },
-  addActivityFab: { position: "absolute", right: 16, height: 46, borderRadius: 23, paddingHorizontal: 20, backgroundColor: UI.blue, flexDirection: "row", alignItems: "center", gap: 8, shadowColor: UI.blue, shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 8 },
-  addActivityFabOpen: { height: 46, borderRadius: 23, paddingHorizontal: 20, backgroundColor: UI.blue, flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 },
+  addActivityFab: { position: "absolute", right: 16, height: 54, borderRadius: 16, paddingHorizontal: 20, backgroundColor: UI.blue, flexDirection: "row", alignItems: "center", gap: 8, shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 6 },
+  addActivityFabOpen: { height: 54, borderRadius: 16, paddingHorizontal: 20, backgroundColor: UI.blue, flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 },
   addActivityFabText: { color: "#ffffff", fontSize: 15, fontWeight: "800" },
   dialBackdrop: { flex: 1, justifyContent: "flex-end", alignItems: "flex-end", backgroundColor: "rgba(51,60,82,0.82)" },
   dialColumn: { alignItems: "flex-end", paddingRight: 16, gap: 14 },
   dialRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   dialLabel: { color: "#ffffff", fontSize: 15, fontWeight: "800" },
-  dialCircle: { width: 56, height: 56, borderRadius: 28, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 5 },
+  dialCircle: { width: 56, height: 56, borderRadius: 28, backgroundColor: "rgba(255,255,255,0.72)", alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 5 },
   addActivityButtonContent: { height: 46 },
 
   timeline: {},
@@ -1350,13 +1427,13 @@ const styles = StyleSheet.create({
   showMoreText: { color: UI.blue, fontSize: 13, fontFamily: "Inter_700Bold" },
   timelineRow: { flexDirection: "row" },
   timelineRail: { width: 34, alignItems: "center" },
-  timelineDot: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.text, alignItems: "center", justifyContent: "center", zIndex: 1 },
-  timelineLine: { flex: 1, width: 1.5, backgroundColor: colors.text, marginTop: 2 },
-  timelineCopy: { flex: 1, paddingBottom: 22 },
+  timelineDot: { width: 30, height: 30, borderRadius: 15, backgroundColor: UI.soft, alignItems: "center", justifyContent: "center", zIndex: 1 },
+  timelineLine: { flex: 1, width: 2, backgroundColor: UI.line, marginTop: 2 },
+  timelineCopy: { flex: 1, paddingBottom: 22, paddingLeft: 4 },
   timelineCopyLast: { paddingBottom: 0 },
-  timelineTitle: { color: colors.text, fontSize: 15, fontWeight: "700", marginTop: 2 },
-  timelineMeta: { color: colors.textSecondary, fontSize: 11, marginTop: 3 },
-  timelineDescription: { color: colors.textSecondary, fontSize: 12, lineHeight: 17, marginTop: 6 },
+  timelineTitle: { color: UI.ink, fontSize: 15, fontFamily: "Inter_600SemiBold", marginTop: 4 },
+  timelineMeta: { color: UI.muted, fontSize: 12, marginTop: 3 },
+  timelineDescription: { color: UI.sub, fontSize: 13, lineHeight: 18, marginTop: 6 },
 
   empty: { alignItems: "center", paddingVertical: 40 },
   emptyIcon: { width: 46, height: 46, borderRadius: 16, backgroundColor: colors.surfaceMuted, alignItems: "center", justifyContent: "center" },
@@ -1365,7 +1442,7 @@ const styles = StyleSheet.create({
 
   sheetBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(22,22,22,0.45)" },
   fullSheet: { height: "100%", maxHeight: "100%", borderTopLeftRadius: 0, borderTopRightRadius: 0 },
-  sheet: { paddingHorizontal: 18, paddingTop: 10, backgroundColor: colors.background, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: "88%" },
+  sheet: { paddingHorizontal: 18, paddingTop: 10, backgroundColor: "rgba(255,255,255,0.72)", borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: "88%" },
   sheetHandle: { width: 38, height: 4, borderRadius: 2, alignSelf: "center", backgroundColor: colors.border, marginBottom: 14 },
   sheetTitle: { color: colors.text, fontSize: 18, fontWeight: "800", marginBottom: 14 },
   sheetSectionLabel: { color: colors.text, fontSize: 12, fontWeight: "700", marginTop: 14, marginBottom: 8 },
@@ -1379,20 +1456,20 @@ const styles = StyleSheet.create({
   // The Add Email form uses the same pale blue page, white field and teal buttons as the Add lead screen.
   emailSheet: { backgroundColor: "#f0f6fa" },
   emailLabel: { color: UI.ink, fontSize: 12, fontFamily: "Inter_700Bold", marginBottom: 6 },
-  emailInputBox: { minHeight: 46, borderRadius: 10, borderWidth: 1, borderColor: "#cfe3f1", backgroundColor: "#ffffff", paddingHorizontal: 14, justifyContent: "center" },
+  emailInputBox: { minHeight: 46, borderRadius: 10, borderWidth: 1, borderColor: "#cfe3f1", backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 14, justifyContent: "center" },
   emailInput: { color: UI.ink, fontSize: 13 },
   emailActions: { flexDirection: "row", gap: 12, marginTop: 20 },
-  emailCancel: { flex: 1, borderColor: "#cfe3f1", borderRadius: 999, backgroundColor: "#ffffff" },
+  emailCancel: { flex: 1, borderColor: "#cfe3f1", borderRadius: 999, backgroundColor: "rgba(255,255,255,0.72)" },
   emailSave: { flex: 1.4, borderRadius: 999 },
 
-  stageList: { backgroundColor: colors.surface, borderRadius: 12, borderWidth: 1, borderColor: colors.border, overflow: "hidden" },
+  stageList: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 12, borderWidth: 1, borderColor: colors.border, overflow: "hidden" },
   stageListDot: { width: 10, height: 10, borderRadius: 5, alignSelf: "center", marginLeft: 4 },
   stageListText: { color: colors.text, fontSize: 14, fontWeight: "600" },
 
   chipRow: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
 
 
-  radioList: { backgroundColor: colors.surface, borderRadius: 12, borderWidth: 1, borderColor: colors.border },
+  radioList: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 12, borderWidth: 1, borderColor: colors.border },
   radioRow: { paddingVertical: 0 },
   radioLabel: { color: colors.text, fontSize: 14, fontWeight: "600" },
 

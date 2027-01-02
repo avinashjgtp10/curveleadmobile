@@ -2,9 +2,10 @@ import { IconChevronRight, IconSearch } from "@/components/ReferenceIcons";
 import { glass } from "@/components/Glass";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Alert, Dimensions, Linking, Modal, Pressable, RefreshControl, ScrollView, SectionList, StyleSheet,
+  Alert, Dimensions, Linking, Pressable, RefreshControl, ScrollView, SectionList, StyleSheet,
   Text, View,
 } from "react-native";
+import { LightGlassModal as Modal } from "@/components/LightGlass";
 import {
   ActivityIndicator, Avatar, Button, Card, Checkbox, Chip, FAB, IconButton, List, Menu, Searchbar,
 } from "react-native-paper";
@@ -29,6 +30,7 @@ import { fetchStaff, StaffMember } from "@/api/staff";
 import { fetchPreferences, updatePreferences } from "@/api/preferences";
 import { notifyLeadsDeleted } from "@/api/notifications";
 import { FilterDateField, formatYmd, toYmd } from "@/components/FilterDateField";
+import { Entrance, PressableScale, Skeleton, SkeletonGroup, useEntranceGroup } from "@/components/motion";
 
 const PAGE_SIZE = 20;
 // The unfiltered first page from the last visit, so the list opens with leads on screen instead of a spinner.
@@ -163,6 +165,13 @@ function shiftYmd(value: string, days: number) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 type LocalFilters = { status: string; health: string; sla: string; stage: string; from: string; to: string; stageName: (stage?: string) => string };
+// "2027-01-01" -> the moment that day starts on this phone, as an exact time the server compares correctly.
+function dayStartIso(ymd: string) {
+  const [year, month, day] = ymd.split("-").map(Number);
+  const start = new Date(year, (month || 1) - 1, day || 1);
+  return Number.isNaN(start.getTime()) ? ymd : start.toISOString();
+}
+
 function matchesLocalFilters(lead: LeadListItem, filters: LocalFilters) {
   // Stage and date are normally applied by the server; these checks catch a reply that didn't apply them.
   if (filters.stage && stageKey(lead.stage) !== stageKey(filters.stage) && stageKey(filters.stageName(lead.stage)) !== stageKey(filters.stage)) return false;
@@ -381,14 +390,14 @@ const LeadRow = React.memo(function LeadRow({ lead, selectMode, selected, canDel
 
       {!selectMode ? (
         <View style={styles.leadActions}>
-          <Pressable style={[styles.quickAction, { backgroundColor: "#dbe8fb" }]} onPress={callNow} hitSlop={4}>
+          <PressableScale style={[styles.quickAction, { backgroundColor: "#dbe8fb" }]} onPress={callNow} hitSlop={4} accessibilityRole="button">
             <Ionicons name="call-outline" size={16} color="#2457e6" />
             <Text style={[styles.quickActionText, { color: "#2457e6" }]}>{t("Call")}</Text>
-          </Pressable>
-          <Pressable style={[styles.quickAction, { backgroundColor: "#0f7b5f" }]} onPress={openWhatsapp} hitSlop={4}>
+          </PressableScale>
+          <PressableScale style={[styles.quickAction, { backgroundColor: "#0f7b5f" }]} onPress={openWhatsapp} hitSlop={4} accessibilityRole="button">
             <Ionicons name="logo-whatsapp" size={16} color="#ffffff" />
             <Text style={[styles.quickActionText, { color: "#ffffff" }]}>{t("WhatsApp")}</Text>
-          </Pressable>
+          </PressableScale>
           {/* A plain Modal popover: Paper's Menu swallowed taps here. Actions run after it closes,
               because Android drops navigation/Alerts fired while a Modal is still dismissing. */}
           {menuOpen ? <Modal visible transparent animationType="fade" statusBarTranslucent onRequestClose={closeMenu}>
@@ -412,6 +421,39 @@ const LeadRow = React.memo(function LeadRow({ lead, selectMode, selected, canDel
     </Pressable>
   );
 });
+
+// Placeholder cards shaped like LeadRow (avatar, name, phone, tags, two buttons) while the first page loads.
+function LeadSkeletonRows({ count, label }: { count: number; label: string }) {
+  return (
+    <SkeletonGroup label={label}>
+      {Array.from({ length: count }, (_, key) => (
+        <View key={key} style={styles.leadCard}>
+          <View style={styles.leadTop}>
+            <Skeleton width={38} height={38} radius={10} />
+            <View style={[styles.leadContent, { gap: 7, paddingTop: 2 }]}>
+              <Skeleton width="55%" height={13} />
+              <Skeleton width="40%" height={10} />
+              <Skeleton width="48%" height={10} />
+            </View>
+            <View style={styles.timeCol}>
+              <Skeleton width={44} height={9} />
+              <Skeleton width={34} height={9} />
+            </View>
+          </View>
+          <View style={styles.metaRow}>
+            <Skeleton width={70} height={18} radius={999} />
+            <Skeleton width={60} height={18} radius={999} />
+            <Skeleton width={90} height={10} />
+          </View>
+          <View style={styles.leadActions}>
+            <Skeleton width="48%" height={38} radius={10} style={{ flex: 1 }} />
+            <Skeleton width="48%" height={38} radius={10} style={{ flex: 1 }} />
+          </View>
+        </View>
+      ))}
+    </SkeletonGroup>
+  );
+}
 
 // Phones are stored as "+<code><digits>" with no spaces, so a number typed as "98765 43210", "98765-43210" or "098765 43210"
 // would never match. Anything that looks like a phone number is searched as plain digits (no spaces, dashes or leading 0).
@@ -472,6 +514,10 @@ export default function LeadsScreen() {
   const requestId = useRef(0);
   const [leads, setLeads] = useState<LeadListItem[]>(cached?.leads ?? []);
   const [total, setTotal] = useState(cached?.total ?? 0);
+  // All leads, hidden stages included, so the header can say how many the hidden stages leave out. null = nothing is hidden.
+  const [allTotal, setAllTotal] = useState<number | null>(null);
+  const leadsRef = useRef(leads);
+  leadsRef.current = leads;
   const [page, setPage] = useState(1);
   const pageRef = useRef(1);
   // The list loads straight away; if the hidden-stages preference arrives different, `load` changes and it reloads once.
@@ -507,6 +553,8 @@ export default function LeadsScreen() {
   const [filterSource, setFilterSource] = useState("");
   const [filterAssignedTo, setFilterAssignedTo] = useState("");
   const [filterDateFrom, setFilterDateFrom] = useState("");
+  // Set when the list was opened from Home's "New leads" tile: the server is asked with the tile's own rule, so both show the same number.
+  const [activityPreset, setActivityPreset] = useState("");
   const [filterDateTo, setFilterDateTo] = useState("");
   // Changes inside the sheet are held as a draft until "Apply filters".
   const [filterStatus, setFilterStatus] = useState("");
@@ -534,7 +582,7 @@ export default function LeadsScreen() {
     clearFilters();
     if (searchTimer.current) clearTimeout(searchTimer.current); // a search typed just before must not apply after the tile's filter
     searchText.current = ""; setSearchReset((n) => n + 1); setQuery("");
-    if (preset === "new_today") { const today = toYmd(new Date()); setFilterDateFrom(today); setFilterDateTo(today); }
+    if (preset === "new_today") { const today = toYmd(new Date()); setFilterDateFrom(today); setFilterDateTo(today); setActivityPreset("new_today"); }
     else if (preset === "hot") setScore("hot");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preset, presetAt]);
@@ -556,6 +604,9 @@ export default function LeadsScreen() {
       // Deep scrolls would otherwise make this one request huge; only the first pages are refreshed, the rest stay as they were.
       const fetchPages = Math.min(loadedPages, MAX_SILENT_PAGES);
       const partial = loadedPages > fetchPages;
+      // Opened from the "New leads" tile and still showing just today: ask for exactly what the tile counts (leads created since
+      // midnight in the workspace's time zone, hidden stages included), instead of a date range worked out on the phone.
+      const tileActivity = activityPreset === "new_today" && !!filterDateFrom && filterDateFrom === filterDateTo;
       const extraParams = {
         ...(query && { search: searchTerm(query) }),
         ...(score && { score }),
@@ -563,10 +614,13 @@ export default function LeadsScreen() {
         ...(filterStatus && { lead_status: filterStatus }),
         ...(filterSource && { source: filterSource }),
         ...(filterAssignedTo && { assigned_to: filterAssignedTo }),
-        ...((filterDateFrom || filterDateTo) && { date_field: "created_at" }),
-        ...(filterDateFrom && { date_from: filterDateFrom }),
-        ...(filterDateTo && { date_to: filterDateTo }),
-        ...(hiddenStages.length && { hide_stages: hiddenStages.join(",") }),
+        ...(tileActivity && { activity: "new_today" }),
+        ...(!tileActivity && (filterDateFrom || filterDateTo) && { date_field: "created_at" }),
+        // The start of the chosen day in the phone's own time (India: midnight IST), not the bare date, which the server reads as
+        // midnight UTC (5:30 AM in India) and so missed the leads made before then: the list then showed fewer "New leads" than Home.
+        ...(!tileActivity && filterDateFrom && { date_from: dayStartIso(filterDateFrom) }),
+        ...(!tileActivity && filterDateTo && { date_to: filterDateTo }),
+        ...(!tileActivity && hiddenStages.length && { hide_stages: hiddenStages.join(",") }),
       };
       // Pull to refresh (keepList) must ask the server again, not reuse an answer from the last few seconds.
       let result = await fetchLeads({ page: localActive ? 1 : nextPage, limit: localActive ? LOCAL_FILTER_LIMIT : PAGE_SIZE * fetchPages, ...extraParams }, { fresh: keepList });
@@ -633,12 +687,17 @@ export default function LeadsScreen() {
           if (!scan || id !== requestId.current) return;
           const extra = scan.leads.filter((lead) => matchesSearchText(lead, query) && matchesLocalFilters(lead, localFilters));
           if (!extra.length) return;
+          // Counted outside the list update: an update function must not change other state (dev mode runs it twice,
+          // which added the extra leads to the total twice).
+          const have = new Set(leadsRef.current.map((lead) => lead.id));
+          const added = extra.filter((lead) => !have.has(lead.id));
+          if (!added.length) return;
+          setTotal((count) => count + added.length);
           setLeads((current) => {
-            const have = new Set(current.map((lead) => lead.id));
-            const added = extra.filter((lead) => !have.has(lead.id));
-            if (!added.length) return current;
-            setTotal((count) => count + added.length);
-            return [...current, ...added].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+            const inList = new Set(current.map((lead) => lead.id));
+            const fresh = added.filter((lead) => !inList.has(lead.id));
+            if (!fresh.length) return current;
+            return [...current, ...fresh].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
           });
         }).catch(() => {});
       }
@@ -653,6 +712,13 @@ export default function LeadsScreen() {
       setTotal(result.pagination.total);
       lastLoad.current = { at: Date.now(), onPhone: filterOnPhone };
       const unfiltered = !query && !score && !filterStage && !filterSource && !filterAssignedTo && !filterDateFrom && !filterDateTo;
+      if (!append) {
+        if (unfiltered && !filterStatus && hiddenStages.length) {
+          fetchLeads({ page: 1, limit: 1 }, { fresh: keepList })
+            .then((all) => { if (id === requestId.current) setAllTotal(all.pagination.total); })
+            .catch(() => { if (id === requestId.current) setAllTotal(null); });
+        } else setAllTotal(null);
+      }
       if (unfiltered && !append && user?.id) leadsCache = { userId: user.id, hidden: hiddenStages.join(","), leads: result.leads, total: result.pagination.total, pages: Math.max(1, Math.ceil(result.pagination.total / PAGE_SIZE)) };
     } catch (loadError) {
       if (id !== requestId.current) return;
@@ -661,7 +727,7 @@ export default function LeadsScreen() {
     } finally {
       if (id === requestId.current) { setLoading(false); setLoadingMore(false); setRefreshing(false); }
     }
-  }, [query, score, filterStage, filterStatus, filterHealth, filterSla, filterSource, filterAssignedTo, filterDateFrom, filterDateTo, hiddenStages]);
+  }, [query, score, filterStage, filterStatus, filterHealth, filterSla, filterSource, filterAssignedTo, filterDateFrom, filterDateTo, hiddenStages, activityPreset]);
 
   // First load and any filter/search change. It waits for the hidden-stages preference so those stages never flash.
   // With a saved list on screen, the first refresh runs quietly instead of replacing it with a spinner.
@@ -745,9 +811,11 @@ export default function LeadsScreen() {
 
   function clearFilters() {
     setScore(""); setFilterStage(""); setFilterStatus(""); setFilterHealth(""); setFilterSla(""); setFilterSource(""); setFilterAssignedTo(""); setFilterDateFrom(""); setFilterDateTo("");
+    setActivityPreset("");
   }
 
   function applyFilters() {
+    setActivityPreset(""); // filters chosen by hand: back to the ordinary date range
     setScore(draft.score); setFilterStage(draft.stage); setFilterStatus(draft.status); setFilterHealth(draft.health); setFilterSla(draft.sla); setFilterSource(draft.source); setFilterAssignedTo(draft.assigned);
     // A range typed back to front is put the right way round instead of silently returning nothing.
     const [from, to] = draft.from && draft.to && draft.from > draft.to ? [draft.to, draft.from] : [draft.from, draft.to];
@@ -951,7 +1019,13 @@ export default function LeadsScreen() {
             <View>
               <Text style={styles.title}>{t("Leads")}</Text>
               {/* A failed load leaves total at 0, which would read as "you have no leads". */}
-              <Text style={styles.count}>{error && !leads.length ? "—" : total.toLocaleString("en-IN")} {t("total contacts")}</Text>
+              <Text style={styles.count}>
+                {error && !leads.length ? "—" : total.toLocaleString("en-IN")}{" "}
+                {/* The number is what the list holds: with a search or filter it is the matching leads, and hidden stages are left out. */}
+                {query || activeFilterCount ? t("matching contacts")
+                  : allTotal !== null && allTotal > total ? `${t("shown")} · ${allTotal.toLocaleString("en-IN")} ${t("total")} (${t("some stages hidden")})`
+                  : t("total contacts")}
+              </Text>
             </View>
           </View>
           <Pressable style={styles.settingsSquare} onPress={() => setSettingsSheetOpen(true)} accessibilityRole="button" accessibilityLabel="Lead settings">
@@ -992,18 +1066,24 @@ export default function LeadsScreen() {
     </>
   );
 
+  // The first screenful of cards rises in one after another the first time leads are on screen; rows built later
+  // (scrolling, Load more, refresh) appear at once so scrolling stays smooth.
+  const entrance = useEntranceGroup(leads.length > 0);
+
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       {/* While searching, the list (with the search box in its header) stays mounted: swapping it for a loading screen rebuilt the box and dropped the keyboard after a search with no results. */}
       {loading && !leads.length && !query ? (
-        <View style={styles.loadingWrap}>{header}<View style={styles.center}><ActivityIndicator size="large" color={colors.primary} /><Text style={styles.loadingText}>{t("Loading leads…")}</Text></View></View>
+        <View style={styles.loadingWrap}>{header}<LeadSkeletonRows count={5} label={t("Loading leads…")} /></View>
       ) : error && !leads.length ? (
         <View style={styles.loadingWrap}>{header}<View style={styles.center}><Text style={styles.errorTitle}>{t("Couldn't load leads")}</Text><Text style={styles.errorMessage}>{error}</Text><Pressable style={styles.retry} onPress={() => load()}><Text style={styles.retryText}>{t("Try again")}</Text></Pressable></View></View>
       ) : (
         <SectionList
           sections={sections} keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
-            <LeadRow lead={item} selectMode={selectMode} selected={selectedIds.has(item.id)} canDelete={isAdmin} stages={stages} actions={rowActions} highlight={/\d/.test(query) ? searchTerm(query) : ""} />
+            <Entrance group={entrance}>
+              <LeadRow lead={item} selectMode={selectMode} selected={selectedIds.has(item.id)} canDelete={isAdmin} stages={stages} actions={rowActions} highlight={/\d/.test(query) ? searchTerm(query) : ""} />
+            </Entrance>
           )}
           renderSectionHeader={({ section }) => <Text style={styles.sectionHeader}>{t(section.title)}</Text>}
           ListHeaderComponent={header}
@@ -1020,7 +1100,7 @@ export default function LeadsScreen() {
               : <Text style={styles.endText}>{t("All {n} leads loaded", { n: total })}</Text>
           ) : null}
           ListEmptyComponent={loading ? (
-            <View style={styles.empty}><ActivityIndicator color={colors.primary} /></View>
+            <LeadSkeletonRows count={3} label={t("Loading leads…")} />
           ) : (
             <View style={styles.empty}>
               <View style={styles.emptyIcon}><Ionicons name="people-outline" size={26} color={colors.primary} /></View>
@@ -1252,7 +1332,7 @@ export default function LeadsScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#f1f4f2" },
+  screen: { flex: 1, backgroundColor: "rgba(241,244,242,0.7)" },
   loadingWrap: { flex: 1, paddingHorizontal: 16 }, listContent: { paddingHorizontal: 16 },
   titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: 12, marginBottom: 12 },
   titleRowMain: { flexDirection: "row", alignItems: "center" },
@@ -1263,11 +1343,11 @@ const styles = StyleSheet.create({
   searchRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 6 },
   loadMoreButton: { alignSelf: "center", marginVertical: 14, paddingHorizontal: 22, height: 40, borderRadius: 999, backgroundColor: "#dbe8fb", alignItems: "center", justifyContent: "center" },
   loadMoreText: { color: "#2457e6", fontSize: 13, fontWeight: "800" },
-  searchBox: { flex: 1, height: 44, backgroundColor: "#ffffff", borderRadius: 12, borderWidth: 1, borderColor: "#e4e9e6", elevation: 0, shadowOpacity: 0 },
-  filterButton: { width: 44, height: 44, borderRadius: 12, backgroundColor: "#ffffff", borderWidth: 1, borderColor: "#e4e9e6", alignItems: "center", justifyContent: "center" },
+  searchBox: { flex: 1, height: 44, backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 12, borderWidth: 1, borderColor: "#e4e9e6", elevation: 0, shadowOpacity: 0 },
+  filterButton: { width: 44, height: 44, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: "#e4e9e6", alignItems: "center", justifyContent: "center" },
   filterButtonActive: { backgroundColor: "#2457e6", borderColor: "#2457e6" },
   settingsButton: { margin: 0 },
-  settingsSquare: { width: 40, height: 40, borderRadius: 12, backgroundColor: "#ffffff", borderWidth: 1, borderColor: "#e4e9e6", alignItems: "center", justifyContent: "center" },
+  settingsSquare: { width: 40, height: 40, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: "#e4e9e6", alignItems: "center", justifyContent: "center" },
   activeChipsRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 8 },
   activeChip: {},
   filterScroll: { maxHeight: "70%" },
@@ -1279,9 +1359,9 @@ const styles = StyleSheet.create({
   filterCell: { width: "47.8%" },
   filterLabel: { color: "#475569", fontSize: 10, fontFamily: "Inter_700Bold", letterSpacing: 0.6, marginBottom: 5 },
   filterLabelPlain: { color: "#64748b", fontSize: 11, fontFamily: "Inter_500Medium", marginBottom: 5 },
-  filterField: { height: 40, borderRadius: 10, borderWidth: 1, borderColor: "#dbe3f1", backgroundColor: "#ffffff", paddingHorizontal: 11, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6 },
+  filterField: { height: 40, borderRadius: 10, borderWidth: 1, borderColor: "#dbe3f1", backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 11, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6 },
   filterFieldText: { flex: 1, color: "#0f172a", fontSize: 13, fontFamily: "Inter_500Medium" },
-  resetButton: { flex: 1, height: 44, borderRadius: 10, borderWidth: 1, borderColor: "#dbe3f1", backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center" },
+  resetButton: { flex: 1, height: 44, borderRadius: 10, borderWidth: 1, borderColor: "#dbe3f1", backgroundColor: "rgba(255,255,255,0.72)", alignItems: "center", justifyContent: "center" },
   resetButtonText: { color: "#0f172a", fontSize: 14, fontFamily: "Inter_700Bold" },
   applyButton: { flex: 2, height: 44, borderRadius: 10, backgroundColor: "#2457e6", alignItems: "center", justifyContent: "center" },
   applyButtonText: { color: "#ffffff", fontSize: 14, fontFamily: "Inter_700Bold" },
@@ -1298,13 +1378,13 @@ const styles = StyleSheet.create({
   // A horizontal ScrollView inside a list header otherwise grows to fill the screen height.
   quickScroll: { flexGrow: 0, flexShrink: 0 },
   quickRow: { gap: 8, paddingVertical: 10, alignItems: "center" },
-  quickChip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: "#ffffff", borderWidth: 1, borderColor: "#d7e6f1" },
+  quickChip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: "#d7e6f1" },
   quickChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   quickChipText: { color: colors.textSecondary, fontSize: 13, fontWeight: "700" },
   quickChipTextActive: { color: "#ffffff" },
   sectionHeader: { color: "#5f7a6f", fontSize: 11, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 1, paddingVertical: 6, paddingHorizontal: 2, marginTop: 8, marginBottom: 2 },
-  leadCard: { backgroundColor: "#ffffff", borderRadius: 16, borderWidth: 1, borderColor: "#e4e9e6", padding: 12, marginBottom: 10, gap: 10 },
-  leadCardSelected: { borderColor: "#2457e6", backgroundColor: "#f3f6ff" },
+  leadCard: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: "#e4e9e6", padding: 12, marginBottom: 10, gap: 10 },
+  leadCardSelected: { borderColor: "#2457e6", backgroundColor: "rgba(243,246,255,0.62)" },
   pressed: { opacity: 0.85 },
   leadTop: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   avatarCircle: { width: 38, height: 38, borderRadius: 10, alignItems: "center", justifyContent: "center" },
@@ -1320,7 +1400,7 @@ const styles = StyleSheet.create({
   stageTag: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3, maxWidth: "48%" },
   stageTagDot: { width: 6, height: 6, borderRadius: 3 },
   stageTagText: { fontSize: 10, fontFamily: "Inter_700Bold", flexShrink: 1 },
-  sourceTag: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4, backgroundColor: "#eef2f6", maxWidth: 110 },
+  sourceTag: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4, backgroundColor: "rgba(238,242,246,0.62)", maxWidth: 110 },
   sourceTagText: { color: colors.textSecondary, fontSize: 11, fontWeight: "700" },
   healthTag: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
   healthTagText: { fontSize: 10.5, fontFamily: "Inter_700Bold" },
@@ -1332,7 +1412,7 @@ const styles = StyleSheet.create({
   avatar: { backgroundColor: colors.primary, marginRight: 11 }, avatarText: { fontSize: 16, fontWeight: "800" },
   rowMenuButton: { margin: 0 },
   popover: {
-    position: "absolute", minWidth: 150, paddingVertical: 6, borderRadius: 12, backgroundColor: colors.surface,
+    position: "absolute", minWidth: 150, paddingVertical: 6, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.72)",
     borderWidth: 1, borderColor: colors.borderSoft, shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 8,
   },
   popoverItem: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
@@ -1349,14 +1429,14 @@ const styles = StyleSheet.create({
   footerLoader: { paddingVertical: 20 }, endText: { color: colors.textMuted, fontSize: 10, textAlign: "center", paddingVertical: 18 },
   empty: { alignItems: "center", paddingHorizontal: 30, paddingTop: 55 }, emptyIcon: { width: 64, height: 64, borderRadius: 22, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" }, emptyTitle: { color: colors.text, fontSize: 16, fontWeight: "800", marginTop: 14 }, emptyText: { color: colors.textMuted, fontSize: 11, lineHeight: 17, textAlign: "center", marginTop: 5 }, emptyButton: { backgroundColor: colors.primary, borderRadius: 10, paddingHorizontal: 16, paddingVertical: 11, marginTop: 17 }, emptyButtonText: { color: colors.surface, fontSize: 12, fontWeight: "800" },
 
-  bulkBar: { position: "absolute", left: 0, right: 0, bottom: 0, flexDirection: "row", backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.borderSoft, paddingTop: 12 },
+  bulkBar: { position: "absolute", left: 0, right: 0, bottom: 0, flexDirection: "row", backgroundColor: "rgba(255,255,255,0.72)", borderTopWidth: 1, borderTopColor: colors.borderSoft, paddingTop: 12 },
   bulkAction: { flex: 1, alignItems: "center" },
   bulkActionText: { color: colors.primary, fontSize: 11, fontWeight: "700" },
   bulkActionTextDisabled: { color: colors.textMuted },
   bulkActionDangerText: { color: colors.danger },
 
   sheetBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(22,22,22,0.45)" },
-  sheet: { paddingHorizontal: 18, paddingTop: 10, backgroundColor: colors.background, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: "80%" },
+  sheet: { paddingHorizontal: 18, paddingTop: 10, backgroundColor: "rgba(255,255,255,0.72)", borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: "80%" },
   sheetHandle: { width: 38, height: 4, borderRadius: 2, alignSelf: "center", backgroundColor: colors.border, marginBottom: 14 },
   sheetTitle: { color: colors.text, fontSize: 18, fontWeight: "800", marginBottom: 14 },
   filterSheetHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 14 },
@@ -1364,7 +1444,7 @@ const styles = StyleSheet.create({
   sheetHintText: { color: colors.textSecondary, fontSize: 12, textAlign: "center", paddingVertical: 20 },
   sheetCancel: { marginTop: 10 },
 
-  optionsList: { backgroundColor: colors.surface, borderRadius: 12, borderWidth: 1, borderColor: colors.border, overflow: "hidden" },
+  optionsList: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 12, borderWidth: 1, borderColor: colors.border, overflow: "hidden" },
   stageDot: { width: 10, height: 10, borderRadius: 5, alignSelf: "center", marginLeft: 16, marginRight: -8 },
   stageListText: { color: colors.text, fontSize: 14, fontWeight: "600" },
   hideStageRow: { borderBottomWidth: 1, borderBottomColor: colors.borderSoft },

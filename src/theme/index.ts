@@ -27,7 +27,8 @@ export const tabBarBase = {
   paddingTop: 8,
   paddingBottom: Platform.OS === "ios" ? 22 : 8,
   paddingHorizontal: 8,
-  backgroundColor: colors.surface,
+  // Frosted glass tab bar.
+  backgroundColor: "rgba(255,255,255,0.86)",
   borderTopWidth: 1,
   borderTopColor: colors.borderSoft,
   shadowColor: colors.text,

@@ -1,8 +1,9 @@
 import { IconBell } from "@/components/ReferenceIcons";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
-  Alert, Keyboard, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions,
+  Alert, Keyboard, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions,
 } from "react-native";
+import { LightGlassModal as Modal } from "@/components/LightGlass";
 import { ActivityIndicator, Button } from "react-native-paper";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
@@ -21,7 +22,9 @@ import { UserRole } from "@/types";
 import { setAppBadge } from "@/notifications/push";
 import { homeOrigin } from "@/navigation/homeOrigin";
 import { useAuth } from "@/contexts/AuthContext";
+import { onLeadCreated } from "@/lib/leadCreation";
 import { useT } from "@/i18n/LanguageContext";
+import { CountUpText, Entrance, PressableScale, Skeleton, SkeletonGroup, useEntranceGroup } from "@/components/motion";
 
 // What the revenue card can show. Each one reloads the card's figures for that real calendar range.
 const PERIOD_OPTIONS: { key: DashboardPeriod; label: string }[] = [
@@ -62,7 +65,7 @@ const SOURCE_LOOK: Record<string, SourceLook> = {
   import: { icon: "cloud-upload", color: "#0369a1", bg: "#e0f2fe", label: "Imported" },
   api: { icon: "code-slash", color: "#475569", bg: "#e2e8f0", label: "API" },
 };
-const DEFAULT_SOURCE_LOOK: SourceLook = { icon: "help-circle", color: "#64748b", bg: "#eef2f6" };
+const DEFAULT_SOURCE_LOOK: SourceLook = { icon: "help-circle", color: "#64748b", bg: "rgba(238,242,246,0.7)" };
 
 // Sources are stored in different spellings ("WhatsApp", "whatsapp_inbound", "Meta Lead Ads"...),
 // so match on what the name contains instead of needing an exact key.
@@ -87,17 +90,17 @@ interface LeadSourceRow { source: string; leads: number; won: number; conversion
 
 // The dashboard's palette: soft grey-green page, white cards, dark green revenue card, blue actions.
 const UI = {
-  bg: "#f1f4f2", line: "#e4e9e6", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8",
+  bg: "rgba(241,244,242,0.7)", line: "#e4e9e6", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8",
   green: "#0f7b5f", greenDark: "#0f4d3f", greenMid: "#1b6b58", blue: "#2457e6", red: "#d6334f",
 };
 
 function QuickTile({ icon, label, bg, color, onPress }: { icon: IconName; label: string; bg: string; color: string; onPress: () => void }) {
   const { t } = useT();
   return (
-    <Pressable style={styles.quickTile} onPress={onPress} accessibilityRole="button">
+    <PressableScale style={styles.quickTile} onPress={onPress} accessibilityRole="button">
       <View style={[styles.quickIcon, { backgroundColor: bg }]}><Ionicons name={icon} size={17} color={color} /></View>
       <Text style={styles.quickLabel} numberOfLines={2}>{t(label)}</Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -152,14 +155,14 @@ function AttentionCard({ count, onPress }: { count: number; onPress: () => void 
   const { t } = useT();
   const calm = count === 0;
   return (
-    <Pressable style={[styles.attentionCard, calm && styles.attentionCalm]} onPress={onPress} accessibilityRole="button">
+    <PressableScale style={[styles.attentionCard, calm && styles.attentionCalm]} onPress={onPress} accessibilityRole="button" scaleTo={0.98}>
       <View style={[styles.attentionIcon, calm && { backgroundColor: UI.green }]}><Ionicons name={calm ? "checkmark" : "alert"} size={16} color="#fff" /></View>
       <View style={styles.attentionCopy}>
         <Text style={[styles.attentionTitle, calm && { color: UI.greenDark }]}>{calm ? t("No follow-ups need attention") : t("{n} follow-ups need attention", { n: fmt(count) })}</Text>
         <Text style={[styles.attentionSub, calm && { color: UI.green }]}>{calm ? t("You're all caught up") : t("Open the list and take action now")}</Text>
       </View>
       <Ionicons name="chevron-forward" size={18} color={calm ? UI.green : "#c2475f"} />
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -227,11 +230,11 @@ function TodayActivityCard({ data, onPress }: { data: DashboardSummary; onPress:
       </View>
       <View style={styles.activityGrid}>
         {items.map((item) => (
-          <Pressable key={item.label} style={({ pressed }) => [styles.activityTile, pressed && { opacity: 0.7 }]} onPress={item.go} accessibilityRole="button" accessibilityLabel={`${t(item.label)}: ${fmt(item.value)}`}>
+          <PressableScale key={item.label} style={styles.activityTile} pressedOpacity={0.7} onPress={item.go} accessibilityRole="button" accessibilityLabel={`${t(item.label)}: ${fmt(item.value)}`}>
             <View style={[styles.activityDot, { backgroundColor: item.dot }]} />
-            <Text style={styles.activityValue}>{fmt(item.value)}</Text>
+            <CountUpText style={styles.activityValue} value={item.value} />
             <Text style={styles.activityLabel} numberOfLines={1}>{t(item.label)}</Text>
-          </Pressable>
+          </PressableScale>
         ))}
       </View>
     </View>
@@ -248,9 +251,9 @@ function TeamPerformanceCard({ team, onPress }: { team: StaffPerformance[]; onPr
   const lost = team.reduce((sum, member) => sum + (member.lost || 0), 0);
   const ranked = [...team].sort((a, b) => (b.total_leads || 0) - (a.total_leads || 0));
   const summary = [
-    { label: "Team leads", value: fmt(leads), bg: "#dbe8fb", tint: "#2457e6" },
-    { label: "Won", value: fmt(won), bg: "#d8f0e5", tint: UI.green },
-    { label: "Lost", value: fmt(lost), bg: "#fde9c9", tint: "#c2710c" },
+    { label: "Team leads", value: leads, bg: "#dbe8fb", tint: "#2457e6" },
+    { label: "Won", value: won, bg: "#d8f0e5", tint: UI.green },
+    { label: "Lost", value: lost, bg: "#fde9c9", tint: "#c2710c" },
   ];
   return (
     <View style={styles.plainBlock}>
@@ -262,7 +265,7 @@ function TeamPerformanceCard({ team, onPress }: { team: StaffPerformance[]; onPr
         {summary.map((item) => (
           <View key={item.label} style={[styles.teamSummary, { backgroundColor: item.bg }]}>
             <Text style={[styles.teamSummaryLabel, { color: item.tint }]}>{t(item.label)}</Text>
-            <Text style={styles.teamSummaryValue}>{item.value}</Text>
+            <CountUpText style={styles.teamSummaryValue} value={item.value} />
           </View>
         ))}
       </View>
@@ -270,7 +273,7 @@ function TeamPerformanceCard({ team, onPress }: { team: StaffPerformance[]; onPr
         {ranked.slice(0, 4).map((member, index) => {
           const tint = MEMBER_TINTS[index % MEMBER_TINTS.length];
           return (
-            <Pressable key={`${member.name}-${index}`} style={styles.memberCard} onPress={onPress}>
+            <PressableScale key={`${member.name}-${index}`} style={styles.memberCard} onPress={onPress} accessibilityRole="button" scaleTo={0.97}>
               <View style={styles.memberHead}>
                 <View style={[styles.memberAvatar, { backgroundColor: tint.bg }]}><Text style={[styles.memberAvatarText, { color: tint.fg }]}>{(member.name?.charAt(0) || "?").toUpperCase()}</Text></View>
                 <Text style={styles.memberName} numberOfLines={1}>{member.name}</Text>
@@ -284,7 +287,7 @@ function TeamPerformanceCard({ team, onPress }: { team: StaffPerformance[]; onPr
                 <View><Text style={styles.memberStatLabel}>{t("Won")}</Text><Text style={[styles.memberStatValue, { color: UI.green }]}>{fmt(member.won)}</Text></View>
                 <View><Text style={styles.memberStatLabel}>{t("Lost")}</Text><Text style={[styles.memberStatValue, { color: UI.red }]}>{fmt(member.lost)}</Text></View>
               </View>
-            </Pressable>
+            </PressableScale>
           );
         })}
       </View>
@@ -320,7 +323,7 @@ function GridTile({ icon, label, bg, iconColor, badges, onPress }: { icon: IconN
   // Four tiles per row between the 16px page margins and 8px gaps.
   const size = Math.floor((width - 32 - 24) / 4);
   return (
-    <Pressable style={[styles.gridTile, { width: size }]} onPress={onPress} accessibilityRole="button" accessibilityLabel={translated}>
+    <PressableScale style={[styles.gridTile, { width: size }]} onPress={onPress} accessibilityRole="button" accessibilityLabel={translated}>
       <View style={[styles.gridIconWrap, { backgroundColor: bg }]}>
         {badges?.length ? (
           <View style={styles.startBadgeRow}>
@@ -334,7 +337,7 @@ function GridTile({ icon, label, bg, iconColor, badges, onPress }: { icon: IconN
         <Ionicons name={icon} size={18} color={iconColor} />
       </View>
       <Text style={styles.gridLabel} numberOfLines={2}>{translated === label && SHORT_LABEL[label] ? SHORT_LABEL[label] : translated}</Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -363,6 +366,50 @@ function sourceBarColor(source: string) {
     case "Walk-in": return "#ec4899";
     default: return look.color;
   }
+}
+
+// Stands in for the revenue card, quick actions and today's tiles while the first numbers load, in the same shapes.
+const SKELETON_ON_DARK = "rgba(255,255,255,0.14)";
+function HomeSkeleton({ label }: { label: string }) {
+  return (
+    <SkeletonGroup label={label}>
+      <View style={styles.revenueCard}>
+        <Skeleton width={90} height={10} color={SKELETON_ON_DARK} />
+        <Skeleton width="58%" height={30} radius={8} color={SKELETON_ON_DARK} style={{ marginTop: 10, marginBottom: 14 }} />
+        <View style={styles.revenueTiles}>
+          {[0, 1, 2].map((key) => (
+            <View key={key} style={styles.revenueTile}>
+              <Skeleton width="60%" height={8} color={SKELETON_ON_DARK} />
+              <Skeleton width="85%" height={14} color={SKELETON_ON_DARK} style={{ marginTop: 6 }} />
+            </View>
+          ))}
+        </View>
+      </View>
+      <View style={styles.plainBlock}>
+        <Skeleton width={110} height={12} style={{ marginBottom: 12 }} />
+        <View style={styles.quickGrid}>
+          {[0, 1, 2, 3].map((key) => (
+            <View key={key} style={styles.quickTile}>
+              <Skeleton width={32} height={32} radius={10} />
+              <Skeleton width="55%" height={10} />
+            </View>
+          ))}
+        </View>
+      </View>
+      <View style={styles.plainBlock}>
+        <Skeleton width={120} height={12} style={{ marginBottom: 12 }} />
+        <View style={styles.activityGrid}>
+          {[0, 1, 2, 3, 4, 5].map((key) => (
+            <View key={key} style={styles.activityTile}>
+              <Skeleton width={7} height={7} radius={4} style={{ marginBottom: 8 }} />
+              <Skeleton width="50%" height={22} />
+              <Skeleton width="75%" height={9} style={{ marginTop: 6 }} />
+            </View>
+          ))}
+        </View>
+      </View>
+    </SkeletonGroup>
+  );
 }
 
 const LEAD_SOURCES_TTL_MS = 15 * 60_000;
@@ -533,6 +580,12 @@ export default function DashboardScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [load]);
 
+  // The Add lead form closes at once and saves in the background, so Home's refresh on coming back can run before the
+  // lead exists and keep the old "New leads" count. When the save (or an import) actually finishes, refresh again quietly.
+  const loadRef = useRef(load);
+  loadRef.current = load;
+  useEffect(() => onLeadCreated(() => { loadRef.current(false, true); }), []);
+
   // Coming back to Home (e.g. after completing follow-ups): refresh the numbers quietly so they aren't stale.
   const focusedOnce = useRef(false);
   useFocusEffect(useCallback(() => {
@@ -589,6 +642,8 @@ export default function DashboardScreen() {
   const trialOver = subscriptionStatus === "trial" && !!tenant?.trialEndsAt && new Date(tenant.trialEndsAt).getTime() < Date.now();
   const subscriptionEnded = trialOver || ["expired", "ended", "cancelled", "canceled", "inactive", "past_due", "suspended"].includes(subscriptionStatus);
   const attentionCount = data ? data.critical_followups || data.overdue_followups || 0 : 0;
+  // The cards rise in one after another the first time numbers are on screen.
+  const entrance = useEntranceGroup(!!data);
 
   return (
     <View style={styles.screen}>
@@ -644,7 +699,7 @@ export default function DashboardScreen() {
         </Pressable>
 
         {loading && !data ? (
-          <View style={styles.state}><ActivityIndicator size="large" color={UI.green} /><Text style={styles.stateText}>{t("Getting your latest numbers…")}</Text></View>
+          <HomeSkeleton label={t("Getting your latest numbers…")} />
         ) : error && !data ? (
           <View style={styles.state}>
             <Text style={styles.stateTitle}>{t("Couldn't load dashboard")}</Text>
@@ -653,6 +708,7 @@ export default function DashboardScreen() {
           </View>
         ) : data ? (
           <>
+            <Entrance group={entrance}>
             <View style={styles.revenueCard}>
               <View style={styles.revenueTop}>
                 <Text style={styles.revenueLabel}>{t("Total revenue")}</Text>
@@ -662,7 +718,7 @@ export default function DashboardScreen() {
                   <Ionicons name="chevron-down" size={12} color="#d8f0e5" />
                 </Pressable>
               </View>
-              <Text style={styles.revenueValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>₹{fmt(data.revenue_in_period)}</Text>
+              <CountUpText style={styles.revenueValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} value={data.revenue_in_period} format={(value) => `₹${fmt(value)}`} />
               {data.is_fallback ? (
                 <Text style={styles.revenueHint}>Revenue isn't available from the server right now, so it shows 0.</Text>
               ) : data.revenue_in_period === 0 && (data.won_in_period || 0) === 0 ? (
@@ -673,20 +729,21 @@ export default function DashboardScreen() {
               <View style={styles.revenueTiles}>
                 <View style={styles.revenueTile}>
                   <Text style={styles.revenueTileLabel}>{t("Avg. deal")}</Text>
-                  <Text style={styles.revenueTileValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>₹{fmt(data.avg_deal_value)}</Text>
+                  <CountUpText style={styles.revenueTileValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} value={data.avg_deal_value} format={(value) => `₹${fmt(value)}`} />
                 </View>
                 <View style={styles.revenueTile}>
                   <Text style={styles.revenueTileLabel}>{t("Balance due")}</Text>
-                  <Text style={styles.revenueTileValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>₹{fmt(data.balance_due_in_period)}</Text>
+                  <CountUpText style={styles.revenueTileValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} value={data.balance_due_in_period} format={(value) => `₹${fmt(value)}`} />
                 </View>
                 <View style={[styles.revenueTile, styles.revenueTileYellow]}>
                   <Text style={[styles.revenueTileLabel, { color: "#7a5300" }]}>{t("Converted")}</Text>
-                  <Text style={[styles.revenueTileValue, { color: "#3b2a00" }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{fmt(data.won_in_period)} / {fmt(data.leads_in_period)}</Text>
+                  <Text style={[styles.revenueTileValue, { color: "#3b2a00" }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}><CountUpText value={data.won_in_period || 0} /> / <CountUpText value={data.leads_in_period || 0} /></Text>
                 </View>
               </View>
             </View>
+            </Entrance>
 
-            <View style={styles.plainBlock}>
+            <Entrance group={entrance} style={styles.plainBlock}>
               <Text style={[styles.sectionTitle, { marginBottom: 10 }]}>{t("Quick actions")}</Text>
               <View style={styles.quickGrid}>
                 <QuickTile icon="person-add-outline" label="Add new lead" bg="#d8f0e5" color={UI.green} onPress={() => router.push({ pathname: "/(app)/leads/new", params: { returnTo: "dashboard" } })} />
@@ -694,18 +751,18 @@ export default function DashboardScreen() {
                 <QuickTile icon="search-outline" label="Search leads" bg="#dbe8fb" color="#2457e6" onPress={() => router.push("/(app)/leads")} />
                 <QuickTile icon="cloud-upload-outline" label="Import contacts" bg="#e7dffb" color="#6d4fd6" onPress={() => router.push("/(app)/leads/import")} />
               </View>
-            </View>
+            </Entrance>
 
-            <TodayActivityCard data={data} onPress={() => router.push("/(app)/leads")} />
-            <AttentionCard count={attentionCount} onPress={() => router.push("/(app)/followups")} />
-            <PipelineCard stages={data.pipeline || []} onPress={() => router.push("/(app)/leads")} />
-            {team?.length ? <TeamPerformanceCard team={team} onPress={() => router.push("/(app)/more/reports")} /> : null}
-            <UpcomingFollowupsCard followups={upcomingFollowups} onPress={() => router.push("/(app)/followups")} />
+            <Entrance group={entrance}><TodayActivityCard data={data} onPress={() => router.push("/(app)/leads")} /></Entrance>
+            <Entrance group={entrance}><AttentionCard count={attentionCount} onPress={() => router.push("/(app)/followups")} /></Entrance>
+            <Entrance group={entrance}><PipelineCard stages={data.pipeline || []} onPress={() => router.push("/(app)/leads")} /></Entrance>
+            {team?.length ? <Entrance group={entrance}><TeamPerformanceCard team={team} onPress={() => router.push("/(app)/more/reports")} /></Entrance> : null}
+            <Entrance group={entrance}><UpcomingFollowupsCard followups={upcomingFollowups} onPress={() => router.push("/(app)/followups")} /></Entrance>
 
-            <ToolGrid title="Manage your business" items={manageItems} onOpen={openGridItem} />
+            <Entrance group={entrance}><ToolGrid title="Manage your business" items={manageItems} onOpen={openGridItem} /></Entrance>
 
             {leadSources?.length ? (
-              <View style={styles.cardBlock}>
+              <Entrance group={entrance} style={styles.cardBlock}>
                 <View style={styles.blockHeader}>
                   <Text style={styles.blockTitle}>{t("Lead sources")} <Text style={styles.blockMeta}>· {t("this month")}</Text></Text>
                   <Pressable onPress={() => router.push("/(app)/leads")} hitSlop={8}><Text style={styles.viewAll}>{t("View all")}</Text></Pressable>
@@ -725,7 +782,7 @@ export default function DashboardScreen() {
                     </View>
                   ));
                 })()}
-              </View>
+              </Entrance>
             ) : null}
           </>
         ) : null}
@@ -795,7 +852,7 @@ export default function DashboardScreen() {
   );
 }
 
-const CARD = { backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line, borderRadius: 16 } as const;
+const CARD = { backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line, borderRadius: 16 } as const;
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: UI.bg },
@@ -824,9 +881,9 @@ const styles = StyleSheet.create({
   searchRow: { ...CARD, flexDirection: "row", alignItems: "center", gap: 10, marginHorizontal: 16, marginBottom: 12, paddingHorizontal: 14, height: 44, borderRadius: 12 },
   searchPlaceholder: { color: UI.muted, fontSize: 13, fontFamily: "Inter_400Regular" },
 
-  searchScreen: { flex: 1, backgroundColor: colors.background },
+  searchScreen: { flex: 1, backgroundColor: "rgba(255,255,255,0.7)" },
   searchModalRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 12 },
-  searchModalInputWrap: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: colors.surface, borderRadius: 12, borderWidth: 1, borderColor: UI.line, paddingHorizontal: 12 },
+  searchModalInputWrap: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 12, borderWidth: 1, borderColor: UI.line, paddingHorizontal: 12 },
   searchModalInput: { flex: 1, color: colors.text, fontSize: 14, paddingVertical: 0, height: 46 },
   searchModalCancel: { color: UI.blue, fontSize: 14, fontFamily: "Inter_700Bold" },
   searchResults: { paddingHorizontal: 16, paddingBottom: 24, gap: 4 },
@@ -909,7 +966,7 @@ const styles = StyleSheet.create({
   memberStatValue: { fontSize: 11, fontFamily: "Inter_700Bold", marginTop: 1 },
 
   attentionCard: { flexDirection: "row", alignItems: "center", gap: 10, marginHorizontal: 16, marginBottom: 16, padding: 12, borderRadius: 14, backgroundColor: "#fdecef", borderWidth: 1, borderColor: "#f6c8d0" },
-  attentionCalm: { backgroundColor: "#e8f6ef", borderColor: "#bfe3d2" },
+  attentionCalm: { backgroundColor: "rgba(232,246,239,0.62)", borderColor: "#bfe3d2" },
   attentionIcon: { width: 30, height: 30, borderRadius: 9, alignItems: "center", justifyContent: "center", backgroundColor: colors.danger },
   attentionCopy: { flex: 1 },
   attentionTitle: { color: "#b4233f", fontSize: 12, fontFamily: "Inter_700Bold" },

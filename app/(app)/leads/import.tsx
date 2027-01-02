@@ -25,7 +25,7 @@ const FILE_TYPES = [
 ];
 
 // Same palette as the Add lead form: pale blue page, white cards, deep teal-blue actions.
-const UI = { bg: "#f0f6fa", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7" };
+const UI = { bg: "rgba(240,246,250,0.7)", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7" };
 
 const ALLOWED_EXTENSIONS = [".csv", ".xls", ".xlsx"];
 
@@ -144,7 +144,7 @@ export default function ImportLeadsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: UI.bg },
-  header: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, paddingHorizontal: 16, paddingBottom: 8, backgroundColor: "#ffffff", borderBottomWidth: 1, borderBottomColor: UI.line },
+  header: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, paddingHorizontal: 16, paddingBottom: 8, backgroundColor: "rgba(255,255,255,0.72)", borderBottomWidth: 1, borderBottomColor: UI.line },
   headerButton: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
   headerTitle: { color: UI.ink, fontSize: 16, fontFamily: "DMSans_700Bold" },
   content: { paddingHorizontal: 16, paddingTop: 16, alignItems: "center" },
@@ -155,12 +155,12 @@ const styles = StyleSheet.create({
   errorBanner: { alignSelf: "stretch", backgroundColor: colors.dangerSoft, borderRadius: 10, padding: 12, marginTop: 16 },
   errorBannerText: { color: colors.danger, fontSize: 12, fontWeight: "600", textAlign: "center" },
 
-  dropzone: { alignSelf: "stretch", minHeight: 160, borderWidth: 2, borderStyle: "dashed", borderColor: UI.line, borderRadius: 14, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center", marginTop: 18, paddingHorizontal: 20 },
+  dropzone: { alignSelf: "stretch", minHeight: 160, borderWidth: 2, borderStyle: "dashed", borderColor: UI.line, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.72)", alignItems: "center", justifyContent: "center", marginTop: 18, paddingHorizontal: 20 },
   uploadIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: UI.tealSoft, alignItems: "center", justifyContent: "center" },
   dropzoneTitle: { color: UI.teal, fontSize: 15, fontFamily: "Inter_700Bold", marginTop: 12 },
   dropzoneHint: { color: UI.sub, fontSize: 11, textAlign: "center", marginTop: 5 },
 
-  tipsCard: { alignSelf: "stretch", backgroundColor: "#ffffff", borderRadius: 14, borderWidth: 1, borderColor: UI.line, padding: 14, marginTop: 16 },
+  tipsCard: { alignSelf: "stretch", backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 14, borderWidth: 1, borderColor: UI.line, padding: 14, marginTop: 16 },
   tipsHead: { flexDirection: "row", alignItems: "center", gap: 8 },
   tipsTitle: { color: UI.ink, fontSize: 14, fontFamily: "Inter_700Bold" },
   tipsText: { color: UI.sub, fontSize: 12, lineHeight: 18, marginTop: 8 },

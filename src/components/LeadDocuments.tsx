@@ -17,7 +17,7 @@ const TYPE_ICON: Record<LeadAttachment["file_type"], { icon: IconName; bg: strin
   doc: { icon: "document-outline", bg: "#dbeafe", color: "#1d4ed8" },
   audio: { icon: "musical-notes-outline", bg: "#f3e8ff", color: "#7e22ce" },
   video: { icon: "videocam-outline", bg: "#fef3c7", color: "#b45309" },
-  other: { icon: "attach-outline", bg: "#f1f5f9", color: "#475569" },
+  other: { icon: "attach-outline", bg: "rgba(241,245,249,0.7)", color: "#475569" },
 };
 
 function errorMessage(error: unknown, fallback: string) {
@@ -156,9 +156,9 @@ const styles = StyleSheet.create({
   wrap: { marginTop: 20 },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
   title: { color: colors.text, fontSize: 14, fontWeight: "800" },
-  uploadButton: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, height: 34, borderRadius: 999, borderWidth: 1, borderColor: "#bae6fd", backgroundColor: "#f0f9ff" },
+  uploadButton: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, height: 34, borderRadius: 999, borderWidth: 1, borderColor: "#bae6fd", backgroundColor: "rgba(240,249,255,0.62)" },
   uploadText: { color: colors.primary, fontSize: 12, fontWeight: "800" },
-  row: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, marginBottom: 8, borderRadius: 14, borderWidth: 1, borderColor: "#bae6fd", backgroundColor: "#ffffff" },
+  row: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, marginBottom: 8, borderRadius: 14, borderWidth: 1, borderColor: "#bae6fd", backgroundColor: "rgba(255,255,255,0.72)" },
   iconBox: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   fileName: { color: colors.text, fontSize: 14, fontWeight: "700" },
   meta: { color: colors.textSecondary, fontSize: 12, marginTop: 2 },

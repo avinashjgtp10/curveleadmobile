@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Modal, Platform, Pressable, StyleSheet, Text } from "react-native";
+import { Platform, Pressable, StyleSheet, Text } from "react-native";
+import { LightGlassModal as Modal } from "@/components/LightGlass";
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { Ionicons } from "@expo/vector-icons";
 import { colors } from "@/theme";
@@ -68,7 +69,7 @@ export function FilterDateField({ value, onChange, placeholder = "Select date", 
 }
 
 const styles = StyleSheet.create({
-  field: { height: 40, borderRadius: 10, borderWidth: 1, borderColor: "#dbe3f1", backgroundColor: "#ffffff", paddingHorizontal: 11, flexDirection: "row", alignItems: "center", gap: 8 },
+  field: { height: 40, borderRadius: 10, borderWidth: 1, borderColor: "#dbe3f1", backgroundColor: "rgba(255,255,255,0.72)", paddingHorizontal: 11, flexDirection: "row", alignItems: "center", gap: 8 },
   text: { flex: 1, color: "#0f172a", fontSize: 13, fontFamily: "Inter_500Medium" },
   placeholder: { color: "#94a3b8", fontFamily: "Inter_400Regular" },
   backdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(15,23,42,0.4)" },

@@ -104,7 +104,7 @@ export default function ForgotPasswordScreen() {
 }
 
 const localStyles = StyleSheet.create({
-  tips: { gap: 10, backgroundColor: "#ffffff", borderRadius: 12, borderWidth: 1, borderColor: "#dbe3f1", padding: 14, marginBottom: 14 },
+  tips: { gap: 10, backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 12, borderWidth: 1, borderColor: "#dbe3f1", padding: 14, marginBottom: 14 },
   tipRow: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   tipText: { flex: 1, color: colors.textSecondary, fontSize: 13, lineHeight: 19 },
 });

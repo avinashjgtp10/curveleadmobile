@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Alert, AppState, Dimensions, FlatList, Linking, useWindowDimensions, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, View,
+  Alert, AppState, Dimensions, FlatList, Linking, useWindowDimensions, Pressable, RefreshControl, ScrollView, StyleSheet, View,
 } from "react-native";
+import { LightGlassModal as Modal } from "@/components/LightGlass";
 import { ActivityIndicator, Button, List, Searchbar, Text, TextInput } from "react-native-paper";
 import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAuth } from "@/contexts/AuthContext";
-import { router, useFocusEffect, useLocalSearchParams, useNavigation } from "expo-router";
+import { router, useFocusEffect, useIsFocused, useLocalSearchParams, useNavigation } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, tabBarStyleFor } from "@/theme";
@@ -17,6 +18,8 @@ import { consumeFollowupsChanged, onLeadChanged } from "@/lib/leadCreation";
 import { useStages } from "@/hooks/useStages";
 import { phoneSearchTerm, telUrl } from "@/api/phone";
 import { KeyboardSafe } from "@/components/KeyboardSafe";
+import { Entrance, PressableScale, PulseView, Skeleton, SkeletonGroup, useEntranceGroup, usePulse } from "@/components/motion";
+import type { SharedValue } from "react-native-reanimated";
 import {
   completeLeadFollowup, createLeadFollowup, fetchLeads, fetchTodayFollowups, trackContactActivity,
   FollowupType, LeadListItem, TodayFollowup,
@@ -33,7 +36,7 @@ const FOLLOWUP_TYPES: { key: FollowupType; label: string }[] = [
 ];
 
 // Palette: soft grey-green page, white cards, deep green accent, red for overdue.
-const UI = { bg: "#f1f4f2", line: "#e4e9e6", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", green: "#0f7b5f", blue: "#2457e6", teal: "#0b6b97", formBg: "#f0f6fa", formLine: "#cfe3f1", red: "#d6334f", redSoft: "#fdecef", redLine: "#f6c8d0" };
+const UI = { bg: "rgba(241,244,242,0.7)", line: "#e4e9e6", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", green: "#0f7b5f", blue: "#2457e6", teal: "#0b6b97", formBg: "#f0f6fa", formLine: "#cfe3f1", red: "#d6334f", redSoft: "#fdecef", redLine: "#f6c8d0" };
 const AVATAR_COLORS = ["#c8294a", "#d98a0b", "#2457e6", "#0f7b5f", "#7c3aed", "#0f2a5c"];
 
 // Two menu items (~44 each) plus padding.
@@ -117,8 +120,10 @@ function whenLabel(value: string) {
   return `${date.toLocaleDateString("en-IN", { day: "numeric", month: "short" })} · ${date.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true }).toUpperCase()}`;
 }
 
-const FollowupCard = React.memo(function FollowupCard({ item, overdue, completing, onComplete: completeItem, onPress: openItem, colorFor, findStage }: {
+const FollowupCard = React.memo(function FollowupCard({ item, overdue, completing, onComplete: completeItem, onPress: openItem, colorFor, findStage, pulse }: {
   item: TodayFollowup; overdue: boolean; completing: boolean; onComplete: (item: TodayFollowup) => void; onPress: (item: TodayFollowup) => void;
+  /** The screen's one shared breathing value; an overdue card's clock pulses with it. */
+  pulse: SharedValue<number>;
   colorFor: (stage?: string) => { bg: string; text: string };
   findStage: (name?: string) => { name: string } | undefined;
 }) {
@@ -186,7 +191,11 @@ const FollowupCard = React.memo(function FollowupCard({ item, overdue, completin
       {item.notes ? <Text style={styles.rowNotes} numberOfLines={2}>{item.notes}</Text> : null}
       <View style={[styles.cardBottom, overdue && styles.cardBottomOverdue]}>
         <View style={styles.whenWrap}>
-          <Ionicons name="time-outline" size={16} color={overdue ? UI.red : UI.sub} />
+          {overdue ? (
+            <PulseView progress={pulse} scaleTo={1.18}><Ionicons name="time-outline" size={16} color={UI.red} /></PulseView>
+          ) : (
+            <Ionicons name="time-outline" size={16} color={UI.sub} />
+          )}
           <View>
             <Text style={[styles.whenLabel, overdue && { color: UI.red }]}>{overdue ? `Overdue by ${overdueFor(item.next_followup_at)}` : `${pretty(item.followup_type)} follow-up`}</Text>
             <Text style={[styles.whenValue, overdue && { color: UI.red }]}>{whenLabel(item.next_followup_at)}</Text>
@@ -196,16 +205,16 @@ const FollowupCard = React.memo(function FollowupCard({ item, overdue, completin
           <ActivityIndicator size="small" color={UI.green} />
         ) : (
           <View style={styles.actions}>
-            <Pressable style={[styles.actionSquare, { backgroundColor: UI.blue }]} onPress={callNow} accessibilityRole="button" accessibilityLabel="Call">
+            <PressableScale style={[styles.actionSquare, { backgroundColor: UI.blue }]} onPress={callNow} accessibilityRole="button" accessibilityLabel="Call" scaleTo={0.92}>
               <Ionicons name="call-outline" size={16} color="#fff" />
-            </Pressable>
-            <Pressable style={[styles.actionSquare, { backgroundColor: UI.green }]} onPress={openWhatsapp} accessibilityRole="button" accessibilityLabel="WhatsApp">
+            </PressableScale>
+            <PressableScale style={[styles.actionSquare, { backgroundColor: UI.green }]} onPress={openWhatsapp} accessibilityRole="button" accessibilityLabel="WhatsApp" scaleTo={0.92}>
               <Ionicons name="logo-whatsapp" size={16} color="#fff" />
-            </Pressable>
+            </PressableScale>
             <View ref={anchorRef} collapsable={false}>
-              <Pressable style={[styles.actionSquare, styles.actionSquareLight]} onPress={openMenu} accessibilityRole="button" accessibilityLabel="Follow-up actions">
+              <PressableScale style={[styles.actionSquare, styles.actionSquareLight]} onPress={openMenu} accessibilityRole="button" accessibilityLabel="Follow-up actions" scaleTo={0.92}>
                 <Ionicons name="ellipsis-vertical" size={16} color={UI.sub} />
-              </Pressable>
+              </PressableScale>
             </View>
             {menuOpen ? <Modal visible transparent animationType="fade" statusBarTranslucent onRequestClose={() => setMenuOpen(false)}>
               <Pressable style={StyleSheet.absoluteFill} onPress={() => setMenuOpen(false)}>
@@ -229,6 +238,37 @@ const FollowupCard = React.memo(function FollowupCard({ item, overdue, completin
 });
 
 // Memoized so picking a day redraws only the two cells that change, not all ~150 in the strip.
+// Placeholder cards shaped like FollowupCard (avatar, name, stage, time, three buttons) while the list loads.
+function FollowupSkeletonCards({ count }: { count: number }) {
+  return (
+    <SkeletonGroup label="Loading follow-ups" style={{ paddingTop: 12 }}>
+      {Array.from({ length: count }, (_, key) => (
+        <View key={key} style={styles.card}>
+          <View style={styles.cardTop}>
+            <Skeleton width={40} height={40} radius={11} />
+            <View style={[styles.cardCopy, { gap: 7 }]}>
+              <Skeleton width="55%" height={13} />
+              <Skeleton width={72} height={16} radius={6} />
+            </View>
+          </View>
+          <View style={styles.cardBottom}>
+            <View style={styles.whenWrap}>
+              <Skeleton width={16} height={16} radius={8} />
+              <View style={{ gap: 5 }}>
+                <Skeleton width={110} height={10} />
+                <Skeleton width={80} height={10} />
+              </View>
+            </View>
+            <View style={styles.actions}>
+              {[0, 1, 2].map((square) => <Skeleton key={square} width={34} height={34} radius={10} />)}
+            </View>
+          </View>
+        </View>
+      ))}
+    </SkeletonGroup>
+  );
+}
+
 const DayCell = React.memo(function DayCell({ day, active, width, onSelect }: { day: Date; active: boolean; width: number; onSelect: (day: Date) => void }) {
   return (
     <Pressable style={[styles.dayColumn, { width }]} onPress={() => onSelect(day)}>
@@ -657,6 +697,12 @@ export default function FollowupsScreen() {
     { key: "upcoming", label: "Upcoming", count: loading ? undefined : upcomingList.length },
   ];
 
+  // Cards rise in one after another the first time the list is on screen.
+  const entrance = useEntranceGroup(!loading);
+  // One breathing animation shared by every overdue clock, running only while this tab is on screen.
+  const isFocused = useIsFocused();
+  const overduePulse = usePulse(isFocused && !loading && visibleSections.some((section) => section.overdue));
+
   return (
     <View style={styles.screen}>
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
@@ -712,7 +758,7 @@ export default function FollowupsScreen() {
         showsVerticalScrollIndicator={false}
       >
         {loading ? (
-          <View style={styles.state}><ActivityIndicator size="large" color={UI.green} /></View>
+          <FollowupSkeletonCards count={4} />
         ) : error ? (
           <View style={styles.state}>
             <Text style={styles.errorText}>{error}</Text>
@@ -730,10 +776,12 @@ export default function FollowupsScreen() {
                 {section.right ? <Text style={styles.sectionRight}>{section.right}</Text> : null}
               </View>
               {section.items.slice(0, shown).map((item) => (
-                <FollowupCard
-                  key={item.id} item={item} overdue={section.overdue} completing={completingId === item.id}
-                  onComplete={handleComplete} colorFor={colorFor} findStage={findStage} onPress={openLead}
-                />
+                <Entrance key={item.id} group={entrance}>
+                  <FollowupCard
+                    item={item} overdue={section.overdue} completing={completingId === item.id}
+                    onComplete={handleComplete} colorFor={colorFor} findStage={findStage} onPress={openLead} pulse={overduePulse}
+                  />
+                </Entrance>
               ))}
               {section.items.length > shown ? (
                 <Pressable style={styles.showMore} onPress={() => setShown((n) => n + SHOW_STEP)} accessibilityRole="button">
@@ -751,9 +799,9 @@ export default function FollowupsScreen() {
         )}
       </ScrollView>
 
-      <Pressable accessibilityLabel="Add follow-up" accessibilityRole="button" style={[styles.fab, { bottom: insets.bottom + 86 }]} onPress={() => addSheet.current?.open()}>
+      <PressableScale accessibilityLabel="Add follow-up" accessibilityRole="button" style={[styles.fab, { bottom: insets.bottom + 86 }]} onPress={() => addSheet.current?.open()} scaleTo={0.9}>
         <Ionicons name="add" size={24} color="#fff" />
-      </Pressable>
+      </PressableScale>
 
       <AddFollowupSheet ref={addSheet} saving={saving} onSave={saveFollowup} />
     </View>
@@ -762,7 +810,7 @@ export default function FollowupsScreen() {
 
 const styles = StyleSheet.create({
   typeRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 4 },
-  typeChip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, borderWidth: 1, borderColor: UI.formLine, backgroundColor: "#ffffff" },
+  typeChip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, borderWidth: 1, borderColor: UI.formLine, backgroundColor: "rgba(255,255,255,0.72)" },
   typeChipActive: { backgroundColor: UI.teal, borderColor: UI.teal },
   typeChipText: { color: UI.ink, fontSize: 13, fontWeight: "700" },
   typeChipTextActive: { color: "#ffffff" },
@@ -772,7 +820,7 @@ const styles = StyleSheet.create({
   headerTitle: { color: UI.ink, fontSize: 18, fontFamily: "DMSans_700Bold" },
   fab: { position: "absolute", right: 20, width: 46, height: 46, borderRadius: 23, backgroundColor: UI.green, alignItems: "center", justifyContent: "center", shadowColor: UI.green, shadowOpacity: 0.35, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 6 },
 
-  calendar: { marginHorizontal: 16, marginBottom: 12, paddingBottom: 10, backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line, borderRadius: 16 },
+  calendar: { marginHorizontal: 16, marginBottom: 12, paddingBottom: 10, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line, borderRadius: 16 },
   monthRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 12 },
   monthLabel: { color: UI.ink, fontSize: 13, fontFamily: "Inter_700Bold" },
   weekRow: { flexDirection: "row", paddingHorizontal: 8 },
@@ -787,7 +835,7 @@ const styles = StyleSheet.create({
   showMore: { alignSelf: "center", paddingVertical: 10, paddingHorizontal: 18 },
   showMoreText: { color: UI.green, fontWeight: "600" },
   chipRow: { gap: 8, paddingHorizontal: 16, paddingBottom: 12, alignItems: "center" },
-  chip: { flexDirection: "row", alignItems: "center", gap: 6, height: 34, paddingHorizontal: 14, borderRadius: 999, backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line },
+  chip: { flexDirection: "row", alignItems: "center", gap: 6, height: 34, paddingHorizontal: 14, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line },
   chipActive: { backgroundColor: UI.green, borderColor: UI.green },
   chipOverdue: { borderColor: UI.redLine },
   chipOverdueActive: { backgroundColor: UI.red, borderColor: UI.red },
@@ -811,7 +859,7 @@ const styles = StyleSheet.create({
   emptyTitle: { color: UI.ink, fontSize: 15, fontWeight: "700", textAlign: "center" },
   emptyText: { color: UI.sub, fontSize: 13, textAlign: "center", marginTop: 4 },
 
-  card: { marginHorizontal: 16, marginBottom: 10, padding: 12, borderRadius: 16, backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.line, gap: 10 },
+  card: { marginHorizontal: 16, marginBottom: 10, padding: 12, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.line, gap: 10 },
   cardOverdue: { borderColor: UI.redLine },
   cardTop: { flexDirection: "row", alignItems: "center", gap: 12 },
   avatar: { width: 40, height: 40, borderRadius: 11, alignItems: "center", justifyContent: "center" },
@@ -828,9 +876,9 @@ const styles = StyleSheet.create({
   whenValue: { color: UI.ink, fontSize: 12, fontFamily: "Inter_700Bold", marginTop: 1 },
   actions: { flexDirection: "row", gap: 8 },
   actionSquare: { width: 34, height: 34, borderRadius: 10, alignItems: "center", justifyContent: "center" },
-  actionSquareLight: { backgroundColor: "#eef1f0" },
+  actionSquareLight: { backgroundColor: "rgba(238,241,240,0.62)" },
   popover: {
-    position: "absolute", minWidth: 190, paddingVertical: 6, borderRadius: 12, backgroundColor: colors.surface,
+    position: "absolute", minWidth: 190, paddingVertical: 6, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.72)",
     borderWidth: 1, borderColor: colors.borderSoft, shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 8,
   },
   popoverItem: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
@@ -849,9 +897,9 @@ const styles = StyleSheet.create({
   required: { color: colors.danger },
   sheetError: { flexDirection: "row", alignItems: "center", gap: 8, padding: 8, marginBottom: 4, borderRadius: 8, backgroundColor: colors.dangerSoft },
   sheetErrorText: { flex: 1, color: colors.danger, fontSize: 11, fontWeight: "700" },
-  searchInput: { backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.formLine, borderRadius: 10 },
+  searchInput: { backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.formLine, borderRadius: 10 },
   searchInputText: { fontSize: 13, minHeight: 0 },
-  suggestions: { backgroundColor: "#ffffff", borderWidth: 1, borderColor: UI.formLine, borderRadius: 10, marginTop: 6, overflow: "hidden" },
+  suggestions: { backgroundColor: "rgba(255,255,255,0.72)", borderWidth: 1, borderColor: UI.formLine, borderRadius: 10, marginTop: 6, overflow: "hidden" },
   selectedLead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", height: 40, paddingHorizontal: 12, backgroundColor: "#e1eef7", borderRadius: 10 },
   selectedLeadText: { flex: 1, color: UI.teal, fontSize: 13, fontWeight: "700" },
   sheetTextarea: { minHeight: 56, backgroundColor: "#ffffff" },

@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "@/theme";
 
 // Palette shared with the other redesigned screens: pale blue page, white cards, deep teal-blue links.
-const UI = { bg: "#f0f6fa", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7" };
+const UI = { bg: "rgba(240,246,250,0.7)", line: "#cfe3f1", ink: "#0f172a", sub: "#64748b", muted: "#94a3b8", teal: "#0b6b97", tealSoft: "#e1eef7" };
 
 interface GuideTopic {
   key: string;
@@ -294,7 +294,7 @@ export default function UserGuideScreen() {
               <View style={styles.list}>
                 {group.topics.map((topic, index) => (
                   <View key={topic.key}>
-                    <Pressable style={({ pressed }) => [styles.row, pressed && { backgroundColor: "#f5f9fc" }]} onPress={() => setOpenKey(topic.key)} accessibilityRole="button">
+                    <Pressable style={({ pressed }) => [styles.row, pressed && { backgroundColor: "rgba(245,249,252,0.62)" }]} onPress={() => setOpenKey(topic.key)} accessibilityRole="button">
                       <View style={styles.rowIcon}><Ionicons name={topic.icon} size={16} color={UI.teal} /></View>
                       <Text style={styles.rowTitle}>{topic.title}</Text>
                       <Ionicons name="chevron-forward" size={16} color={UI.muted} />
@@ -325,13 +325,13 @@ const styles = StyleSheet.create({
 
   group: { gap: 8 },
   groupTitle: { color: "#5b6a8c", fontSize: 10, fontFamily: "Inter_700Bold", letterSpacing: 1.2, marginLeft: 2 },
-  list: { backgroundColor: "#ffffff", borderRadius: 16, borderWidth: 1, borderColor: UI.line, overflow: "hidden" },
+  list: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: UI.line, overflow: "hidden" },
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 13, paddingHorizontal: 14 },
   rowIcon: { width: 30, height: 30, borderRadius: 9, backgroundColor: UI.tealSoft, alignItems: "center", justifyContent: "center" },
   rowTitle: { flex: 1, color: UI.ink, fontSize: 13, fontFamily: "Inter_600SemiBold" },
   divider: { height: 1, backgroundColor: UI.line, marginLeft: 56 },
 
-  card: { backgroundColor: "#ffffff", borderRadius: 16, borderWidth: 1, borderColor: UI.line, padding: 16 },
+  card: { backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: UI.line, padding: 16 },
   detailHeading: { color: UI.ink, fontSize: 17, fontFamily: "DMSans_700Bold" },
   paragraph: { color: UI.ink, fontSize: 13, lineHeight: 20, marginTop: 8 },
   bold: { color: UI.ink, fontFamily: "Inter_700Bold" },
@@ -344,6 +344,6 @@ const styles = StyleSheet.create({
   warningBox: { flexDirection: "row", gap: 8, marginTop: 14, padding: 10, borderRadius: 10, backgroundColor: colors.warningSoft },
   warningText: { flex: 1, color: colors.warning, fontSize: 12, lineHeight: 17, fontWeight: "600" },
 
-  stuckCard: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#ffffff", borderRadius: 16, borderWidth: 1, borderColor: UI.line, paddingHorizontal: 16, height: 52 },
+  stuckCard: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "rgba(255,255,255,0.72)", borderRadius: 16, borderWidth: 1, borderColor: UI.line, paddingHorizontal: 16, height: 52 },
   stuckText: { color: UI.teal, fontSize: 13, fontFamily: "Inter_700Bold" },
 });
