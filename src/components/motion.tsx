@@ -82,15 +82,21 @@ export function Entrance({ group, style, children }: { group: EntranceGroup; sty
     if (!state.open || reduce) return -1;
     return Math.min(state.next++, MOTION.maxStagger) * MOTION.stagger;
   });
-  const progress = useSharedValue(delay < 0 ? 1 : 0);
+  // Most cards (every list row after the first screenful, later pages, refreshes) don't animate: they get a plain
+  // View and never set up an animation, which keeps long lists light while scrolling.
+  if (delay < 0) return <View style={style}>{children}</View>;
+  return <EntranceAnimated delay={delay} style={style}>{children}</EntranceAnimated>;
+}
+
+function EntranceAnimated({ delay, style, children }: { delay: number; style?: StyleProp<ViewStyle>; children: React.ReactNode }) {
+  const progress = useSharedValue(0);
   useEffect(() => {
-    if (delay >= 0) progress.value = withDelay(delay, withTiming(1, { duration: MOTION.enter, easing: EASE_OUT }));
+    progress.value = withDelay(delay, withTiming(1, { duration: MOTION.enter, easing: EASE_OUT }));
   }, [delay, progress]);
   const animated = useAnimatedStyle(() => ({
     opacity: progress.value,
     transform: [{ translateY: (1 - progress.value) * 12 }],
   }));
-  if (delay < 0) return <View style={style}>{children}</View>;
   return <Animated.View style={[style, animated]}>{children}</Animated.View>;
 }
 

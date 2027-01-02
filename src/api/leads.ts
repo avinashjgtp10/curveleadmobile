@@ -74,6 +74,8 @@ export async function fetchLeads(params?: {
   date_field?: string;
   date_from?: string;
   date_to?: string;
+  /** A dashboard counter by name ("new_today"): the server applies the exact rule and day boundaries the Home tile counts with. */
+  activity?: string;
   page?: number;
   limit?: number;
 }, options: { fresh?: boolean } = {}) {
